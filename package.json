@@ -1,0 +1,12 @@
+{
+  "name": "arev-lexicon-toolkit",
+  "version": "1.0.0",
+  "description": "Արեւ — Western Armenian Lexicon & Developer Toolkit for Հայկ developers",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

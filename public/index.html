@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="hy" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Արեւ — Western Armenian Lexicon &amp; Developer Toolkit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Armenian:wght@400;500;600;700&family=Noto+Serif+Armenian:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="sidebar-backdrop hidden" id="sidebarBackdrop"></div>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <circle cx="14" cy="14" r="6" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M14 2V5M14 23V26M2 14H5M23 14H26M5.5 5.5L7.7 7.7M20.3 20.3L22.5 22.5M22.5 5.5L20.3 7.7M7.7 20.3L5.5 22.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">Արեւ</div>
+          <div class="brand-sub">Western Armenian Lexicon</div>
+        </div>
+        <button class="icon-btn mobile-close" id="closeSidebarBtn" aria-label="Close navigation">&times;</button>
+      </div>
+
+      <nav class="nav-scroll" id="navMenu">
+        <div class="nav-group">
+          <div class="nav-label">Overview</div>
+          <button class="nav-item active" data-view="dashboard">Dashboard</button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">Search &amp; Discovery</div>
+          <button class="nav-item" data-view="explorer">Word Explorer</button>
+          <button class="nav-item" data-view="browser">Alphabetical Browser</button>
+          <button class="nav-item" data-view="roots">Root Explorer</button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">Word Generation</div>
+          <button class="nav-item" data-view="length-gen">Word Length Generator</button>
+          <button class="nav-item" data-view="positions">Letter Position Finder</button>
+          <button class="nav-item" data-view="patterns">Word Pattern Search</button>
+          <button class="nav-item" data-view="subwords">Subword Finder</button>
+          <button class="nav-item" data-view="anagrams">Anagram Finder</button>
+          <button class="nav-item" data-view="random">Random Word Generator</button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">Validation &amp; Analysis</div>
+          <button class="nav-item" data-view="validator">Word List Validator</button>
+          <button class="nav-item" data-view="duplicates">Duplicate Detector</button>
+          <button class="nav-item" data-view="length-stats">Word Length Statistics</button>
+          <button class="nav-item" data-view="letter-freq">Letter Frequency Analyzer</button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">Comparison</div>
+          <button class="nav-item" data-view="compare-lists">Word List Comparison</button>
+          <button class="nav-item" data-view="compare-datasets">Dataset Comparison</button>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="dataset-pill">
+          <span class="dot"></span>
+          <span id="sidebarDatasetLabel">Full Lexicon</span>
+        </div>
+        <div class="footer-note">For Հայկ Developers</div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu-btn" id="openSidebarBtn" aria-label="Open navigation">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 4.5H16M2 9H16M2 13.5H16" stroke="currentColor" stroke-width="1.6"/></svg>
+          </button>
+          <form class="global-search" id="globalSearchForm">
+            <input type="text" id="globalSearchInput" placeholder="Search Western Armenian words… (Press /)" autocomplete="off" />
+            <button type="submit" class="btn btn-primary btn-sm">Search</button>
+          </form>
+        </div>
+
+        <div class="topbar-right">
+          <div class="control-pair">
+            <label for="datasetSelect">Dataset</label>
+            <select id="datasetSelect">
+              <option value="full" selected>Full Lexicon (Default)</option>
+              <option value="sample">Sample Lexicon</option>
+            </select>
+          </div>
+          <div class="control-pair">
+            <label for="scopeSelect">Scope</label>
+            <select id="scopeSelect">
+              <option value="lemmas" selected>Lemmas (Headwords)</option>
+              <option value="forms">All Word Forms</option>
+            </select>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="openExportBtn">
+            Export (<span id="selectedCountBadge">0</span>)
+          </button>
+          <button class="icon-btn" id="themeToggleBtn" title="Toggle light/dark mode" aria-label="Toggle theme">
+            <span id="themeIcon">◐</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace" id="workspace">
+        <!-- Views rendered dynamically here -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Export Toolkit Drawer -->
+  <div class="drawer-backdrop hidden" id="exportBackdrop"></div>
+  <aside class="drawer hidden" id="exportDrawer" aria-label="Developer Export Toolkit">
+    <div class="drawer-header">
+      <div>
+        <h2>Developer Export Toolkit</h2>
+        <p class="muted">Export Armenian Unicode datasets for Հայկ</p>
+      </div>
+      <button class="icon-btn" id="closeExportBtn" aria-label="Close export drawer">&times;</button>
+    </div>
+    <div class="drawer-body">
+      <div class="field">
+        <label>Export Source</label>
+        <div class="radio-row">
+          <label><input type="radio" name="exportSource" value="selected" checked /> Selected words (<span id="exportSelectedCount">0</span>)</label>
+          <label><input type="radio" name="exportSource" value="current" /> Active tool results (<span id="exportCurrentCount">0</span>)</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="exportFormat">Format</label>
+        <select id="exportFormat">
+          <option value="json-array">JSON — Simple Array ["բառ", ...]</option>
+          <option value="json-objects">JSON — Object Array [{ word, length, root }]</option>
+          <option value="js-const">JavaScript — const words = [...]</option>
+          <option value="txt">TXT — One word per line</option>
+          <option value="csv">CSV — Table with metadata</option>
+        </select>
+      </div>
+
+      <div class="field checkbox-row">
+        <label><input type="checkbox" id="exportDedup" checked /> Remove duplicate words before exporting</label>
+      </div>
+
+      <div class="field">
+        <label>Preview</label>
+        <textarea id="exportPreview" class="code-box" rows="12" readonly></textarea>
+      </div>
+
+      <div class="drawer-actions">
+        <button class="btn btn-secondary" id="copyExportBtn">Copy to Clipboard</button>
+        <button class="btn btn-primary" id="downloadExportBtn">Download File</button>
+        <button class="btn btn-ghost" id="clearSelectionBtn">Clear Selection</button>
+      </div>
+      <div class="status-msg" id="exportStatus"></div>
+    </div>
+  </aside>
+
+  <!-- Lexeme Detail Modal -->
+  <div class="modal-backdrop hidden" id="lexemeModalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="lexemeModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="lexemeModalTitle" class="armenian-serif">Lexeme Detail</h2>
+          <p class="muted" id="lexemeModalSub"></p>
+        </div>
+        <button class="icon-btn" id="closeLexemeModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body" id="lexemeModalBody"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
