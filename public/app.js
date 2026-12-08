@@ -1071,7 +1071,7 @@ async function renderValidator() {
     <div class="page-header">
       <div>
         <h1>Word List Validator</h1>
-        <p>Validate Հայկ game vocabulary lists against the active Western Armenian lexicon</p>
+        <p>Validate game vocabulary lists against the active Western Armenian lexicon</p>
       </div>
     </div>
 
@@ -1629,7 +1629,15 @@ async function init() {
     }
   });
 
-  navigate('dashboard');
+  navigate('dashboard').finally(() => {
+    const splash = $('#launchSplash');
+    if (splash) {
+      setTimeout(() => {
+        splash.classList.add('fade-out');
+        setTimeout(() => splash.remove(), 420);
+      }, 650);
+    }
+  });
 }
 
 init();

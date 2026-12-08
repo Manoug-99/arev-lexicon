@@ -17,6 +17,21 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <!-- Launch Splash Animation -->
+  <div class="launch-splash" id="launchSplash" aria-hidden="true">
+    <div class="launch-inner">
+      <div class="launch-mark">
+        <svg width="56" height="56" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="14" r="6" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M14 2V5M14 23V26M2 14H5M23 14H26M5.5 5.5L7.7 7.7M20.3 20.3L22.5 22.5M22.5 5.5L20.3 7.7M7.7 20.3L5.5 22.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>
+        </svg>
+      </div>
+      <div class="launch-wordmark">Արեւ</div>
+      <div class="launch-sub">Western Armenian Lexicon</div>
+      <div class="launch-credit">Built by Manoug Chouljian</div>
+    </div>
+  </div>
+
   <div class="app-shell">
     <div class="sidebar-backdrop hidden" id="sidebarBackdrop"></div>
     <!-- Sidebar -->
@@ -76,9 +91,9 @@
       <div class="sidebar-footer">
         <div class="dataset-pill">
           <span class="dot"></span>
-          <span id="sidebarDatasetLabel">Full Lexicon</span>
+          <span id="sidebarDatasetLabel">Lexicon Toolkit</span>
         </div>
-        <div class="footer-note">For Հայկ Developers</div>
+        <div class="footer-note">Built by Manoug Chouljian</div>
         <button class="btn btn-secondary btn-sm hidden" id="pwaInstallBtn" style="margin-top:8px;width:100%">Install App (PWA)</button>
       </div>
     </aside>
@@ -140,7 +155,7 @@
     <div class="drawer-header">
       <div>
         <h2>Developer Export Toolkit</h2>
-        <p class="muted">Export Armenian Unicode datasets for Հայկ</p>
+        <p class="muted">Export Armenian Unicode datasets</p>
       </div>
       <button class="icon-btn" id="closeExportBtn" aria-label="Close export drawer">&times;</button>
     </div>
