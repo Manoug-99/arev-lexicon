@@ -247,6 +247,23 @@ async function openLexemeModal(lexemeId) {
   }
 }
 
+const POS_VALUES = [
+  'NOUN',
+  'VERB',
+  'ADJECTIVE',
+  'ADVERB',
+  'ADPOSITION',
+  'CONJUNCTION',
+  'DETERMINER',
+  'INTERJECTION'
+];
+
+function posOptionsHtml(selected = '') {
+  return `<option value="">All Grammar Types</option>` + POS_VALUES.map((pos) =>
+    `<option value="${pos}" ${pos === selected ? 'selected' : ''}>${pos}</option>`
+  ).join('');
+}
+
 function letterOptionsHtml(selected = '') {
   return `<option value="">Any</option>` + state.alphabet.map((ch) =>
     `<option value="${ch}" ${ch === selected ? 'selected' : ''}>${ch}</option>`
@@ -376,14 +393,8 @@ async function renderExplorer() {
           </select>
         </div>
         <div class="field">
-          <label>Part of Speech</label>
-          <select id="exPos">
-            <option value="">All</option>
-            <option value="NOUN">NOUN</option>
-            <option value="VERB">VERB</option>
-            <option value="ADJECTIVE">ADJECTIVE</option>
-            <option value="ADVERB">ADVERB</option>
-          </select>
+          <label>Grammar (Part of Speech)</label>
+          <select id="exPos">${posOptionsHtml()}</select>
         </div>
         <div class="field">
           <label>Min Length</label>
@@ -577,6 +588,10 @@ async function renderLengthGenerator() {
           <input type="text" id="lgPos" placeholder="e.g. 2:ա" />
         </div>
         <div class="field">
+          <label>Grammar (Part of Speech)</label>
+          <select id="lgPosFilter">${posOptionsHtml()}</select>
+        </div>
+        <div class="field">
           <label>Sort By</label>
           <select id="lgSort">
             <option value="alpha">Alphabetical</option>
@@ -617,6 +632,7 @@ async function renderLengthGenerator() {
         maxLength: $('#lgMax').value || null,
         firstLetter: $('#lgFirst').value,
         lastLetter: $('#lgLast').value,
+        partOfSpeech: $('#lgPosFilter').value,
         requiredLetters: $('#lgReq').value,
         excludedLetters: $('#lgExc').value,
         positions: posList,
@@ -651,6 +667,10 @@ async function renderPositionsFinder() {
         <div class="field">
           <label>Word Length (optional)</label>
           <input type="number" id="posWordLen" min="1" max="30" value="5" />
+        </div>
+        <div class="field">
+          <label>Grammar (Part of Speech)</label>
+          <select id="posGrammar">${posOptionsHtml()}</select>
         </div>
         <div class="field">
           <label>Result Limit</label>
@@ -715,6 +735,7 @@ async function renderPositionsFinder() {
         dataset: state.dataset,
         scope: state.scope,
         exactLength: $('#posWordLen').value || null,
+        partOfSpeech: $('#posGrammar').value,
         positions: conditions,
         singleWordOnly: true,
         pageSize: $('#posUnlimited').checked ? 0 : (Number($('#posLimit').value) || 150),
@@ -738,20 +759,46 @@ async function renderPositionsFinder() {
 
 async function renderPatternSearch() {
   const ws = $('#workspace');
+  const presets = [
+    { label: 'Ա???Ր', pat: 'Ա???Ր' },
+    { label: '?Ա??', pat: '?Ա??' },
+    { label: '???ԵՍ', pat: '???ԵՍ' },
+    { label: 'ԱՆ*ՈՒԹԻՒՆ', pat: 'ԱՆ*ՈՒԹԻՒՆ' },
+    { label: '*ԱԿԱՆ', pat: '*ԱԿԱՆ' },
+    { label: '*ԵԼ (Verbs)', pat: '*ԵԼ' },
+    { label: '[բպփ]ա??', pat: '[բպփ]ա??' },
+    { label: '??Ա?Ա?', pat: '??Ա?Ա?' },
+    { label: 'Զ*Ն', pat: 'Զ*Ն' }
+  ];
+
   ws.innerHTML = `
     <div class="page-header">
       <div>
         <h1>Word Pattern Search</h1>
-        <p>Use <code>?</code> for any single Armenian letter (e.g. <code>Ա???Ր</code>, <code>?Ա??</code>, <code>???ԵՍ</code>)</p>
+        <p>Wildcards: <code>?</code> single letter, <code>*</code> zero or more letters, <code>[աեիո]</code> letter set, <code>[^աե]</code> exclude set</p>
       </div>
     </div>
 
     <form class="panel" id="patForm">
       <div class="field">
-        <label>Patterns (one per line)</label>
-        <textarea id="patInput" rows="4" class="armenian-serif">Ա???Ր
+        <label>Quick Pattern Presets (click to add)</label>
+        <div class="chip-row">
+          ${presets.map((p) => `<button type="button" class="chip-btn armenian-serif pat-preset" data-pat="${esc(p.pat)}">${esc(p.label)}</button>`).join('')}
+        </div>
+      </div>
+      <div class="form-grid" style="margin-bottom:8px">
+        <div class="field" style="grid-column:span 2">
+          <label>Patterns (one per line)</label>
+          <textarea id="patInput" rows="4" class="armenian-serif">Ա???Ր
 ?Ա??
-???ԵՍ</textarea>
+???ԵՍ
+ԱՆ*ՈՒԹԻՒՆ
+*ԱԿԱՆ</textarea>
+        </div>
+        <div class="field">
+          <label>Grammar (Part of Speech)</label>
+          <select id="patPos">${posOptionsHtml()}</select>
+        </div>
       </div>
       <div class="toolbar" style="margin-bottom:0">
         <div class="toolbar-group checkbox-row">
@@ -767,6 +814,17 @@ async function renderPatternSearch() {
     <div id="patResults"></div>
   `;
 
+  $$('.pat-preset', ws).forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const box = $('#patInput');
+      const lines = box.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+      if (!lines.includes(btn.dataset.pat)) {
+        box.value = [...lines, btn.dataset.pat].join('\n');
+      }
+      run();
+    });
+  });
+
   async function run() {
     const patterns = $('#patInput').value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
     const data = await api('/api/patterns', {
@@ -775,6 +833,7 @@ async function renderPatternSearch() {
         dataset: state.dataset,
         scope: state.scope,
         patterns,
+        partOfSpeech: $('#patPos').value,
         singleWordOnly: $('#patSingle').checked,
         limit: Number($('#patLimit').value) || 300,
         unlimited: $('#patUnlimited').checked
@@ -786,7 +845,7 @@ async function renderPatternSearch() {
       <div class="stat-card">
         <div class="stat-label armenian-serif">${esc(pat)}</div>
         <div class="stat-value">${info.count.toLocaleString()}</div>
-        <div class="stat-sub">exact-length matches</div>
+        <div class="stat-sub">matches</div>
       </div>
     `).join('');
 
@@ -897,6 +956,10 @@ async function renderAnagrams() {
           <label>Max Length</label>
           <input type="number" id="anaMax" min="2" max="25" value="15" />
         </div>
+        <div class="field">
+          <label>Grammar (Part of Speech)</label>
+          <select id="anaPos">${posOptionsHtml()}</select>
+        </div>
       </div>
       <div class="toolbar" style="margin-bottom:0">
         <div class="toolbar-group checkbox-row">
@@ -921,6 +984,7 @@ async function renderAnagrams() {
         mode: $('#anaMode').value,
         minLength: Number($('#anaMin').value) || 2,
         maxLength: Number($('#anaMax').value) || 15,
+        partOfSpeech: $('#anaPos').value,
         limit: Number($('#anaLimit').value) || 300,
         unlimited: $('#anaUnlimited').checked
       })
@@ -1126,15 +1190,17 @@ async function renderBrowser() {
   `;
 
   let brPageSize = 60;
+  let brPos = '';
 
   async function load(newPage = 1) {
     page = newPage;
     const unlimited = brPageSize === 0;
-    const data = await api(`/api/browse?dataset=${state.dataset}&scope=${state.scope}&letter=${encodeURIComponent(activeLetter)}&page=${page}&pageSize=${brPageSize}&unlimited=${unlimited}`);
+    const data = await api(`/api/browse?dataset=${state.dataset}&scope=${state.scope}&letter=${encodeURIComponent(activeLetter)}&partOfSpeech=${encodeURIComponent(brPos)}&page=${page}&pageSize=${brPageSize}&unlimited=${unlimited}`);
     setCurrentResults(data.results);
     $('#brMeta').innerHTML = `
       <span><strong>${data.total.toLocaleString()}</strong> entries starting with <strong>${esc(activeLetter)}</strong></span>
       <div class="toolbar-group">
+        <select id="brPosSelect">${posOptionsHtml(brPos)}</select>
         <label class="muted" style="font-size:12px">Per page</label>
         <select id="brSizeSelect">
           <option value="60" ${brPageSize === 60 ? 'selected' : ''}>60</option>
@@ -1144,6 +1210,10 @@ async function renderBrowser() {
         </select>
       </div>
     `;
+    $('#brPosSelect').addEventListener('change', (e) => {
+      brPos = e.target.value;
+      load(1);
+    });
     $('#brSizeSelect').addEventListener('change', (e) => {
       brPageSize = Number(e.target.value);
       load(1);
@@ -1184,14 +1254,8 @@ async function renderRandom() {
         <div class="field"><label>Min Length</label><input type="number" id="rndMin" min="1" max="30" value="3" /></div>
         <div class="field"><label>Max Length</label><input type="number" id="rndMax" min="2" max="30" value="12" /></div>
         <div class="field">
-          <label>Part of Speech</label>
-          <select id="rndPos">
-            <option value="">All</option>
-            <option value="NOUN">NOUN</option>
-            <option value="VERB">VERB</option>
-            <option value="ADJECTIVE">ADJECTIVE</option>
-            <option value="ADVERB">ADVERB</option>
-          </select>
+          <label>Grammar (Part of Speech)</label>
+          <select id="rndPos">${posOptionsHtml()}</select>
         </div>
       </div>
       <div class="toolbar" style="margin-bottom:0">
@@ -1440,10 +1504,35 @@ function closeExportDrawer() {
   $('#exportStatus').textContent = '';
 }
 
-async function init() {
-  const savedTheme = localStorage.getItem('arev_theme') || 'light';
-  document.documentElement.setAttribute('data-theme', savedTheme);
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  const metaTheme = $('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#161412' : '#FAF8F4');
+}
 
+function setupPWA() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+  let deferredPrompt = null;
+  const installBtn = $('#pwaInstallBtn');
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn?.classList.remove('hidden');
+  });
+  installBtn?.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    installBtn.classList.add('hidden');
+  });
+}
+
+async function init() {
+  applyTheme('dark');
+  setupPWA();
   setupDownloadProgress();
 
   // Detect whether Node.js backend API is available; otherwise run 100% static in browser
@@ -1478,13 +1567,6 @@ async function init() {
   $('#scopeSelect').addEventListener('change', (e) => {
     state.scope = e.target.value;
     navigate(state.view);
-  });
-
-  // Theme toggle
-  $('#themeToggleBtn').addEventListener('click', () => {
-    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('arev_theme', next);
   });
 
   // Mobile sidebar

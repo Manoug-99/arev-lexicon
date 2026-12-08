@@ -443,18 +443,37 @@ function iterateScope(ds, scope, cb) {
   }
 }
 
+function compileWildcardPattern(pattern, anchored = true) {
+  const chars = Array.from(pattern);
+  let out = '';
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    if (ch === '?' || ch === '_') {
+      out += '.';
+    } else if (ch === '*') {
+      out += '.*';
+    } else if (ch === '[') {
+      const closeIdx = chars.indexOf(']', i + 1);
+      if (closeIdx !== -1) {
+        const inner = chars.slice(i + 1, closeIdx).join('');
+        out += `[${inner}]`;
+        i = closeIdx;
+      } else {
+        out += '\\[';
+      }
+    } else {
+      out += ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+  }
+  return new RegExp(anchored ? `^${out}$` : out, 'u');
+}
+
 function buildPatternRegex(pattern) {
-  const escaped = Array.from(pattern)
-    .map((ch) => (ch === '?' || ch === '_' ? '.' : ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
-    .join('');
-  return new RegExp(`^${escaped}$`, 'u');
+  return compileWildcardPattern(pattern, true);
 }
 
 function buildPartialRegex(pattern) {
-  const escaped = Array.from(pattern)
-    .map((ch) => (ch === '?' || ch === '_' ? '.' : ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
-    .join('');
-  return new RegExp(escaped, 'u');
+  return compileWildcardPattern(pattern, false);
 }
 
 export function searchWords(datasetKey, params = {}) {
@@ -568,7 +587,7 @@ export function searchWords(datasetKey, params = {}) {
   };
 }
 
-export function searchPatterns(datasetKey, { patterns = [], scope = 'lemmas', singleWordOnly = true, limit = 200, unlimited = false } = {}) {
+export function searchPatterns(datasetKey, { patterns = [], scope = 'lemmas', singleWordOnly = true, partOfSpeech = '', limit = 200, unlimited = false } = {}) {
   const ds = getDataset(datasetKey);
   const cleanPatterns = patterns.map((p) => normalizeSearch(p)).filter(Boolean);
   if (cleanPatterns.length === 0) return { total: 0, results: [], byPattern: {} };
@@ -576,7 +595,6 @@ export function searchPatterns(datasetKey, { patterns = [], scope = 'lemmas', si
   const maxResults = unlimited || Number(limit) === 0 ? Infinity : Math.max(1, Number(limit) || 200);
   const compiled = cleanPatterns.map((pat) => ({
     pat,
-    len: charLength(pat),
     re: buildPatternRegex(pat),
     matches: []
   }));
@@ -584,10 +602,11 @@ export function searchPatterns(datasetKey, { patterns = [], scope = 'lemmas', si
   const seen = new Set();
   const combined = [];
 
-  iterateScope(ds, scope, (idx, word, norm, _lets, len, single) => {
+  iterateScope(ds, scope, (idx, word, norm, _lets, _len, single, pos) => {
     if (singleWordOnly && !single) return;
+    if (partOfSpeech && pos !== partOfSpeech) return;
     for (const c of compiled) {
-      if (len === c.len && c.re.test(norm)) {
+      if (c.re.test(norm)) {
         c.matches.push(word);
         if (!seen.has(word) && combined.length < maxResults) {
           seen.add(word);
@@ -672,7 +691,7 @@ export function findSubwords(datasetKey, { word = '', minLength = 2, maxLength =
   return { input: word, total: results.length, results };
 }
 
-export function findAnagrams(datasetKey, { letters = '', mode = 'exact', minLength = 2, maxLength = 20, scope = 'lemmas', limit = 300, unlimited = false } = {}) {
+export function findAnagrams(datasetKey, { letters = '', mode = 'exact', minLength = 2, maxLength = 20, partOfSpeech = '', scope = 'lemmas', limit = 300, unlimited = false } = {}) {
   const ds = getDataset(datasetKey);
   const clean = lettersOnly(letters);
   const inputLen = charLength(clean);
@@ -686,8 +705,9 @@ export function findAnagrams(datasetKey, { letters = '', mode = 'exact', minLeng
   const results = [];
   const seen = new Set();
 
-  iterateScope(ds, scope, (idx, _w, itNorm, itLets, itLen, single) => {
+  iterateScope(ds, scope, (idx, _w, itNorm, itLets, itLen, single, pos) => {
     if (!single || itLen < minL || itLen > maxL || seen.has(itNorm)) return;
+    if (partOfSpeech && pos !== partOfSpeech) return;
     if (canFormFromCounts(itLets, inputCounts)) {
       seen.add(itNorm);
       results.push(scope === 'forms' ? getFormItem(ds, idx) : formatLemmaItem(ds, ds.lemmas[idx]));
@@ -871,12 +891,13 @@ export function getRandomWords(datasetKey, { count = 10, minLength = 2, maxLengt
   return { totalPool: pool.length, results: chosen };
 }
 
-export function browseAlphabetical(datasetKey, { letter = 'ա', scope = 'lemmas', page = 1, pageSize = 60, unlimited = false } = {}) {
+export function browseAlphabetical(datasetKey, { letter = 'ա', partOfSpeech = '', scope = 'lemmas', page = 1, pageSize = 60, unlimited = false } = {}) {
   const ds = getDataset(datasetKey);
   const target = normalizeSearch(letter);
 
   const matched = [];
-  iterateScope(ds, scope, (idx, word, norm) => {
+  iterateScope(ds, scope, (idx, word, norm, _l, _len, _s, pos) => {
+    if (partOfSpeech && pos !== partOfSpeech) return;
     if (norm.startsWith(target)) matched.push({ idx, word });
   });
   matched.sort((a, b) => armenianCompare(a.word, b.word));

@@ -226,10 +226,27 @@ function iterateScope(ds, fStore, scope, cb) {
 }
 
 function buildPatternRegex(pattern, anchored = true) {
-  const escaped = Array.from(pattern)
-    .map((ch) => (ch === '?' || ch === '_' ? '.' : ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
-    .join('');
-  return new RegExp(anchored ? `^${escaped}$` : escaped, 'u');
+  const chars = Array.from(pattern);
+  let out = '';
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    if (ch === '?' || ch === '_') {
+      out += '.';
+    } else if (ch === '*') {
+      out += '.*';
+    } else if (ch === '[') {
+      const closeIdx = chars.indexOf(']', i + 1);
+      if (closeIdx !== -1) {
+        out += `[${chars.slice(i + 1, closeIdx).join('')}]`;
+        i = closeIdx;
+      } else {
+        out += '\\[';
+      }
+    } else {
+      out += ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+  }
+  return new RegExp(anchored ? `^${out}$` : out, 'u');
 }
 
 function canFormFromCounts(wordLetters, availableCounts) {
@@ -470,15 +487,17 @@ export async function staticRequest(endpoint, options = {}) {
   if (pathname === '/api/patterns') {
     const cleanPatterns = (body.patterns || []).map((p) => normalizeSearch(p)).filter(Boolean);
     if (!cleanPatterns.length) return { total: 0, results: [], byPattern: {} };
+    const posFilter = body.partOfSpeech || '';
     const maxResults = body.unlimited || Number(body.limit) === 0 ? Infinity : Math.max(1, Number(body.limit) || 200);
-    const compiled = cleanPatterns.map((pat) => ({ pat, len: charLength(pat), re: buildPatternRegex(pat, true), matches: [] }));
+    const compiled = cleanPatterns.map((pat) => ({ pat, re: buildPatternRegex(pat, true), matches: [] }));
     const seen = new Set();
     const combined = [];
 
-    iterateScope(ds, fStore, scope, (idx, word, norm, _l, len, single) => {
+    iterateScope(ds, fStore, scope, (idx, word, norm, _l, _len, single, pos) => {
       if (body.singleWordOnly && !single) return;
+      if (posFilter && pos !== posFilter) return;
       for (const c of compiled) {
-        if (len === c.len && c.re.test(norm)) {
+        if (c.re.test(norm)) {
           c.matches.push(word);
           if (!seen.has(word) && combined.length < maxResults) {
             seen.add(word);
@@ -547,8 +566,10 @@ export async function staticRequest(endpoint, options = {}) {
     const results = [];
     const seen = new Set();
 
-    iterateScope(ds, fStore, scope, (idx, _w, itNorm, itLets, itLen, single) => {
+    const posFilter = body.partOfSpeech || '';
+    iterateScope(ds, fStore, scope, (idx, _w, itNorm, itLets, itLen, single, pos) => {
       if (!single || itLen < minL || itLen > maxL || seen.has(itNorm)) return;
+      if (posFilter && pos !== posFilter) return;
       if (canFormFromCounts(itLets, inputCounts)) {
         seen.add(itNorm);
         results.push(scope === 'forms' ? getFormItem(ds, fStore, idx) : formatLemmaItem(ds.lemmas[idx]));
@@ -663,9 +684,11 @@ export async function staticRequest(endpoint, options = {}) {
 
   if (pathname === '/api/browse') {
     const letter = normalizeSearch(urlObj.searchParams.get('letter') || 'ա');
+    const posFilter = urlObj.searchParams.get('partOfSpeech') || '';
     const unlimited = urlObj.searchParams.get('unlimited') === 'true' || urlObj.searchParams.get('pageSize') === '0';
     const matched = [];
-    iterateScope(ds, fStore, scope, (idx, word, norm) => {
+    iterateScope(ds, fStore, scope, (idx, word, norm, _l, _len, _s, pos) => {
+      if (posFilter && pos !== posFilter) return;
       if (norm.startsWith(letter)) matched.push({ idx, word });
     });
     matched.sort((a, b) => armenianCompare(a.word, b.word));
