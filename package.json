@@ -4,7 +4,8 @@
   "description": "Արեւ — Western Armenian Lexicon & Developer Toolkit for Հայկ developers",
   "type": "module",
   "scripts": {
-    "start": "node server/index.mjs"
+    "start": "node server/index.mjs",
+    "build:static": "node scripts/build-static.mjs"
   },
   "engines": {
     "node": ">=20.0.0"

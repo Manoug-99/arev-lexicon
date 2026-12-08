@@ -1,4 +1,7 @@
 import { downloadTextFile, formatExportData } from './exporter.js';
+import { setProgressListener, staticRequest } from './staticEngine.js';
+
+let useStaticMode = false;
 
 const TOOL_TITLES = {
   dashboard: 'Dashboard',
@@ -45,6 +48,9 @@ function esc(str) {
 }
 
 async function api(url, options = {}) {
+  if (useStaticMode) {
+    return staticRequest(url, options);
+  }
   const res = await fetch(url, {
     headers: { 'Content-Type': 'application/json' },
     ...options
@@ -52,6 +58,43 @@ async function api(url, options = {}) {
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
   return data;
+}
+
+function formatBytes(bytes) {
+  if (!bytes) return '0 KB';
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function setupDownloadProgress() {
+  const banner = $('#downloadBanner');
+  const labelEl = $('#downloadLabel');
+  const metaEl = $('#downloadMeta');
+  const fillEl = $('#downloadFill');
+
+  setProgressListener((info) => {
+    if (!banner) return;
+    if (info.phase === 'done') {
+      fillEl.style.width = '100%';
+      setTimeout(() => banner.classList.add('hidden'), 250);
+      return;
+    }
+    banner.classList.remove('hidden');
+    if (info.phase === 'indexing') {
+      labelEl.textContent = `Indexing ${info.label} in browser…`;
+      metaEl.textContent = 'Almost ready';
+      fillEl.style.width = '100%';
+    } else {
+      labelEl.textContent = `Downloading ${info.label}…`;
+      if (info.total > 0) {
+        metaEl.textContent = `${formatBytes(info.loaded)} / ${formatBytes(info.total)} (${info.percent}%)`;
+        fillEl.style.width = `${info.percent}%`;
+      } else {
+        metaEl.textContent = `${formatBytes(info.loaded)} downloaded`;
+        fillEl.style.width = '60%';
+      }
+    }
+  });
 }
 
 function recordRecentTool(view) {
@@ -1400,6 +1443,16 @@ function closeExportDrawer() {
 async function init() {
   const savedTheme = localStorage.getItem('arev_theme') || 'light';
   document.documentElement.setAttribute('data-theme', savedTheme);
+
+  setupDownloadProgress();
+
+  // Detect whether Node.js backend API is available; otherwise run 100% static in browser
+  try {
+    const health = await fetch('/api/health');
+    if (!health.ok) useStaticMode = true;
+  } catch {
+    useStaticMode = true;
+  }
 
   const alphaData = await api('/api/alphabet');
   state.alphabet = alphaData.lower;

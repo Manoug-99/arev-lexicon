@@ -1,0 +1,687 @@
+import {
+  ARMENIAN_LOWER,
+  ARMENIAN_UPPER,
+  armenianCompare,
+  charLength,
+  isSingleArmenianWord,
+  letterCounts,
+  lettersOnly,
+  normalizeSearch,
+  suggestAlgorithmicStem
+} from './armenian.js';
+
+const lemmaCache = new Map(); // key -> { metadata, inflections, stats, lemmas, lemmaNormMap, lemmaByExactWord, lemmaByLength }
+const formsCache = new Map(); // key -> { formWords, formLemmaIdx, formOcc, formInfId, formExactMap }
+const shardCache = new Map(); // bucket -> object
+
+let progressListener = null;
+
+export function setProgressListener(fn) {
+  progressListener = fn;
+}
+
+function emitProgress(info) {
+  if (progressListener) progressListener(info);
+}
+
+async function fetchTextWithProgress(url, label) {
+  emitProgress({ phase: 'downloading', label, loaded: 0, total: 0, percent: 0 });
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Failed to fetch ${url} (${res.status})`);
+
+  const totalHeader = res.headers.get('content-length');
+  const total = totalHeader ? Number(totalHeader) : 0;
+
+  if (!res.body) {
+    const text = await res.text();
+    emitProgress({ phase: 'indexing', label, loaded: text.length, total: text.length, percent: 100 });
+    return text;
+  }
+
+  const reader = res.body.getReader();
+  const chunks = [];
+  let loaded = 0;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    loaded += value.byteLength;
+    const percent = total > 0 ? Math.min(99, Math.round((loaded / total) * 100)) : null;
+    emitProgress({ phase: 'downloading', label, loaded, total, percent });
+  }
+
+  emitProgress({ phase: 'indexing', label, loaded, total: total || loaded, percent: 100 });
+  const all = new Uint8Array(loaded);
+  let offset = 0;
+  for (const chunk of chunks) {
+    all.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder('utf-8').decode(all);
+}
+
+export async function ensureLemmas(key = 'full') {
+  const safeKey = key === 'sample' ? 'sample' : 'full';
+  if (lemmaCache.has(safeKey)) return lemmaCache.get(safeKey);
+
+  const label = safeKey === 'full' ? 'Full Lexicon (Lemmas)' : 'Sample Lexicon (Lemmas)';
+  const text = await fetchTextWithProgress(`./data/${safeKey}-lemmas.json`, label);
+  const data = JSON.parse(text);
+
+  const lemmas = [];
+  const lemmaNormMap = new Map();
+  const lemmaByExactWord = new Map();
+  const lemmaByLength = new Map();
+
+  for (let i = 0; i < data.lemmas.length; i++) {
+    const [lexemeId, lemmaId, word, partOfSpeech, lemmaType, definition, displayString, numWordForms] = data.lemmas[i];
+    const norm = normalizeSearch(word);
+    const lets = lettersOnly(word);
+    const len = charLength(word);
+    const single = isSingleArmenianWord(word);
+
+    lemmas.push({
+      idx: i,
+      lexemeId,
+      lemmaId,
+      word,
+      norm,
+      letters: lets,
+      length: len,
+      isSingleWord: single,
+      partOfSpeech,
+      lemmaType,
+      definition,
+      displayString,
+      numWordForms,
+      root: null
+    });
+
+    if (!lemmaByExactWord.has(word)) lemmaByExactWord.set(word, []);
+    lemmaByExactWord.get(word).push(i);
+
+    if (!lemmaNormMap.has(norm)) lemmaNormMap.set(norm, []);
+    lemmaNormMap.get(norm).push(i);
+
+    if (!lemmaByLength.has(len)) lemmaByLength.set(len, []);
+    lemmaByLength.get(len).push(i);
+  }
+
+  const entry = {
+    key: safeKey,
+    metadata: data.metadata,
+    inflections: data.inflections || {},
+    stats: data.stats,
+    lemmas,
+    lemmaNormMap,
+    lemmaByExactWord,
+    lemmaByLength
+  };
+  lemmaCache.set(safeKey, entry);
+  emitProgress({ phase: 'done', label });
+  return entry;
+}
+
+export async function ensureForms(key = 'full') {
+  const safeKey = key === 'sample' ? 'sample' : 'full';
+  if (formsCache.has(safeKey)) return formsCache.get(safeKey);
+
+  await ensureLemmas(safeKey);
+  const label = safeKey === 'full' ? 'Full Lexicon (1M+ Word Forms)' : 'Sample Lexicon (Word Forms)';
+  const text = await fetchTextWithProgress(`./data/${safeKey}-forms.tsv`, label);
+
+  // Yield briefly so UI renders "Indexing..." before parsing lines
+  await new Promise((r) => setTimeout(r, 20));
+
+  const lines = text.split('\n');
+  const count = lines.length;
+  const formWords = new Array(count);
+  const formLemmaIdx = new Int32Array(count);
+  const formOcc = new Uint32Array(count);
+  const formInfId = new Array(count);
+  const formExactMap = new Map();
+
+  let validCount = 0;
+  for (let i = 0; i < count; i++) {
+    const line = lines[i];
+    if (!line) continue;
+    const parts = line.split('\t');
+    const w = parts[0];
+    formWords[validCount] = w;
+    formLemmaIdx[validCount] = Number(parts[1]) || 0;
+    formOcc[validCount] = Number(parts[2]) || 1;
+    formInfId[validCount] = parts[3] || '';
+    formExactMap.set(w, validCount);
+    validCount++;
+  }
+
+  const entry = {
+    formWords: validCount === count ? formWords : formWords.slice(0, validCount),
+    formLemmaIdx: validCount === count ? formLemmaIdx : formLemmaIdx.subarray(0, validCount),
+    formOcc: validCount === count ? formOcc : formOcc.subarray(0, validCount),
+    formInfId: validCount === count ? formInfId : formInfId.slice(0, validCount),
+    formExactMap
+  };
+  formsCache.set(safeKey, entry);
+  emitProgress({ phase: 'done', label });
+  return entry;
+}
+
+function getFormItem(ds, fStore, fIdx) {
+  const word = fStore.formWords[fIdx];
+  const lm = ds.lemmas[fStore.formLemmaIdx[fIdx]];
+  const infId = fStore.formInfId[fIdx] || null;
+  const inf = infId ? ds.inflections[infId] : null;
+  return {
+    word,
+    length: charLength(word),
+    isSingleWord: isSingleArmenianWord(word),
+    lexemeId: lm.lexemeId,
+    lemmaId: lm.lemmaId,
+    partOfSpeech: lm.partOfSpeech,
+    lemmaType: lm.lemmaType,
+    definition: lm.definition,
+    root: null,
+    rootVerified: false,
+    grammaticalInfo: inf ? inf.en || infId : lm.partOfSpeech,
+    grammaticalInfoHy: inf ? inf.hy || null : null,
+    occurrences: fStore.formOcc[fIdx] || 1
+  };
+}
+
+function formatLemmaItem(lm) {
+  return {
+    word: lm.word,
+    length: lm.length,
+    isSingleWord: lm.isSingleWord,
+    lexemeId: lm.lexemeId,
+    lemmaId: lm.lemmaId,
+    partOfSpeech: lm.partOfSpeech,
+    lemmaType: lm.lemmaType,
+    definition: lm.definition,
+    root: null,
+    rootVerified: false,
+    grammaticalInfo: lm.partOfSpeech,
+    grammaticalInfoHy: null,
+    occurrences: 1
+  };
+}
+
+function iterateScope(ds, fStore, scope, cb) {
+  if (scope === 'forms') {
+    const n = fStore.formWords.length;
+    for (let i = 0; i < n; i++) {
+      const word = fStore.formWords[i];
+      const lm = ds.lemmas[fStore.formLemmaIdx[i]];
+      if (cb(i, word, normalizeSearch(word), lettersOnly(word), charLength(word), isSingleArmenianWord(word), lm.partOfSpeech) === false) break;
+    }
+  } else {
+    const n = ds.lemmas.length;
+    for (let i = 0; i < n; i++) {
+      const lm = ds.lemmas[i];
+      if (cb(i, lm.word, lm.norm, lm.letters, lm.length, lm.isSingleWord, lm.partOfSpeech) === false) break;
+    }
+  }
+}
+
+function buildPatternRegex(pattern, anchored = true) {
+  const escaped = Array.from(pattern)
+    .map((ch) => (ch === '?' || ch === '_' ? '.' : ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+    .join('');
+  return new RegExp(anchored ? `^${escaped}$` : escaped, 'u');
+}
+
+function canFormFromCounts(wordLetters, availableCounts) {
+  const needed = new Map();
+  for (const ch of Array.from(wordLetters)) {
+    const next = (needed.get(ch) || 0) + 1;
+    if (next > (availableCounts.get(ch) || 0)) return false;
+    needed.set(ch, next);
+  }
+  return true;
+}
+
+export async function staticRequest(endpoint, options = {}) {
+  const urlObj = new URL(endpoint, 'http://local');
+  const pathname = urlObj.pathname;
+  const body = options.body ? JSON.parse(options.body) : {};
+  const dataset = body.dataset || (urlObj.searchParams.get('dataset') === 'sample' ? 'sample' : 'full');
+  const scope = body.scope || (urlObj.searchParams.get('scope') === 'forms' ? 'forms' : 'lemmas');
+
+  if (pathname === '/api/alphabet') {
+    return { upper: ARMENIAN_UPPER, lower: ARMENIAN_LOWER };
+  }
+
+  if (pathname === '/api/stats') {
+    const ds = await ensureLemmas(dataset);
+    return {
+      dataset: ds.key,
+      metadata: ds.metadata,
+      lemmas: ds.stats.lemmas,
+      forms: ds.stats.forms,
+      activeStats: ds.stats[scope]
+    };
+  }
+
+  if (pathname === '/api/compare-lists') {
+    const setA = new Set((body.listA || []).map((w) => w.trim()).filter(Boolean));
+    const setB = new Set((body.listB || []).map((w) => w.trim()).filter(Boolean));
+    const shared = [], onlyA = [], onlyB = [];
+    for (const w of setA) (setB.has(w) ? shared : onlyA).push(w);
+    for (const w of setB) if (!setA.has(w)) onlyB.push(w);
+    shared.sort(armenianCompare); onlyA.sort(armenianCompare); onlyB.sort(armenianCompare);
+    return { countA: setA.size, countB: setB.size, sharedCount: shared.length, onlyACount: onlyA.length, onlyBCount: onlyB.length, shared, onlyA, onlyB };
+  }
+
+  if (pathname === '/api/compare-datasets') {
+    const full = await ensureLemmas('full');
+    const sample = await ensureLemmas('sample');
+    const fullWords = new Set(full.lemmaByExactWord.keys());
+    const sampleWords = new Set(sample.lemmaByExactWord.keys());
+    const shared = [], exclusiveToSample = [], exclusiveToFullSample = [];
+    let exclusiveToFullCount = 0;
+    for (const w of sampleWords) (fullWords.has(w) ? shared : exclusiveToSample).push(w);
+    for (const w of fullWords) {
+      if (!sampleWords.has(w)) {
+        exclusiveToFullCount++;
+        if (exclusiveToFullSample.length < 100) exclusiveToFullSample.push(w);
+      }
+    }
+    shared.sort(armenianCompare); exclusiveToSample.sort(armenianCompare);
+    return {
+      fullMetadata: full.metadata,
+      sampleMetadata: sample.metadata,
+      lemmas: {
+        fullUnique: fullWords.size,
+        sampleUnique: sampleWords.size,
+        sharedCount: shared.length,
+        exclusiveToSampleCount: exclusiveToSample.length,
+        exclusiveToFullCount,
+        shared,
+        exclusiveToSample,
+        exclusiveToFullSample
+      },
+      wordForms: {
+        fullUnique: full.stats.forms.uniqueWords,
+        sampleUnique: sample.stats.forms.uniqueWords,
+        sharedFromSampleCount: null,
+        exclusiveToSampleCount: null
+      },
+      duplicates: {
+        fullLemmaDuplicates: full.stats.lemmas.duplicateEntriesCount,
+        sampleLemmaDuplicates: sample.stats.lemmas.duplicateEntriesCount,
+        fullFormDuplicates: full.stats.forms.duplicateEntriesCount,
+        sampleFormDuplicates: sample.stats.forms.duplicateEntriesCount
+      }
+    };
+  }
+
+  if (pathname.startsWith('/api/lexeme/')) {
+    const lexemeId = decodeURIComponent(pathname.slice('/api/lexeme/'.length));
+    const ds = await ensureLemmas(dataset);
+    let lx = null;
+    if (dataset === 'sample') {
+      // Build from sample lemmas if needed
+      const matchingLemmas = ds.lemmas.filter((l) => l.lexemeId === lexemeId);
+      if (matchingLemmas.length === 0) throw new Error('Lexeme not found');
+      const fStore = await ensureForms('sample');
+      return {
+        lexemeId,
+        description: matchingLemmas[0].definition ? `${matchingLemmas[0].word} (${matchingLemmas[0].definition})` : matchingLemmas[0].word,
+        definition: matchingLemmas[0].definition,
+        lemmaType: matchingLemmas[0].lemmaType,
+        root: null,
+        lemmas: matchingLemmas.map((lm) => ({
+          lemmaId: lm.lemmaId,
+          lemmaString: lm.word,
+          lemmaDisplayString: lm.displayString,
+          partOfSpeech: lm.partOfSpeech,
+          numWordForms: lm.numWordForms,
+          wordForms: fStore.formWords
+            .map((w, idx) => (fStore.formLemmaIdx[idx] === lm.idx ? { word: w, inflectionId: fStore.formInfId[idx], grammaticalEn: ds.inflections[fStore.formInfId[idx]]?.en || null } : null))
+            .filter(Boolean)
+            .slice(0, 200)
+        }))
+      };
+    }
+
+    let h = 0;
+    for (let i = 0; i < lexemeId.length; i++) h = (h * 31 + lexemeId.charCodeAt(i)) & 63;
+    const bucket = h.toString(16).padStart(2, '0');
+    if (!shardCache.has(bucket)) {
+      const text = await fetchTextWithProgress(`./data/lexemes/${bucket}.json`, `Lexeme Entry (${lexemeId})`);
+      shardCache.set(bucket, JSON.parse(text));
+      emitProgress({ phase: 'done' });
+    }
+    lx = shardCache.get(bucket)[lexemeId];
+    if (!lx) throw new Error('Lexeme not found');
+    return {
+      ...lx,
+      root: null,
+      lemmas: lx.lemmas.map((lm) => ({
+        ...lm,
+        wordForms: lm.wordForms.map((wf) => ({
+          ...wf,
+          grammaticalEn: ds.inflections[wf.inflectionId]?.en || null,
+          grammaticalHy: ds.inflections[wf.inflectionId]?.hy || null
+        }))
+      }))
+    };
+  }
+
+  const ds = await ensureLemmas(dataset);
+  const fStore = scope === 'forms' ? await ensureForms(dataset) : null;
+
+  if (pathname === '/api/search') {
+    const query = normalizeSearch(body.query || '');
+    const matchMode = body.matchMode || 'partial';
+    const singleWordOnly = Boolean(body.singleWordOnly);
+    const exactLength = body.exactLength ? Number(body.exactLength) : null;
+    const minLength = body.minLength ? Number(body.minLength) : null;
+    const maxLength = body.maxLength ? Number(body.maxLength) : null;
+    const firstLetter = normalizeSearch(body.firstLetter || '');
+    const lastLetter = normalizeSearch(body.lastLetter || '');
+    const requiredLetters = Array.from(lettersOnly(body.requiredLetters || ''));
+    const excludedLetters = Array.from(lettersOnly(body.excludedLetters || ''));
+    const includePattern = normalizeSearch(body.includePattern || '');
+    const excludePattern = normalizeSearch(body.excludePattern || '');
+    const partOfSpeech = body.partOfSpeech || '';
+    const positions = Array.isArray(body.positions) ? body.positions : [];
+    const patternStr = normalizeSearch(body.pattern || '');
+
+    const patternRe = patternStr ? buildPatternRegex(patternStr, true) : null;
+    const queryPatRe = matchMode === 'pattern' && query ? buildPatternRegex(query, true) : null;
+    const includeRe = includePattern ? buildPatternRegex(includePattern, false) : null;
+    const excludeRe = excludePattern ? buildPatternRegex(excludePattern, false) : null;
+
+    const matched = [];
+    const testAndPush = (idx, word, norm, lets, len, single, pos) => {
+      if (singleWordOnly && !single) return;
+      if (partOfSpeech && pos !== partOfSpeech) return;
+      if (exactLength !== null && len !== exactLength) return;
+      if (minLength !== null && len < minLength) return;
+      if (maxLength !== null && len > maxLength) return;
+      if (query) {
+        if (matchMode === 'exact' && norm !== query) return;
+        if ((matchMode === 'partial' || matchMode === 'contains') && !norm.includes(query)) return;
+        if (matchMode === 'startsWith' && !norm.startsWith(query)) return;
+        if (matchMode === 'endsWith' && !norm.endsWith(query)) return;
+        if (queryPatRe && !queryPatRe.test(norm)) return;
+      }
+      if (patternRe && !patternRe.test(norm)) return;
+      if (includeRe && !includeRe.test(norm)) return;
+      if (excludeRe && excludeRe.test(norm)) return;
+      if (firstLetter || lastLetter || positions.length > 0) {
+        const chars = Array.from(norm);
+        if (firstLetter && chars[0] !== firstLetter) return;
+        if (lastLetter && chars[chars.length - 1] !== lastLetter) return;
+        for (const cond of positions) {
+          const p = Number(cond.position) - 1;
+          const l = normalizeSearch(cond.letter || '');
+          if (!l || p < 0) continue;
+          if (cond.negate ? chars[p] === l : chars[p] !== l) return;
+        }
+      }
+      for (const rl of requiredLetters) if (!lets.includes(rl)) return;
+      for (const el of excludedLetters) if (lets.includes(el)) return;
+      matched.push({ idx, word, len, pos });
+    };
+
+    if (scope === 'lemmas' && exactLength !== null && !Number.isNaN(exactLength)) {
+      for (const idx of ds.lemmaByLength.get(exactLength) || []) {
+        const lm = ds.lemmas[idx];
+        testAndPush(idx, lm.word, lm.norm, lm.letters, lm.length, lm.isSingleWord, lm.partOfSpeech);
+      }
+    } else if (scope === 'lemmas' && matchMode === 'exact' && query) {
+      for (const idx of ds.lemmaNormMap.get(query) || []) {
+        const lm = ds.lemmas[idx];
+        testAndPush(idx, lm.word, lm.norm, lm.letters, lm.length, lm.isSingleWord, lm.partOfSpeech);
+      }
+    } else {
+      iterateScope(ds, fStore, scope, testAndPush);
+    }
+
+    const sortBy = body.sortBy || 'alpha';
+    const sortDir = body.sortDir === 'desc' ? -1 : 1;
+    matched.sort((a, b) => {
+      if (sortBy === 'length') return (a.len - b.len) * sortDir || armenianCompare(a.word, b.word);
+      if (sortBy === 'pos') return (a.pos || '').localeCompare(b.pos || '') * sortDir || armenianCompare(a.word, b.word);
+      return armenianCompare(a.word, b.word) * sortDir;
+    });
+
+    const total = matched.length;
+    const unlimited = Boolean(body.unlimited) || Number(body.pageSize) === 0;
+    const page = unlimited ? 1 : Math.max(1, Number(body.page) || 1);
+    const pageSize = unlimited ? Math.max(1, total) : Math.max(1, Number(body.pageSize) || 50);
+    const start = (page - 1) * pageSize;
+    const slice = unlimited ? matched : matched.slice(start, start + pageSize);
+
+    return {
+      total,
+      page,
+      pageSize,
+      totalPages: unlimited ? 1 : Math.ceil(total / pageSize),
+      unlimited,
+      results: slice.map((m) => (scope === 'forms' ? getFormItem(ds, fStore, m.idx) : formatLemmaItem(ds.lemmas[m.idx])))
+    };
+  }
+
+  if (pathname === '/api/patterns') {
+    const cleanPatterns = (body.patterns || []).map((p) => normalizeSearch(p)).filter(Boolean);
+    if (!cleanPatterns.length) return { total: 0, results: [], byPattern: {} };
+    const maxResults = body.unlimited || Number(body.limit) === 0 ? Infinity : Math.max(1, Number(body.limit) || 200);
+    const compiled = cleanPatterns.map((pat) => ({ pat, len: charLength(pat), re: buildPatternRegex(pat, true), matches: [] }));
+    const seen = new Set();
+    const combined = [];
+
+    iterateScope(ds, fStore, scope, (idx, word, norm, _l, len, single) => {
+      if (body.singleWordOnly && !single) return;
+      for (const c of compiled) {
+        if (len === c.len && c.re.test(norm)) {
+          c.matches.push(word);
+          if (!seen.has(word) && combined.length < maxResults) {
+            seen.add(word);
+            combined.push({ ...(scope === 'forms' ? getFormItem(ds, fStore, idx) : formatLemmaItem(ds.lemmas[idx])), matchedPattern: c.pat });
+          }
+        }
+      }
+    });
+    const byPattern = {};
+    for (const c of compiled) byPattern[c.pat] = { count: c.matches.length, sample: c.matches.slice(0, 50) };
+    return { total: combined.length, results: combined, byPattern };
+  }
+
+  if (pathname === '/api/subwords') {
+    const word = body.word || '';
+    const norm = lettersOnly(word);
+    const chars = Array.from(norm);
+    if (chars.length < 2) return { input: word, total: 0, results: [] };
+    const minL = Number(body.minLength) || 2;
+    const maxL = Number(body.maxLength) || 20;
+    const foundMap = new Map();
+
+    for (let start = 0; start < chars.length; start++) {
+      for (let end = start + minL; end <= Math.min(chars.length, start + maxL); end++) {
+        const sub = chars.slice(start, end).join('');
+        if (sub === norm) continue;
+        let formatted = null;
+        if (scope === 'lemmas') {
+          const hits = ds.lemmaNormMap.get(sub);
+          if (hits?.length) formatted = formatLemmaItem(ds.lemmas[hits[0]]);
+        } else {
+          const fIdx = fStore.formExactMap.get(sub);
+          if (fIdx !== undefined) formatted = getFormItem(ds, fStore, fIdx);
+        }
+        if (formatted) {
+          if (!foundMap.has(sub)) foundMap.set(sub, { ...formatted, positions: [{ start: start + 1, end }] });
+          else foundMap.get(sub).positions.push({ start: start + 1, end });
+        }
+      }
+    }
+    if (!body.contiguousOnly) {
+      const inputCounts = letterCounts(norm);
+      iterateScope(ds, fStore, scope, (idx, _w, itNorm, itLets, itLen, single) => {
+        if (!single || itLen < minL || itLen > Math.min(chars.length - 1, maxL) || itNorm === norm || foundMap.has(itNorm)) return;
+        if (canFormFromCounts(itLets, inputCounts)) {
+          foundMap.set(itNorm, { ...(scope === 'forms' ? getFormItem(ds, fStore, idx) : formatLemmaItem(ds.lemmas[idx])), positions: [] });
+        }
+      });
+    }
+    const results = Array.from(foundMap.values()).sort((a, b) => {
+      const ac = a.positions.length > 0 ? 1 : 0, bc = b.positions.length > 0 ? 1 : 0;
+      if (ac !== bc) return bc - ac;
+      return (b.length - a.length) || armenianCompare(a.word, b.word);
+    });
+    return { input: word, total: results.length, results };
+  }
+
+  if (pathname === '/api/anagrams') {
+    const clean = lettersOnly(body.letters || '');
+    const inputLen = charLength(clean);
+    if (!inputLen) return { letters: body.letters, total: 0, results: [] };
+    const maxResults = body.unlimited || Number(body.limit) === 0 ? Infinity : Math.max(1, Number(body.limit) || 300);
+    const inputCounts = letterCounts(clean);
+    const minL = body.mode === 'exact' ? inputLen : Math.max(1, Number(body.minLength) || 2);
+    const maxL = body.mode === 'exact' ? inputLen : Math.min(inputLen, Number(body.maxLength) || inputLen);
+    const results = [];
+    const seen = new Set();
+
+    iterateScope(ds, fStore, scope, (idx, _w, itNorm, itLets, itLen, single) => {
+      if (!single || itLen < minL || itLen > maxL || seen.has(itNorm)) return;
+      if (canFormFromCounts(itLets, inputCounts)) {
+        seen.add(itNorm);
+        results.push(scope === 'forms' ? getFormItem(ds, fStore, idx) : formatLemmaItem(ds.lemmas[idx]));
+        if (results.length >= maxResults) return false;
+      }
+    });
+    results.sort((a, b) => (b.length - a.length) || armenianCompare(a.word, b.word));
+    return { letters: clean, mode: body.mode, total: results.length, results };
+  }
+
+  if (pathname === '/api/validate') {
+    const words = body.words || [];
+    const seenCounts = new Map(), valid = [], invalid = [], duplicates = [], spellingMismatches = [], cleanList = [], seenClean = new Set(), stemGroups = new Map();
+    for (let i = 0; i < words.length; i++) {
+      const raw = (words[i] || '').trim();
+      if (!raw) continue;
+      const norm = normalizeSearch(raw);
+      const len = charLength(raw);
+      const occ = (seenCounts.get(norm) || 0) + 1;
+      seenCounts.set(norm, occ);
+      if (occ > 1) duplicates.push({ word: raw, normalized: norm, length: len, line: i + 1, occurrence: occ });
+
+      let exactItem = null, normCanonical = null;
+      if (scope === 'forms') {
+        const fIdx = fStore.formExactMap.get(raw);
+        if (fIdx !== undefined) exactItem = getFormItem(ds, fStore, fIdx);
+        else {
+          const li = fStore.formExactMap.get(norm);
+          if (li !== undefined) normCanonical = fStore.formWords[li];
+        }
+      } else {
+        const hits = ds.lemmaByExactWord.get(raw);
+        if (hits?.length) exactItem = formatLemmaItem(ds.lemmas[hits[0]]);
+        else {
+          const nh = ds.lemmaNormMap.get(norm);
+          if (nh?.length) normCanonical = ds.lemmas[nh[0]].word;
+        }
+      }
+
+      if (exactItem) {
+        const stemInfo = suggestAlgorithmicStem(raw);
+        if (!stemGroups.has(stemInfo.suggestedStem)) stemGroups.set(stemInfo.suggestedStem, []);
+        stemGroups.get(stemInfo.suggestedStem).push(raw);
+        valid.push({ word: raw, length: len, line: i + 1, partOfSpeech: exactItem.partOfSpeech, definition: exactItem.definition, root: null, suggestedStem: stemInfo.suggestedStem });
+        if (!seenClean.has(raw)) { seenClean.add(raw); cleanList.push(raw); }
+      } else if (normCanonical) {
+        spellingMismatches.push({ input: raw, canonical: normCanonical, length: len, line: i + 1, reason: 'Case or diacritic/punctuation difference compared to dataset' });
+        invalid.push({ word: raw, length: len, line: i + 1, suggestion: normCanonical });
+      } else {
+        invalid.push({ word: raw, length: len, line: i + 1, suggestion: null });
+      }
+    }
+    const repeatedSuggestedStems = Array.from(stemGroups.entries()).filter(([, l]) => l.length > 1).map(([stem, wordsList]) => ({ stem, words: wordsList }));
+    return { totalInput: words.filter((w) => (w || '').trim()).length, validCount: valid.length, invalidCount: invalid.length, duplicateCount: duplicates.length, spellingMismatchCount: spellingMismatches.length, valid, invalid, duplicates, spellingMismatches, repeatedSuggestedStems, cleanList };
+  }
+
+  if (pathname === '/api/roots') {
+    const query = urlObj.searchParams.get('query') || '';
+    const norm = normalizeSearch(query);
+    if (!norm) {
+      const groups = new Map();
+      for (const lm of ds.lemmas) {
+        const { suggestedStem } = suggestAlgorithmicStem(lm.word);
+        if (suggestedStem.length < 2) continue;
+        if (!groups.has(suggestedStem)) groups.set(suggestedStem, []);
+        groups.get(suggestedStem).push(lm);
+      }
+      const topGroups = Array.from(groups.entries()).filter(([, a]) => a.length >= 2).sort((a, b) => b[1].length - a[1].length).slice(0, 60)
+        .map(([stem, arr]) => ({ suggestedStem: stem, verified: false, count: arr.length, words: arr.slice(0, 20).map(formatLemmaItem) }));
+      return { datasetHasVerifiedRoots: false, groups: topGroups };
+    }
+    const stemInfo = suggestAlgorithmicStem(norm);
+    const stem = stemInfo.suggestedStem;
+    const exactMatches = (ds.lemmaNormMap.get(norm) || []).map((idx) => formatLemmaItem(ds.lemmas[idx]));
+    const derivatives = [];
+    if (stem.length >= 2) {
+      for (const lm of ds.lemmas) {
+        if (lm.letters.includes(stem)) {
+          const lmStem = suggestAlgorithmicStem(lm.word).suggestedStem;
+          derivatives.push({ ...formatLemmaItem(ds.lemmas[lm.idx]), suggestedStem: lmStem, sameSuggestedStem: lmStem === stem });
+          if (derivatives.length >= 200) break;
+        }
+      }
+    }
+    return { query, datasetHasVerifiedRoots: false, verifiedRoot: null, algorithmicAnalysis: stemInfo, exactMatches, derivatives };
+  }
+
+  if (pathname === '/api/random') {
+    const count = Number(urlObj.searchParams.get('count')) || 10;
+    const minL = Number(urlObj.searchParams.get('minLength')) || 1;
+    const maxL = Number(urlObj.searchParams.get('maxLength')) || 100;
+    const posFilter = urlObj.searchParams.get('partOfSpeech') || '';
+    const unlimited = urlObj.searchParams.get('unlimited') === 'true';
+    const pool = [];
+    iterateScope(ds, fStore, scope, (idx, _w, _n, _l, len, single, pos) => {
+      if (!single || len < minL || len > maxL) return;
+      if (posFilter && pos !== posFilter) return;
+      pool.push(idx);
+    });
+    const n = unlimited ? Math.min(count, pool.length) : Math.min(count, pool.length, 200);
+    const chosen = [], used = new Set();
+    while (chosen.length < n && used.size < pool.length) {
+      const pick = Math.floor(Math.random() * pool.length);
+      if (!used.has(pick)) {
+        used.add(pick);
+        const idx = pool[pick];
+        chosen.push(scope === 'forms' ? getFormItem(ds, fStore, idx) : formatLemmaItem(ds.lemmas[idx]));
+      }
+    }
+    return { totalPool: pool.length, results: chosen };
+  }
+
+  if (pathname === '/api/browse') {
+    const letter = normalizeSearch(urlObj.searchParams.get('letter') || 'ա');
+    const unlimited = urlObj.searchParams.get('unlimited') === 'true' || urlObj.searchParams.get('pageSize') === '0';
+    const matched = [];
+    iterateScope(ds, fStore, scope, (idx, word, norm) => {
+      if (norm.startsWith(letter)) matched.push({ idx, word });
+    });
+    matched.sort((a, b) => armenianCompare(a.word, b.word));
+    const p = unlimited ? 1 : Math.max(1, Number(urlObj.searchParams.get('page')) || 1);
+    const ps = unlimited ? Math.max(1, matched.length) : Math.max(1, Number(urlObj.searchParams.get('pageSize')) || 60);
+    const start = (p - 1) * ps;
+    const slice = unlimited ? matched : matched.slice(start, start + ps);
+    return {
+      letter,
+      total: matched.length,
+      page: p,
+      pageSize: ps,
+      totalPages: unlimited ? 1 : Math.ceil(matched.length / ps),
+      results: slice.map((m) => (scope === 'forms' ? getFormItem(ds, fStore, m.idx) : formatLemmaItem(ds.lemmas[m.idx])))
+    };
+  }
+
+  throw new Error(`Unknown static endpoint: ${pathname}`);
+}

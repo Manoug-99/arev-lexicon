@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Armenian:wght@400;500;600;700&family=Noto+Serif+Armenian:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <div class="app-shell">
@@ -112,6 +112,16 @@
         </div>
       </header>
 
+      <div class="progress-banner hidden" id="downloadBanner" role="status" aria-live="polite">
+        <div class="progress-top">
+          <span id="downloadLabel">Downloading lexicon…</span>
+          <span class="mono" id="downloadMeta">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="downloadFill" style="width:0%"></div>
+        </div>
+      </div>
+
       <main class="workspace" id="workspace">
         <!-- Views rendered dynamically here -->
       </main>
@@ -180,6 +190,6 @@
     </div>
   </div>
 
-  <script type="module" src="/app.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

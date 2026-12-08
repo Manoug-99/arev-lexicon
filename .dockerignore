@@ -1,0 +1,6 @@
+.git
+.gitignore
+node_modules
+lexicon/full lexicon/__MACOSX
+*.log
+.env
