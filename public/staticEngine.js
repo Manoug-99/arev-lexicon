@@ -14,6 +14,28 @@ const lemmaCache = new Map(); // key -> { metadata, inflections, stats, lemmas, 
 const formsCache = new Map(); // key -> { formWords, formLemmaIdx, formOcc, formInfId, formExactMap }
 const shardCache = new Map(); // bucket -> object
 
+const OVERRIDES_KEY = 'arev_admin_overrides_v1';
+
+export function getAdminOverrides() {
+  try {
+    const raw = localStorage.getItem(OVERRIDES_KEY);
+    if (!raw) return { added: [], edited: {}, deleted: [] };
+    const parsed = JSON.parse(raw);
+    return {
+      added: Array.isArray(parsed.added) ? parsed.added : [],
+      edited: parsed.edited && typeof parsed.edited === 'object' ? parsed.edited : {},
+      deleted: Array.isArray(parsed.deleted) ? parsed.deleted : []
+    };
+  } catch {
+    return { added: [], edited: {}, deleted: [] };
+  }
+}
+
+export function saveAdminOverrides(overrides) {
+  localStorage.setItem(OVERRIDES_KEY, JSON.stringify(overrides));
+  lemmaCache.clear();
+}
+
 let progressListener = null;
 
 export function setProgressListener(fn) {
@@ -69,13 +91,46 @@ export async function ensureLemmas(key = 'full') {
   const text = await fetchTextWithProgress(`./data/${safeKey}-lemmas.json`, label);
   const data = JSON.parse(text);
 
+  const overrides = getAdminOverrides();
+  const deletedSet = new Set(overrides.deleted);
+  const rawRows = [];
+
+  for (let i = 0; i < data.lemmas.length; i++) {
+    const row = [...data.lemmas[i]];
+    const lemmaId = row[1];
+    if (deletedSet.has(lemmaId)) continue;
+    if (overrides.edited[lemmaId]) {
+      const ed = overrides.edited[lemmaId];
+      if (ed.word !== undefined) row[2] = ed.word;
+      if (ed.partOfSpeech !== undefined) row[3] = ed.partOfSpeech;
+      if (ed.lemmaType !== undefined) row[4] = ed.lemmaType;
+      if (ed.definition !== undefined) row[5] = ed.definition;
+      if (ed.displayString !== undefined) row[6] = ed.displayString;
+    }
+    rawRows.push(row);
+  }
+  for (const add of overrides.added) {
+    if (!deletedSet.has(add.lemmaId)) {
+      rawRows.push([
+        add.lexemeId || add.lemmaId,
+        add.lemmaId,
+        add.word,
+        add.partOfSpeech || 'NOUN',
+        add.lemmaType || 'NOMINAL',
+        add.definition || null,
+        add.displayString || null,
+        add.numWordForms || 1
+      ]);
+    }
+  }
+
   const lemmas = [];
   const lemmaNormMap = new Map();
   const lemmaByExactWord = new Map();
   const lemmaByLength = new Map();
 
-  for (let i = 0; i < data.lemmas.length; i++) {
-    const [lexemeId, lemmaId, word, partOfSpeech, lemmaType, definition, displayString, numWordForms] = data.lemmas[i];
+  for (let i = 0; i < rawRows.length; i++) {
+    const [lexemeId, lemmaId, word, partOfSpeech, lemmaType, definition, displayString, numWordForms] = rawRows[i];
     const norm = normalizeSearch(word);
     const lets = lettersOnly(word);
     const len = charLength(word);

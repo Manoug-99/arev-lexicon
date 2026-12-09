@@ -1,5 +1,7 @@
 import { downloadTextFile, formatExportData } from './exporter.js';
 import { setProgressListener, staticRequest } from './staticEngine.js';
+import { renderHangmanGame, renderSpellingGame, renderUnscrambleGame, renderWordleGame } from './games.js';
+import { renderAdminLexicon } from './adminLexicon.js';
 
 let useStaticMode = false;
 
@@ -19,7 +21,12 @@ const TOOL_TITLES = {
   'length-stats': 'Word Length Statistics',
   'letter-freq': 'Letter Frequency Analyzer',
   'compare-lists': 'Word List Comparison',
-  'compare-datasets': 'Dataset Comparison'
+  'compare-datasets': 'Dataset Comparison',
+  'game-wordle': 'Wordle',
+  'game-hangman': 'Hangman',
+  'game-unscramble': 'Unscramble',
+  'game-spelling': 'Spelling Quiz',
+  'admin-lexicon': 'Edit Lexicon (Admin)'
 };
 
 const state = {
@@ -288,7 +295,7 @@ async function renderDashboard() {
     <div class="page-header">
       <div>
         <h1>Արեւ — ${dsLabel}</h1>
-        <p>${esc(data.metadata.attribution || 'Western Armenian Lexicon')} · Scope: <strong>${scopeLabel}</strong></p>
+        <p>Toolkit built by Manoug Chouljian · Default Lexicon: ${esc(data.metadata.attribution || 'Nayiri Armenian Lexicon')} · Scope: <strong>${scopeLabel}</strong></p>
       </div>
       <div class="toolbar-group">
         <button class="btn btn-primary btn-sm" data-goto="explorer">Open Word Explorer</button>
@@ -726,6 +733,7 @@ async function renderPositionsFinder() {
       conditions.splice(Number(e.target.dataset.idx), 1);
       renderConds();
     }));
+    enhanceControls($('#posConditions'));
   }
 
   async function run() {
@@ -1218,6 +1226,7 @@ async function renderBrowser() {
       brPageSize = Number(e.target.value);
       load(1);
     });
+    enhanceControls($('#brMeta'));
     $('#brResults').innerHTML = renderResultsTable(data.results);
     bindTableEvents($('#brResults'), data.results);
     $('#brPagination').innerHTML = data.totalPages > 1 ? `
@@ -1461,8 +1470,159 @@ const VIEW_RENDERERS = {
   'length-stats': renderLengthStats,
   'letter-freq': renderLetterFreq,
   'compare-lists': renderCompareLists,
-  'compare-datasets': renderCompareDatasets
+  'compare-datasets': renderCompareDatasets,
+  'game-wordle': (ws) => renderWordleGame(ws || $('#workspace'), { api, state }),
+  'game-hangman': (ws) => renderHangmanGame(ws || $('#workspace'), { api, state }),
+  'game-unscramble': (ws) => renderUnscrambleGame(ws || $('#workspace'), { api, state }),
+  'game-spelling': (ws) => renderSpellingGame(ws || $('#workspace'), { api, state }),
+  'admin-lexicon': (ws) => renderAdminLexicon(ws || $('#workspace'), { state, posOptionsHtml, enhanceSelects: enhanceControls })
 };
+
+function enhanceNumberInputs(root = document) {
+  $$('input[type="number"]', root).forEach((inp) => {
+    if (inp.dataset.numEnhanced === '1') return;
+    inp.dataset.numEnhanced = '1';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'num-stepper';
+    if (inp.style.width) {
+      wrap.style.width = inp.style.width;
+      inp.style.width = '';
+    }
+    inp.parentNode.insertBefore(wrap, inp);
+
+    const dec = document.createElement('button');
+    dec.type = 'button';
+    dec.className = 'num-step-btn';
+    dec.textContent = '−';
+    dec.setAttribute('aria-label', 'Decrease');
+
+    const inc = document.createElement('button');
+    inc.type = 'button';
+    inc.className = 'num-step-btn';
+    inc.textContent = '+';
+    inc.setAttribute('aria-label', 'Increase');
+
+    wrap.append(dec, inp, inc);
+
+    const stepVal = (delta) => {
+      const step = Number(inp.step) || 1;
+      const min = inp.min !== '' ? Number(inp.min) : -Infinity;
+      const max = inp.max !== '' ? Number(inp.max) : Infinity;
+      const cur = inp.value === '' ? (min !== -Infinity ? min : 0) : Number(inp.value);
+      const next = Math.min(max, Math.max(min, cur + delta * step));
+      inp.value = String(next);
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      inp.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+
+    dec.addEventListener('click', () => stepVal(-1));
+    inc.addEventListener('click', () => stepVal(1));
+  });
+}
+
+function enhanceFileInputs(root = document) {
+  $$('input[type="file"]', root).forEach((inp) => {
+    if (inp.dataset.fileEnhanced === '1') return;
+    inp.dataset.fileEnhanced = '1';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'file-upload-wrap';
+    inp.parentNode.insertBefore(wrap, inp);
+    inp.classList.add('file-upload-native');
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'file-upload-btn';
+    btn.textContent = 'Choose File (.txt / .csv)';
+
+    const nameEl = document.createElement('span');
+    nameEl.className = 'file-upload-name';
+    nameEl.textContent = 'No file selected';
+
+    wrap.append(inp, btn, nameEl);
+
+    btn.addEventListener('click', () => inp.click());
+    inp.addEventListener('change', () => {
+      nameEl.textContent = inp.files?.[0]?.name || 'No file selected';
+    });
+  });
+}
+
+function enhanceControls(root = document) {
+  enhanceSelects(root);
+  enhanceNumberInputs(root);
+  enhanceFileInputs(root);
+}
+
+function enhanceSelects(root = document) {
+  $$('select', root).forEach((sel) => {
+    if (sel.dataset.enhanced === '1') return;
+    sel.dataset.enhanced = '1';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'custom-select-wrap';
+    sel.parentNode.insertBefore(wrap, sel);
+    wrap.appendChild(sel);
+    sel.classList.add('custom-select-native');
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'custom-select-trigger';
+    const labelSpan = document.createElement('span');
+    const arrowSpan = document.createElement('span');
+    arrowSpan.className = 'custom-select-arrow';
+    trigger.append(labelSpan, arrowSpan);
+    wrap.appendChild(trigger);
+
+    const menu = document.createElement('div');
+    menu.className = 'custom-select-menu';
+    wrap.appendChild(menu);
+
+    const syncLabel = () => {
+      const opt = sel.options[sel.selectedIndex];
+      labelSpan.textContent = opt ? opt.textContent : '';
+      $$('.custom-select-option', menu).forEach((btn, idx) => {
+        btn.classList.toggle('selected', idx === sel.selectedIndex);
+      });
+    };
+
+    const buildMenu = () => {
+      menu.innerHTML = '';
+      Array.from(sel.options).forEach((opt, idx) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'custom-select-option';
+        item.textContent = opt.textContent;
+        if (idx === sel.selectedIndex) item.classList.add('selected');
+        item.addEventListener('click', (e) => {
+          e.stopPropagation();
+          sel.selectedIndex = idx;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+          syncLabel();
+          wrap.classList.remove('open');
+        });
+        menu.appendChild(item);
+      });
+      syncLabel();
+    };
+
+    buildMenu();
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const wasOpen = wrap.classList.contains('open');
+      $$('.custom-select-wrap.open').forEach((w) => w.classList.remove('open'));
+      if (!wasOpen) wrap.classList.add('open');
+    });
+
+    sel.addEventListener('change', syncLabel);
+  });
+}
+
+document.addEventListener('click', () => {
+  $$('.custom-select-wrap.open').forEach((w) => w.classList.remove('open'));
+});
 
 async function navigate(view) {
   state.view = view;
@@ -1470,9 +1630,11 @@ async function navigate(view) {
   $$('.nav-item').forEach((btn) => btn.classList.toggle('active', btn.dataset.view === view));
   $('#sidebar').classList.remove('open');
   $('#sidebarBackdrop')?.classList.add('hidden');
+  document.body.classList.remove('sidebar-open');
   const fn = VIEW_RENDERERS[view] || renderDashboard;
   try {
-    await fn();
+    await fn($('#workspace'));
+    enhanceControls($('#workspace'));
   } catch (err) {
     $('#workspace').innerHTML = `<div class="notice">Error: ${esc(err.message)}</div>`;
   }
@@ -1511,9 +1673,78 @@ function applyTheme(theme) {
 }
 
 function setupPWA() {
+  const pill = $('#netStatusPill');
+  const pillText = $('#netStatusText');
+  let waitingWorker = null;
+  let swReg = null;
+
+  const updateNetUI = () => {
+    if (!pill || !pillText) return;
+    if (waitingWorker) {
+      pill.className = 'net-pill update';
+      pillText.textContent = 'Update Ready · Reload';
+      return;
+    }
+    if (!navigator.onLine) {
+      pill.className = 'net-pill offline';
+      pillText.textContent = 'Offline · Cached';
+    } else {
+      pill.className = 'net-pill online';
+      pillText.textContent = 'Online';
+    }
+  };
+
+  pill?.addEventListener('click', () => {
+    if (waitingWorker) {
+      waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+    } else if (swReg && navigator.onLine) {
+      pillText.textContent = 'Checking…';
+      swReg.update().finally(() => setTimeout(updateNetUI, 500));
+    }
+  });
+
+  window.addEventListener('online', () => {
+    updateNetUI();
+    swReg?.update().catch(() => {});
+  });
+  window.addEventListener('offline', updateNetUI);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && navigator.onLine) {
+      swReg?.update().catch(() => {});
+    }
+  });
+
+  updateNetUI();
+
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!refreshing) {
+        refreshing = true;
+        window.location.reload();
+      }
+    });
+
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      swReg = reg;
+      if (reg.waiting) {
+        waitingWorker = reg.waiting;
+        updateNetUI();
+      }
+      reg.addEventListener('updatefound', () => {
+        const newWorker = reg.installing;
+        if (!newWorker) return;
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            waitingWorker = newWorker;
+            updateNetUI();
+          }
+        });
+      });
+      if (navigator.onLine) reg.update().catch(() => {});
+    }).catch(() => {});
   }
+
   let deferredPrompt = null;
   const installBtn = $('#pwaInstallBtn');
   window.addEventListener('beforeinstallprompt', (e) => {
@@ -1573,13 +1804,17 @@ async function init() {
   const closeMobileSidebar = () => {
     $('#sidebar').classList.remove('open');
     $('#sidebarBackdrop').classList.add('hidden');
+    document.body.classList.remove('sidebar-open');
   };
   $('#openSidebarBtn').addEventListener('click', () => {
     $('#sidebar').classList.add('open');
     $('#sidebarBackdrop').classList.remove('hidden');
+    document.body.classList.add('sidebar-open');
   });
   $('#closeSidebarBtn').addEventListener('click', closeMobileSidebar);
   $('#sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+  enhanceControls(document);
 
   // Export drawer
   $('#openExportBtn').addEventListener('click', openExportDrawer);
@@ -1626,6 +1861,8 @@ async function init() {
       $('#lexemeModalBackdrop').classList.add('hidden');
       $('#sidebar').classList.remove('open');
       $('#sidebarBackdrop')?.classList.add('hidden');
+      document.body.classList.remove('sidebar-open');
+      $$('.custom-select-wrap.open').forEach((w) => w.classList.remove('open'));
     }
   });
 

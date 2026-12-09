@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>Արեւ — Western Armenian Lexicon &amp; Developer Toolkit</title>
+  <title>Արեւ — Armenian Lexicon Toolkit</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Armenian:wght@400;500;600;700&family=Noto+Serif+Armenian:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -27,7 +27,7 @@
         </svg>
       </div>
       <div class="launch-wordmark">Արեւ</div>
-      <div class="launch-sub">Western Armenian Lexicon</div>
+      <div class="launch-sub">Armenian Lexicon Toolkit</div>
       <div class="launch-credit">Built by Manoug Chouljian</div>
     </div>
   </div>
@@ -45,7 +45,7 @@
         </div>
         <div class="brand-text">
           <div class="brand-name">Արեւ</div>
-          <div class="brand-sub">Western Armenian Lexicon</div>
+          <div class="brand-sub">Armenian Lexicon Toolkit</div>
         </div>
         <button class="icon-btn mobile-close" id="closeSidebarBtn" aria-label="Close navigation">&times;</button>
       </div>
@@ -82,9 +82,18 @@
         </div>
 
         <div class="nav-group">
-          <div class="nav-label">Comparison</div>
+          <div class="nav-label">Games (demo)</div>
+          <button class="nav-item" data-view="game-wordle">Wordle</button>
+          <button class="nav-item" data-view="game-hangman">Hangman</button>
+          <button class="nav-item" data-view="game-unscramble">Unscramble</button>
+          <button class="nav-item" data-view="game-spelling">Spelling Quiz</button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">Comparison &amp; Admin</div>
           <button class="nav-item" data-view="compare-lists">Word List Comparison</button>
           <button class="nav-item" data-view="compare-datasets">Dataset Comparison</button>
+          <button class="nav-item" data-view="admin-lexicon">Edit Lexicon (Admin)</button>
         </div>
       </nav>
 
@@ -94,6 +103,7 @@
           <span id="sidebarDatasetLabel">Lexicon Toolkit</span>
         </div>
         <div class="footer-note">Built by Manoug Chouljian</div>
+        <div class="footer-note"></div>
         <button class="btn btn-secondary btn-sm hidden" id="pwaInstallBtn" style="margin-top:8px;width:100%">Install App (PWA)</button>
       </div>
     </aside>
@@ -126,6 +136,10 @@
               <option value="forms">All Word Forms</option>
             </select>
           </div>
+          <button class="net-pill online" id="netStatusPill" type="button" title="Connection &amp; update status">
+            <span class="net-dot"></span>
+            <span id="netStatusText">Online</span>
+          </button>
           <button class="btn btn-secondary btn-sm" id="openExportBtn">
             Export (<span id="selectedCountBadge">0</span>)
           </button>

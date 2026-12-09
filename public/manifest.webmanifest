@@ -1,7 +1,7 @@
 {
-  "name": "Արեւ — Western Armenian Lexicon",
+  "name": "Արեւ — Armenian Lexicon Toolkit",
   "short_name": "Արեւ",
-  "description": "Western Armenian linguistic research and developer toolkit by Manoug Chouljian.",
+  "description": "Armenian lexicon toolkit built by Manoug Chouljian, powered by the Nayiri Armenian Lexicon (CC BY 4.0).",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
