@@ -1384,7 +1384,10 @@ tbody tr:hover { background: var(--bg-subtle); }
   }
   .topbar-left { flex: 1 1 100%; min-width: 0; }
   .global-search { max-width: none; }
-  .topbar-right { width: 100%; justify-content: space-between; }
+  .topbar-right { width: 100%; justify-content: space-between; gap: 8px; }
+  .control-pair { flex: 1 1 calc(50% - 6px); min-width: 0; }
+  .control-pair .custom-select-wrap { flex: 1; min-width: 0; }
+  #netStatusPill { margin-right: auto; }
   .btn, input, select { min-height: 38px; }
 }
 
@@ -1392,7 +1395,8 @@ tbody tr:hover { background: var(--bg-subtle); }
   .workspace { padding: 12px; }
   .panel { padding: 12px; }
   .page-header h1 { font-size: 19px; }
-  .control-pair { flex: 1 1 auto; }
+  .control-pair { flex: 1 1 calc(50% - 4px); }
+  .control-pair label { display: none; }
   .control-pair select { width: 100%; min-width: 0; }
   .global-search input { min-width: 0; }
   th, td { padding: 7px 8px; font-size: 12.5px; }
