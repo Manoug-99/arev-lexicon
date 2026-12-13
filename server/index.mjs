@@ -175,6 +175,7 @@ const server = http.createServer(async (req, res) => {
       const result = browseAlphabetical(dataset, {
         letter: url.searchParams.get('letter') || 'ա',
         partOfSpeech: url.searchParams.get('partOfSpeech') || '',
+        dedup: url.searchParams.get('dedup') === 'true',
         scope,
         page: url.searchParams.get('page') || 1,
         pageSize: url.searchParams.get('pageSize') || 60,

@@ -70,6 +70,11 @@ export async function renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSel
       <div class="stat-card"><div class="stat-label">Removed Words</div><div class="stat-value">${ov.deleted.length}</div></div>
     </div>
 
+    <div class="panel">
+      <h3 class="panel-title">Changes Log (Added / Edited / Removed)</h3>
+      <div id="admChangesList"></div>
+    </div>
+
     <form class="panel" id="admAddForm">
       <h3 class="panel-title">Add New Word</h3>
       <div class="form-grid">
@@ -89,10 +94,28 @@ export async function renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSel
       <button type="submit" class="btn btn-primary btn-sm">Add Word to Lexicon</button>
     </form>
 
+    <form class="panel" id="admBulkForm">
+      <h3 class="panel-title">Bulk Add Word List (Unspecified Grammar &amp; Gloss)</h3>
+      <div class="field">
+        <label>Paste Words (one per line, or comma/space-separated) or Upload TXT/CSV</label>
+        <textarea id="admBulkInput" rows="5" class="armenian-serif" placeholder="բառ1&#10;բառ2&#10;բառ3"></textarea>
+      </div>
+      <div class="toolbar" style="margin-bottom:0">
+        <input type="file" id="admBulkFile" accept=".txt,.csv" />
+        <button type="submit" class="btn btn-primary btn-sm">Analyze &amp; Add Word List</button>
+      </div>
+      <div id="admBulkPreview" style="margin-top:12px"></div>
+      <div id="admBulkStatus" class="status-msg"></div>
+    </form>
+
     <div class="panel">
       <h3 class="panel-title">Search, Edit &amp; Remove Existing Words</h3>
       <form class="toolbar" id="admSearchForm">
         <input type="text" id="admQuery" placeholder="Search word or definition…" style="flex:1;min-width:200px" />
+        <div class="toolbar-group checkbox-row">
+          <label><input type="checkbox" id="admFilterNoGrammar" /> Unspecified Grammar</label>
+          <label><input type="checkbox" id="admFilterNoGloss" /> Unspecified Gloss</label>
+        </div>
         <button type="submit" class="btn btn-secondary btn-sm">Find</button>
       </form>
       <div id="admList"></div>
@@ -100,6 +123,83 @@ export async function renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSel
   `;
 
   enhanceSelects(ws);
+
+  // Render Admin Changes Log (flagging ADDED entries that already exist in base lexicon in yellow warning)
+  const baseNormCounts = new Map();
+  for (const lm of ds.lemmas) {
+    baseNormCounts.set(lm.norm, (baseNormCounts.get(lm.norm) || 0) + 1);
+  }
+
+  const changesRows = [];
+  for (const item of ov.added) {
+    const norm = (item.word || '').normalize('NFC').toLowerCase();
+    const existsInBase = (baseNormCounts.get(norm) || 0) > 1;
+    changesRows.push({
+      kind: existsInBase ? 'ADDED (EXISTS)' : 'ADDED',
+      badge: existsInBase ? 'badge-warn' : 'badge-ok',
+      warnRow: existsInBase,
+      id: item.lemmaId,
+      word: item.word,
+      detail: `${item.partOfSpeech || 'Unspecified'} · ${item.definition || 'Unspecified'}${existsInBase ? ' · Already exists in lexicon' : ''}`
+    });
+  }
+  for (const [lid, ed] of Object.entries(ov.edited)) {
+    const norm = (ed.word || '').normalize('NFC').toLowerCase();
+    const existsDuplicate = (baseNormCounts.get(norm) || 0) > 1;
+    changesRows.push({
+      kind: existsDuplicate ? 'EDITED (EXISTS)' : 'EDITED',
+      badge: 'badge-warn',
+      warnRow: existsDuplicate,
+      id: lid,
+      word: ed.word || lid,
+      detail: `${ed.partOfSpeech || 'Unspecified'} · ${ed.definition || 'Unspecified'}${existsDuplicate ? ' · Duplicate of existing word' : ''}`
+    });
+  }
+  for (const lid of ov.deleted) {
+    changesRows.push({
+      kind: 'REMOVED',
+      badge: 'badge-err',
+      warnRow: false,
+      id: lid,
+      word: lid,
+      detail: 'Hidden from active dataset'
+    });
+  }
+
+  const changesEl = $('#admChangesList', ws);
+  if (changesRows.length === 0) {
+    changesEl.innerHTML = `<p class="muted" style="margin:0">No admin edits yet.</p>`;
+  } else {
+    changesEl.innerHTML = `
+      <div class="table-wrap" style="max-height:240px;overflow-y:auto">
+        <table>
+          <thead><tr><th>Action</th><th>Word / ID</th><th>Details</th><th>Revert</th></tr></thead>
+          <tbody>
+            ${changesRows.map((c) => `
+              <tr style="${c.warnRow ? 'background:var(--warn-soft)' : ''}">
+                <td><span class="badge ${c.badge}">${c.kind}</span></td>
+                <td class="word-cell">${esc(c.word)}</td>
+                <td>${esc(c.detail)}</td>
+                <td><button type="button" class="btn btn-ghost btn-sm adm-undo" data-kind="${c.kind.startsWith('ADDED') ? 'ADDED' : c.kind.startsWith('EDITED') ? 'EDITED' : 'REMOVED'}" data-id="${esc(c.id)}">Undo</button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+    $$('.adm-undo', changesEl).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextOv = getAdminOverrides();
+        const kind = btn.dataset.kind;
+        const id = btn.dataset.id;
+        if (kind === 'ADDED') nextOv.added = nextOv.added.filter((a) => a.lemmaId !== id);
+        else if (kind === 'EDITED') delete nextOv.edited[id];
+        else if (kind === 'REMOVED') nextOv.deleted = nextOv.deleted.filter((d) => d !== id);
+        saveAdminOverrides(nextOv);
+        renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSelects });
+      });
+    });
+  }
 
   $('#admLockBtn', ws).addEventListener('click', () => {
     sessionStorage.removeItem(AUTH_SESSION_KEY);
@@ -123,6 +223,99 @@ export async function renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSel
     downloadTextFile(`${state.dataset}-lemmas-updated.json`, JSON.stringify(out), 'application/json;charset=utf-8');
   });
 
+  $('#admBulkFile', ws).addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    $('#admBulkInput', ws).value = await file.text();
+  });
+
+  $('#admBulkForm', ws).addEventListener('submit', (e) => {
+    e.preventDefault();
+    const rawWords = $('#admBulkInput', ws).value
+      .split(/[\r\n,\s]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (rawWords.length === 0) return;
+
+    const existingNorms = new Set(ds.lemmas.map((l) => l.norm));
+    const seenInput = new Set();
+    const newWords = [];
+    const alreadyExisting = [];
+    const inputDuplicates = [];
+
+    for (const word of rawWords) {
+      const norm = word.normalize('NFC').toLowerCase();
+      if (seenInput.has(norm)) {
+        inputDuplicates.push(word);
+        continue;
+      }
+      seenInput.add(norm);
+      if (existingNorms.has(norm)) {
+        alreadyExisting.push(word);
+      } else {
+        newWords.push(word);
+      }
+    }
+
+    const previewEl = $('#admBulkPreview', ws);
+    previewEl.innerHTML = `
+      <div class="stats-grid" style="margin-bottom:10px">
+        <div class="stat-card"><div class="stat-label">Total Input</div><div class="stat-value">${rawWords.length}</div></div>
+        <div class="stat-card"><div class="stat-label">New Words</div><div class="stat-value" style="color:var(--ok)">${newWords.length}</div></div>
+        <div class="stat-card"><div class="stat-label">Already Existing</div><div class="stat-value" style="color:var(--warn)">${alreadyExisting.length}</div></div>
+        <div class="stat-card"><div class="stat-label">Input Duplicates</div><div class="stat-value">${inputDuplicates.length}</div></div>
+      </div>
+      ${alreadyExisting.length ? `
+        <div class="notice" style="border-left-color:var(--warn);background:var(--warn-soft)">
+          <strong>Already in Lexicon (${alreadyExisting.length}):</strong>
+          <div style="margin-top:6px">${alreadyExisting.slice(0, 60).map((w) => `<span class="badge badge-warn armenian-serif" style="margin:2px">${esc(w)}</span>`).join('')}</div>
+        </div>
+      ` : ''}
+      ${newWords.length ? `
+        <div style="margin-bottom:10px">
+          <strong>New Words (${newWords.length}):</strong>
+          <div style="margin-top:4px">${newWords.slice(0, 60).map((w) => `<span class="badge badge-ok armenian-serif" style="margin:2px">${esc(w)}</span>`).join('')}</div>
+        </div>
+      ` : ''}
+      <div class="toolbar-group">
+        <button type="button" class="btn btn-primary btn-sm" id="admCommitNewBtn" ${newWords.length === 0 ? 'disabled' : ''}>Add Only New (${newWords.length})</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="admCommitAllBtn" ${newWords.length + alreadyExisting.length === 0 ? 'disabled' : ''}>Add All Unique (${newWords.length + alreadyExisting.length})</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="admBulkCancelBtn">Cancel</button>
+      </div>
+    `;
+
+    const commitList = (listToCommit, label) => {
+      const nextOv = getAdminOverrides();
+      const baseTs = Date.now().toString(36);
+      listToCommit.forEach((word, idx) => {
+        const id = `ADM_${baseTs}_${idx}`;
+        nextOv.added.unshift({
+          lexemeId: id,
+          lemmaId: id,
+          word,
+          partOfSpeech: null,
+          lemmaType: null,
+          definition: null,
+          displayString: null,
+          numWordForms: 1
+        });
+      });
+      saveAdminOverrides(nextOv);
+      sessionStorage.setItem('arev_bulk_msg', `${label}: ${listToCommit.length} words added with unspecified grammar & gloss.`);
+      renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSelects });
+    };
+
+    $('#admCommitNewBtn', previewEl)?.addEventListener('click', () => commitList(newWords, 'Added only new'));
+    $('#admCommitAllBtn', previewEl)?.addEventListener('click', () => commitList([...newWords, ...alreadyExisting], 'Added all unique'));
+    $('#admBulkCancelBtn', previewEl)?.addEventListener('click', () => { previewEl.innerHTML = ''; });
+  });
+
+  const lastBulkMsg = sessionStorage.getItem('arev_bulk_msg');
+  if (lastBulkMsg) {
+    $('#admBulkStatus', ws).textContent = lastBulkMsg;
+    sessionStorage.removeItem('arev_bulk_msg');
+  }
+
   $('#admAddForm', ws).addEventListener('submit', (e) => {
     e.preventDefault();
     const word = $('#admAddWord', ws).value.trim();
@@ -145,9 +338,15 @@ export async function renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSel
 
   function renderResults(q = '') {
     const query = q.trim().toLowerCase();
-    const matches = ds.lemmas.filter((lm) =>
-      !query || lm.word.toLowerCase().includes(query) || (lm.definition || '').toLowerCase().includes(query)
-    ).slice(0, 40);
+    const onlyNoGrammar = $('#admFilterNoGrammar', ws)?.checked;
+    const onlyNoGloss = $('#admFilterNoGloss', ws)?.checked;
+
+    const matches = ds.lemmas.filter((lm) => {
+      if (onlyNoGrammar && lm.partOfSpeech) return false;
+      if (onlyNoGloss && lm.definition) return false;
+      if (query && !lm.word.toLowerCase().includes(query) && !(lm.definition || '').toLowerCase().includes(query)) return false;
+      return true;
+    }).slice(0, 60);
 
     $('#admList', ws).innerHTML = `
       <div class="table-wrap">
@@ -186,8 +385,8 @@ export async function renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSel
         const nextOv = getAdminOverrides();
         nextOv.edited[lid] = {
           word: $('.adm-w', row).value.trim(),
-          partOfSpeech: $('.adm-p', row).value,
-          lemmaType: $('.adm-t', row).value,
+          partOfSpeech: $('.adm-p', row).value || null,
+          lemmaType: $('.adm-t', row).value || null,
           definition: $('.adm-d', row).value.trim() || null
         };
         saveAdminOverrides(nextOv);
@@ -210,6 +409,8 @@ export async function renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSel
     e.preventDefault();
     renderResults($('#admQuery', ws).value);
   });
+  $('#admFilterNoGrammar', ws).addEventListener('change', () => renderResults($('#admQuery', ws).value));
+  $('#admFilterNoGloss', ws).addEventListener('change', () => renderResults($('#admQuery', ws).value));
 
   renderResults('');
 }

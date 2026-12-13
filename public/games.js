@@ -8,12 +8,12 @@ function esc(str) {
   return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-// Western Armenian phonetic QWERTY-aligned keyboard (all 38 letters)
+// Western Armenian on-screen keyboard (all 38 letters in 4 rows)
 const PHONETIC_ROWS = [
-  ['ք', 'ո', 'ե', 'ռ', 'տ', 'ը', 'ւ', 'ի', 'օ', 'պ', 'խ'],
-  ['ա', 'ս', 'դ', 'ֆ', 'գ', 'հ', 'յ', 'կ', 'լ', 'թ'],
-  ['զ', 'ղ', 'ց', 'վ', 'բ', 'ն', 'մ', 'ճ', 'չ', 'շ'],
-  ['ծ', 'ձ', 'ժ', 'ջ', 'փ', 'է', 'ր']
+  ['է', 'թ', 'փ', 'ձ', 'ջ', 'ր', 'չ', 'ճ', 'ժ', 'ծ'],
+  ['ք', 'ո', 'ե', 'ռ', 'տ', 'ը', 'ւ', 'ի', 'օ', 'պ'],
+  ['ա', 'ս', 'դ', 'ֆ', 'գ', 'հ', 'յ', 'կ', 'լ'],
+  ['զ', 'խ', 'ց', 'վ', 'բ', 'ն', 'մ', 'շ', 'ղ']
 ];
 
 function renderPhoneticKeyboard(keyStates = {}, { includeActions = false, disabledSet = null } = {}) {

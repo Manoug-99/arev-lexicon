@@ -28,7 +28,6 @@
       </div>
       <div class="launch-wordmark">Արեւ</div>
       <div class="launch-sub">Armenian Lexicon Toolkit</div>
-      <div class="launch-credit">Built by Manoug Chouljian</div>
     </div>
   </div>
 
@@ -71,6 +70,8 @@
           <button class="nav-item" data-view="subwords">Subword Finder</button>
           <button class="nav-item" data-view="anagrams">Anagram Finder</button>
           <button class="nav-item" data-view="random">Random Word Generator</button>
+          <button class="nav-item" data-view="boggle-lab">4×4 Boggle Level Lab</button>
+          <button class="nav-item" data-view="crossword-lab">Crossword Level Lab</button>
         </div>
 
         <div class="nav-group">
@@ -86,6 +87,7 @@
           <button class="nav-item" data-view="game-wordle">Wordle</button>
           <button class="nav-item" data-view="game-hangman">Hangman</button>
           <button class="nav-item" data-view="game-unscramble">Unscramble</button>
+          <button class="nav-item" data-view="game-boggle">Boggle (4×4)</button>
           <button class="nav-item" data-view="game-spelling">Spelling Quiz</button>
         </div>
 
@@ -93,7 +95,13 @@
           <div class="nav-label">Comparison &amp; Admin</div>
           <button class="nav-item" data-view="compare-lists">Word List Comparison</button>
           <button class="nav-item" data-view="compare-datasets">Dataset Comparison</button>
+          <button class="nav-item" data-view="upload-dataset">Upload Custom Dataset</button>
           <button class="nav-item" data-view="admin-lexicon">Edit Lexicon (Admin)</button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">Information</div>
+          <button class="nav-item" data-view="about">About</button>
         </div>
       </nav>
 
@@ -102,8 +110,6 @@
           <span class="dot"></span>
           <span id="sidebarDatasetLabel">Lexicon Toolkit</span>
         </div>
-        <div class="footer-note">Built by Manoug Chouljian</div>
-        <div class="footer-note"></div>
         <button class="btn btn-secondary btn-sm hidden" id="pwaInstallBtn" style="margin-top:8px;width:100%">Install App (PWA)</button>
       </div>
     </aside>
@@ -126,7 +132,6 @@
             <label for="datasetSelect">Dataset</label>
             <select id="datasetSelect">
               <option value="full" selected>Full Lexicon (Default)</option>
-              <option value="sample">Sample Lexicon</option>
             </select>
           </div>
           <div class="control-pair">

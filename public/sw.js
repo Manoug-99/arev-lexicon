@@ -1,4 +1,4 @@
-const CACHE_NAME = 'arev-pwa-v7';
+const CACHE_NAME = 'arev-pwa-v25';
 const APP_SHELL = [
   './',
   './index.html',
@@ -8,6 +8,8 @@ const APP_SHELL = [
   './armenian.js',
   './staticEngine.js',
   './games.js',
+  './boggleLab.js',
+  './crosswordLab.js',
   './adminLexicon.js',
   './manifest.webmanifest',
   './icon.svg',

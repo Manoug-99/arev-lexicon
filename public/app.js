@@ -1,7 +1,9 @@
 import { downloadTextFile, formatExportData } from './exporter.js';
-import { setProgressListener, staticRequest } from './staticEngine.js';
+import { loadCustomDatasetJson, setProgressListener, staticRequest } from './staticEngine.js';
 import { renderHangmanGame, renderSpellingGame, renderUnscrambleGame, renderWordleGame } from './games.js';
 import { renderAdminLexicon } from './adminLexicon.js';
+import { renderBoggleLab } from './boggleLab.js';
+import { renderCrosswordLab } from './crosswordLab.js';
 
 let useStaticMode = false;
 
@@ -22,11 +24,16 @@ const TOOL_TITLES = {
   'letter-freq': 'Letter Frequency Analyzer',
   'compare-lists': 'Word List Comparison',
   'compare-datasets': 'Dataset Comparison',
+  'upload-dataset': 'Upload Custom Dataset',
   'game-wordle': 'Wordle',
   'game-hangman': 'Hangman',
   'game-unscramble': 'Unscramble',
+  'game-boggle': 'Boggle (4×4)',
   'game-spelling': 'Spelling Quiz',
-  'admin-lexicon': 'Edit Lexicon (Admin)'
+  'boggle-lab': '4×4 Boggle Level Lab',
+  'crossword-lab': 'Crossword Level Lab',
+  'admin-lexicon': 'Edit Lexicon (Admin)',
+  about: 'About Արեւ'
 };
 
 const state = {
@@ -287,7 +294,7 @@ async function renderDashboard() {
 
   const data = await api(`/api/stats?dataset=${state.dataset}&scope=${state.scope}`);
   const st = data.activeStats;
-  const dsLabel = state.dataset === 'full' ? 'Full Lexicon' : 'Sample Lexicon';
+  const dsLabel = state.dataset === 'custom' ? (data.metadata.version || 'Custom Dataset') : 'Full Lexicon';
   const scopeLabel = state.scope === 'forms' ? 'Unique Word Forms' : 'Lemmas (Headwords)';
   const maxLenCount = Math.max(1, ...st.lengthDistribution.map((d) => d.count));
 
@@ -295,7 +302,7 @@ async function renderDashboard() {
     <div class="page-header">
       <div>
         <h1>Արեւ — ${dsLabel}</h1>
-        <p>Toolkit built by Manoug Chouljian · Default Lexicon: ${esc(data.metadata.attribution || 'Nayiri Armenian Lexicon')} · Scope: <strong>${scopeLabel}</strong></p>
+        <p>Active Dataset: <strong>${dsLabel}</strong> · Scope: <strong>${scopeLabel}</strong></p>
       </div>
       <div class="toolbar-group">
         <button class="btn btn-primary btn-sm" data-goto="explorer">Open Word Explorer</button>
@@ -452,8 +459,9 @@ async function renderExplorer() {
       </div>
 
       <div class="toolbar" style="margin-top:8px;margin-bottom:0">
-        <div class="checkbox-row">
+        <div class="toolbar-group checkbox-row">
           <label><input type="checkbox" id="exSingle" checked /> Single-word entries only</label>
+          <label><input type="checkbox" id="exDedup" /> Exclude duplicate words</label>
         </div>
         <div class="toolbar-group">
           <button type="reset" class="btn btn-ghost btn-sm" id="exReset">Reset</button>
@@ -501,6 +509,7 @@ async function renderExplorer() {
       includePattern: $('#exIncPat').value,
       excludePattern: $('#exExcPat').value,
       singleWordOnly: $('#exSingle').checked,
+      dedup: $('#exDedup').checked,
       sortBy,
       sortDir,
       page,
@@ -613,6 +622,7 @@ async function renderLengthGenerator() {
       <div class="toolbar" style="margin-bottom:0">
         <div class="toolbar-group checkbox-row">
           <label><input type="checkbox" id="lgSingle" checked /> Single-word entries only</label>
+          <label><input type="checkbox" id="lgDedup" /> Exclude duplicate words</label>
           <label><input type="checkbox" id="lgUnlimited" /> Remove maximum results cap</label>
         </div>
         <button type="submit" class="btn btn-primary">Generate Words</button>
@@ -645,6 +655,7 @@ async function renderLengthGenerator() {
         positions: posList,
         sortBy: $('#lgSort').value,
         singleWordOnly: $('#lgSingle').checked,
+        dedup: $('#lgDedup').checked,
         pageSize: $('#lgUnlimited').checked ? 0 : (Number($('#lgLimit').value) || 100),
         unlimited: $('#lgUnlimited').checked
       })
@@ -916,17 +927,38 @@ async function renderSubwords() {
         contiguousOnly: $('#subContig').checked
       })
     });
-    setCurrentResults(data.results);
+    let list = [...data.results];
+    let sortBy = 'length';
+    let sortDir = 'desc';
+
+    const drawTable = () => {
+      const dir = sortDir === 'asc' ? 1 : -1;
+      list.sort((a, b) => {
+        if (sortBy === 'length') return (a.length - b.length) * dir || a.word.localeCompare(b.word);
+        if (sortBy === 'pos') return (a.partOfSpeech || '').localeCompare(b.partOfSpeech || '') * dir || a.word.localeCompare(b.word);
+        return a.word.localeCompare(b.word) * dir;
+      });
+      setCurrentResults(list);
+      $('#subResults').innerHTML = renderResultsTable(list, {
+        sortable: true,
+        sortBy,
+        sortDir,
+        extraCol: {
+          header: 'Position',
+          render: (it) => it.positions?.length
+            ? it.positions.map((p) => `<span class="badge mono">${p.start}–${p.end}</span>`).join(' ')
+            : '<span class="muted">letter subset</span>'
+        }
+      });
+      bindTableEvents($('#subResults'), list, (col) => {
+        if (sortBy === col) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+        else { sortBy = col; sortDir = col === 'length' ? 'desc' : 'asc'; }
+        drawTable();
+      });
+    };
+
     $('#subMeta').innerHTML = `<span><strong>${data.total}</strong> verified subwords found in <strong>${esc(data.input)}</strong></span>`;
-    $('#subResults').innerHTML = renderResultsTable(data.results, {
-      extraCol: {
-        header: 'Position',
-        render: (it) => it.positions?.length
-          ? it.positions.map((p) => `<span class="badge mono">${p.start}–${p.end}</span>`).join(' ')
-          : '<span class="muted">letter subset</span>'
-      }
-    });
-    bindTableEvents($('#subResults'), data.results);
+    drawTable();
   }
 
   $('#subForm').addEventListener('submit', (e) => { e.preventDefault(); run(); });
@@ -997,10 +1029,32 @@ async function renderAnagrams() {
         unlimited: $('#anaUnlimited').checked
       })
     });
-    setCurrentResults(data.results);
+    let list = [...data.results];
+    let sortBy = 'length';
+    let sortDir = 'desc';
+
+    const drawTable = () => {
+      const dir = sortDir === 'asc' ? 1 : -1;
+      list.sort((a, b) => {
+        if (sortBy === 'length') return (a.length - b.length) * dir || a.word.localeCompare(b.word);
+        if (sortBy === 'pos') return (a.partOfSpeech || '').localeCompare(b.partOfSpeech || '') * dir || a.word.localeCompare(b.word);
+        return a.word.localeCompare(b.word) * dir;
+      });
+      setCurrentResults(list);
+      $('#anaResults').innerHTML = renderResultsTable(list, {
+        sortable: true,
+        sortBy,
+        sortDir
+      });
+      bindTableEvents($('#anaResults'), list, (col) => {
+        if (sortBy === col) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+        else { sortBy = col; sortDir = col === 'length' ? 'desc' : 'asc'; }
+        drawTable();
+      });
+    };
+
     $('#anaMeta').innerHTML = `<span><strong>${data.total}</strong> matching words</span>`;
-    $('#anaResults').innerHTML = renderResultsTable(data.results);
-    bindTableEvents($('#anaResults'), data.results);
+    drawTable();
   }
 
   $('#anaForm').addEventListener('submit', (e) => { e.preventDefault(); run(); });
@@ -1018,7 +1072,7 @@ async function renderRoots() {
     </div>
 
     <div class="notice">
-      <strong>Linguistic Accuracy Notice:</strong> The Nayiri Armenian Lexicon v3 dataset does not contain a verified root field. Any stem/derivative groupings below are <strong>algorithmically suggested</strong> heuristics and are explicitly labeled as unverified.
+      <strong>Linguistic Accuracy Notice:</strong> The active dataset does not contain a verified root field. Any stem/derivative groupings below are <strong>algorithmically suggested</strong> heuristics and are explicitly labeled as unverified.
     </div>
 
     <form class="panel" id="rootForm">
@@ -1199,15 +1253,17 @@ async function renderBrowser() {
 
   let brPageSize = 60;
   let brPos = '';
+  let brDedup = false;
 
   async function load(newPage = 1) {
     page = newPage;
     const unlimited = brPageSize === 0;
-    const data = await api(`/api/browse?dataset=${state.dataset}&scope=${state.scope}&letter=${encodeURIComponent(activeLetter)}&partOfSpeech=${encodeURIComponent(brPos)}&page=${page}&pageSize=${brPageSize}&unlimited=${unlimited}`);
+    const data = await api(`/api/browse?dataset=${state.dataset}&scope=${state.scope}&letter=${encodeURIComponent(activeLetter)}&partOfSpeech=${encodeURIComponent(brPos)}&dedup=${brDedup}&page=${page}&pageSize=${brPageSize}&unlimited=${unlimited}`);
     setCurrentResults(data.results);
     $('#brMeta').innerHTML = `
       <span><strong>${data.total.toLocaleString()}</strong> entries starting with <strong>${esc(activeLetter)}</strong></span>
-      <div class="toolbar-group">
+      <div class="toolbar-group checkbox-row">
+        <label><input type="checkbox" id="brDedupCheck" ${brDedup ? 'checked' : ''} /> Exclude duplicates</label>
         <select id="brPosSelect">${posOptionsHtml(brPos)}</select>
         <label class="muted" style="font-size:12px">Per page</label>
         <select id="brSizeSelect">
@@ -1218,6 +1274,10 @@ async function renderBrowser() {
         </select>
       </div>
     `;
+    $('#brDedupCheck').addEventListener('change', (e) => {
+      brDedup = e.target.checked;
+      load(1);
+    });
     $('#brPosSelect').addEventListener('change', (e) => {
       brPos = e.target.value;
       load(1);
@@ -1422,30 +1482,196 @@ async function renderCompareLists() {
 
 async function renderCompareDatasets() {
   const ws = $('#workspace');
-  ws.innerHTML = `<div class="page-header"><div><h1>Dataset Comparison</h1><p>Comparing Full Lexicon and Sample Lexicon…</p></div></div>`;
+  ws.innerHTML = `<div class="page-header"><div><h1>Dataset Comparison</h1><p>Comparing Full Lexicon and Custom Dataset…</p></div></div>`;
   const d = await api('/api/compare-datasets');
+  const otherLabel = d.sampleMetadata?.version && d.sampleMetadata.version !== d.fullMetadata?.version
+    ? `Custom (${d.sampleMetadata.version})`
+    : 'Full Lexicon (Upload a Custom JSON to compare)';
   ws.innerHTML = `
     <div class="page-header">
-      <div><h1>Dataset Comparison</h1><p>Structural and vocabulary comparison between Full Lexicon and Sample Lexicon</p></div>
+      <div><h1>Dataset Comparison</h1><p>Structural and vocabulary comparison between Full Lexicon and ${esc(otherLabel)}</p></div>
     </div>
     <div class="stats-grid">
       <div class="stat-card"><div class="stat-label">Full Unique Lemmas</div><div class="stat-value">${d.lemmas.fullUnique.toLocaleString()}</div></div>
-      <div class="stat-card"><div class="stat-label">Sample Unique Lemmas</div><div class="stat-value">${d.lemmas.sampleUnique.toLocaleString()}</div></div>
+      <div class="stat-card"><div class="stat-label">${esc(otherLabel)}</div><div class="stat-value">${d.lemmas.sampleUnique.toLocaleString()}</div></div>
       <div class="stat-card"><div class="stat-label">Shared Lemmas</div><div class="stat-value">${d.lemmas.sharedCount.toLocaleString()}</div></div>
       <div class="stat-card"><div class="stat-label">Exclusive to Full</div><div class="stat-value">${d.lemmas.exclusiveToFullCount.toLocaleString()}</div></div>
-      <div class="stat-card"><div class="stat-label">Exclusive to Sample</div><div class="stat-value">${d.lemmas.exclusiveToSampleCount.toLocaleString()}</div></div>
+      <div class="stat-card"><div class="stat-label">Exclusive to Custom</div><div class="stat-value">${d.lemmas.exclusiveToSampleCount.toLocaleString()}</div></div>
     </div>
     <div class="two-col">
       <div class="panel">
         <h3 class="panel-title">Shared Lemmas (${d.lemmas.sharedCount})</h3>
-        <div>${d.lemmas.shared.map((w) => `<span class="badge badge-ok armenian-serif" style="margin:2px">${esc(w)}</span>`).join('')}</div>
+        <div>${d.lemmas.shared.slice(0, 120).map((w) => `<span class="badge badge-ok armenian-serif" style="margin:2px">${esc(w)}</span>`).join('')}</div>
       </div>
       <div class="panel">
-        <h3 class="panel-title">Metadata &amp; Word Forms</h3>
-        <p><strong>Full Word Forms:</strong> ${d.wordForms.fullUnique.toLocaleString()} unique (${d.duplicates.fullFormDuplicates.toLocaleString()} duplicate occurrences)</p>
-        <p><strong>Sample Word Forms:</strong> ${d.wordForms.sampleUnique.toLocaleString()} unique (${d.duplicates.sampleFormDuplicates.toLocaleString()} duplicate occurrences)</p>
-        <p><strong>Full Version:</strong> ${esc(d.fullMetadata.version)} · <strong>Sample Version:</strong> ${esc(d.sampleMetadata.version)}</p>
+        <h3 class="panel-title">Exclusive to Custom (${d.lemmas.exclusiveToSampleCount})</h3>
+        <div>${d.lemmas.exclusiveToSample.slice(0, 120).map((w) => `<span class="badge badge-accent armenian-serif" style="margin:2px">${esc(w)}</span>`).join('') || '<span class="muted">None (upload a custom JSON dataset to compare)</span>'}</div>
       </div>
+    </div>
+  `;
+}
+
+async function renderUploadDataset() {
+  const ws = $('#workspace');
+  ws.innerHTML = `
+    <div class="page-header">
+      <div>
+        <h1>Upload Custom Dataset</h1>
+        <p>Load your own Armenian vocabulary JSON to use across all search, analysis, and game tools</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 class="panel-title">Upload or Paste JSON Dataset</h3>
+      <div class="field">
+        <label>Select a <code>.json</code> file</label>
+        <input type="file" id="upDsFile" accept=".json" />
+      </div>
+      <div class="field">
+        <label>Or paste JSON directly</label>
+        <textarea id="upDsText" rows="6" class="code-box" placeholder='["արեւ", "բառ", "տուն"]'></textarea>
+      </div>
+      <div class="toolbar" style="margin-bottom:0">
+        <div id="upDsStatus" class="status-msg" style="margin-top:0"></div>
+        <button type="button" class="btn btn-primary" id="upDsLoadBtn">Load Custom Dataset</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 class="panel-title">Supported Input Formats</h3>
+      <p class="muted" style="margin-top:0">Upload any UTF-8 <code>.json</code> file matching one of the three formats below:</p>
+
+      <div class="two-col">
+        <div>
+          <p><strong>1. Simple Word Array</strong></p>
+          <pre class="code-box" style="padding:10px;background:var(--bg-subtle);border:1px solid var(--border);border-radius:var(--radius);overflow-x:auto">[
+  "արեւ",
+  "բառ",
+  "տուն"
+]</pre>
+        </div>
+        <div>
+          <p><strong>2. Object Array (with optional metadata)</strong></p>
+          <pre class="code-box" style="padding:10px;background:var(--bg-subtle);border:1px solid var(--border);border-radius:var(--radius);overflow-x:auto">[
+  {
+    "word": "արեւ",
+    "partOfSpeech": "NOUN",
+    "definition": "sun"
+  }
+]</pre>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <p><strong>3. Lexicon Schema (<code>{ "lexemes": [...] }</code> or <code>{ "lemmas": [...] }</code>)</strong></p>
+        <pre class="code-box" style="padding:10px;background:var(--bg-subtle);border:1px solid var(--border);border-radius:var(--radius);overflow-x:auto">{
+  "lexemes": [
+    {
+      "lexemeId": "ID1",
+      "lemmaType": "NOMINAL",
+      "description": "արեւ (sun)",
+      "lemmas": [
+        { "lemmaId": "ID1a", "lemmaString": "արեւ", "partOfSpeech": "NOUN" }
+      ]
+    }
+  ]
+}</pre>
+      </div>
+    </div>
+  `;
+
+  enhanceControls(ws);
+
+  const activateCustom = async (text, name) => {
+    const statusEl = $('#upDsStatus', ws);
+    try {
+      const entry = await loadCustomDatasetJson(text, name);
+      useStaticMode = true;
+
+      const dsSelect = $('#datasetSelect');
+      let customOpt = dsSelect.querySelector('option[value="custom"]');
+      if (!customOpt) {
+        customOpt = document.createElement('option');
+        customOpt.value = 'custom';
+        dsSelect.appendChild(customOpt);
+      }
+      customOpt.textContent = `Custom: ${name}`;
+      dsSelect.value = 'custom';
+      state.dataset = 'custom';
+      $('#sidebarDatasetLabel').textContent = `Custom: ${name}`;
+
+      const wrap = dsSelect.closest('.custom-select-wrap');
+      if (wrap) {
+        delete dsSelect.dataset.enhanced;
+        wrap.parentNode.insertBefore(dsSelect, wrap);
+        wrap.remove();
+        enhanceSelects(dsSelect.parentNode);
+      }
+
+      statusEl.style.color = 'var(--ok)';
+      statusEl.textContent = `Loaded "${name}" (${entry.lemmas.length.toLocaleString()} words). Active across all tools.`;
+    } catch (err) {
+      statusEl.style.color = 'var(--err)';
+      statusEl.textContent = `Error: ${err.message}`;
+    }
+  };
+
+  $('#upDsFile', ws).addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const text = await file.text();
+    $('#upDsText', ws).value = text.slice(0, 20000);
+    await activateCustom(text, file.name);
+  });
+
+  $('#upDsLoadBtn', ws).addEventListener('click', async () => {
+    const text = $('#upDsText', ws).value.trim();
+    if (!text) return;
+    await activateCustom(text, 'pasted-dataset.json');
+  });
+}
+
+async function renderAbout() {
+  const ws = $('#workspace');
+  ws.innerHTML = `
+    <div class="page-header">
+      <div>
+        <h1>About Արեւ</h1>
+        <p>Armenian Lexicon Toolkit — Linguistic Research, Level Design &amp; Developer Utilities</p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <h3 class="panel-title">The Developer</h3>
+        <p style="font-size:15px;font-weight:600;margin-top:0">Manoug Chouljian</p>
+        <p class="muted">
+          Արեւ was designed and built by <strong>Manoug Chouljian</strong> as a specialized linguistic workbench and productivity toolkit for Armenian language research, vocabulary validation, and word-game development.
+        </p>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-title">Project &amp; Goals</h3>
+        <p>
+          Unlike a conventional dictionary website, Արեւ is engineered for researchers, educators, and game developers who need fast, programmatic access to Western Armenian vocabulary:
+        </p>
+        <ul style="margin:8px 0 0;padding-left:18px;color:var(--text-muted)">
+          <li>High-speed search by pattern, letter position, length, anagram, and subword</li>
+          <li>Vocabulary list validation and developer-ready UTF-8 exports (JSON, JS, CSV, TXT)</li>
+          <li>Interactive level labs for 4×4 Boggle and Crossword puzzle creation</li>
+          <li>Offline-capable PWA with interactive Western Armenian word games</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 class="panel-title">About the Dataset</h3>
+      <p>
+        The default dataset indexes over <strong>8,500+ headword lemmas</strong> and <strong>1,000,000+ unique inflected word forms</strong> while strictly preserving original Western Armenian Unicode spelling and orthography.
+      </p>
+      <p class="muted" style="margin-bottom:0">
+        Search normalization (case-folding and diacritic stripping) operates separately from stored words so original spelling is never altered, and you can also upload your own custom JSON dataset at any time from the Dataset selector.
+      </p>
     </div>
   `;
 }
@@ -1471,11 +1697,16 @@ const VIEW_RENDERERS = {
   'letter-freq': renderLetterFreq,
   'compare-lists': renderCompareLists,
   'compare-datasets': renderCompareDatasets,
+  'upload-dataset': renderUploadDataset,
   'game-wordle': (ws) => renderWordleGame(ws || $('#workspace'), { api, state }),
   'game-hangman': (ws) => renderHangmanGame(ws || $('#workspace'), { api, state }),
   'game-unscramble': (ws) => renderUnscrambleGame(ws || $('#workspace'), { api, state }),
+  'game-boggle': (ws) => renderBoggleLab(ws || $('#workspace'), { state, posOptionsHtml, enhanceControls, setCurrentResults, initialMode: 'play' }),
   'game-spelling': (ws) => renderSpellingGame(ws || $('#workspace'), { api, state }),
-  'admin-lexicon': (ws) => renderAdminLexicon(ws || $('#workspace'), { state, posOptionsHtml, enhanceSelects: enhanceControls })
+  'boggle-lab': (ws) => renderBoggleLab(ws || $('#workspace'), { state, posOptionsHtml, enhanceControls, setCurrentResults }),
+  'crossword-lab': (ws) => renderCrosswordLab(ws || $('#workspace'), { state, posOptionsHtml, enhanceControls, setCurrentResults }),
+  'admin-lexicon': (ws) => renderAdminLexicon(ws || $('#workspace'), { state, posOptionsHtml, enhanceSelects: enhanceControls }),
+  about: () => renderAbout()
 };
 
 function enhanceNumberInputs(root = document) {
@@ -1792,7 +2023,7 @@ async function init() {
   // Dataset & scope switches
   $('#datasetSelect').addEventListener('change', (e) => {
     state.dataset = e.target.value;
-    $('#sidebarDatasetLabel').textContent = state.dataset === 'full' ? 'Full Lexicon' : 'Sample Lexicon';
+    $('#sidebarDatasetLabel').textContent = state.dataset === 'custom' ? 'Custom Dataset' : 'Full Lexicon';
     navigate(state.view);
   });
   $('#scopeSelect').addEventListener('change', (e) => {

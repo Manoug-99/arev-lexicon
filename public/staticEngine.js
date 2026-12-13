@@ -83,7 +83,154 @@ async function fetchTextWithProgress(url, label) {
   return new TextDecoder('utf-8').decode(all);
 }
 
+export async function loadCustomDatasetJson(jsonText, filename = 'custom-dataset.json') {
+  const parsed = JSON.parse(jsonText);
+  let rawRows = [];
+  let metadata = { version: filename, attribution: `Custom Dataset (${filename})` };
+  let inflections = {};
+
+  if (Array.isArray(parsed)) {
+    // Simple array of strings or objects
+    rawRows = parsed.map((item, idx) => {
+      if (typeof item === 'string') {
+        return [`C_${idx}`, `C_${idx}`, item.trim(), null, null, null, null, 1];
+      }
+      const w = (item.word || item.lemmaString || '').trim();
+      return [
+        item.lexemeId || `C_${idx}`,
+        item.lemmaId || `C_${idx}`,
+        w,
+        item.partOfSpeech || null,
+        item.lemmaType || null,
+        item.definition || null,
+        item.displayString || null,
+        item.numWordForms || 1
+      ];
+    }).filter((r) => r[2]);
+  } else if (parsed && Array.isArray(parsed.lemmas)) {
+    // Compact static-lemmas format
+    metadata = parsed.metadata || metadata;
+    inflections = parsed.inflections || {};
+    rawRows = parsed.lemmas;
+  } else if (parsed && Array.isArray(parsed.lexemes)) {
+    // Full Nayiri-style lexemes format
+    metadata = parsed.metadata || metadata;
+    if (Array.isArray(parsed.inflections)) {
+      for (const inf of parsed.inflections) {
+        if (inf?.inflectionId) inflections[inf.inflectionId] = inf.displayName || { en: inf.inflectionId, hy: '' };
+      }
+    }
+    for (const lx of parsed.lexemes) {
+      const desc = lx.description || '';
+      const pIdx = desc.indexOf('(');
+      let def = pIdx !== -1 ? desc.slice(pIdx + 1).trim() : null;
+      if (def && def.endsWith(')')) def = def.slice(0, -1).trim();
+      for (const lm of lx.lemmas || []) {
+        rawRows.push([
+          lx.lexemeId,
+          lm.lemmaId || lx.lexemeId,
+          lm.lemmaString || '',
+          lm.partOfSpeech || null,
+          lx.lemmaType || null,
+          def || null,
+          lm.lemmaDisplayString || null,
+          lm.numWordForms ?? (lm.wordForms?.length || 1)
+        ]);
+      }
+    }
+  } else {
+    throw new Error('Unsupported JSON format. Expected { lexemes }, { lemmas }, or a word array.');
+  }
+
+  const lemmas = [];
+  const lemmaNormMap = new Map();
+  const lemmaByExactWord = new Map();
+  const lemmaByLength = new Map();
+  const dupMap = new Map();
+  const lengthDist = new Map();
+  const posDist = new Map();
+  const letterFreq = new Map();
+  let sumLen = 0, minLen = Infinity, maxLen = 0, singleWordCount = 0;
+  let shortestWords = [], longestWords = [];
+
+  for (let i = 0; i < rawRows.length; i++) {
+    const [lexemeId, lemmaId, word, partOfSpeech, lemmaType, definition, displayString, numWordForms] = rawRows[i];
+    const norm = normalizeSearch(word);
+    const lets = lettersOnly(word);
+    const len = charLength(word);
+    const single = isSingleArmenianWord(word);
+
+    lemmas.push({
+      idx: i, lexemeId, lemmaId, word, norm, letters: lets, length: len,
+      isSingleWord: single, partOfSpeech, lemmaType, definition, displayString, numWordForms, root: null
+    });
+
+    dupMap.set(word, (dupMap.get(word) || 0) + 1);
+    if (!lemmaByExactWord.has(word)) lemmaByExactWord.set(word, []);
+    lemmaByExactWord.get(word).push(i);
+    if (!lemmaNormMap.has(norm)) lemmaNormMap.set(norm, []);
+    lemmaNormMap.get(norm).push(i);
+    if (!lemmaByLength.has(len)) lemmaByLength.set(len, []);
+    lemmaByLength.get(len).push(i);
+
+    sumLen += len;
+    if (single) singleWordCount++;
+    lengthDist.set(len, (lengthDist.get(len) || 0) + 1);
+    if (partOfSpeech) posDist.set(partOfSpeech, (posDist.get(partOfSpeech) || 0) + 1);
+    if (len > 0) {
+      if (len < minLen) { minLen = len; shortestWords = [word]; }
+      else if (len === minLen && shortestWords.length < 10 && !shortestWords.includes(word)) shortestWords.push(word);
+      if (len > maxLen) { maxLen = len; longestWords = [word]; }
+      else if (len === maxLen && longestWords.length < 10 && !longestWords.includes(word)) longestWords.push(word);
+    }
+    for (const ch of lets) letterFreq.set(ch, (letterFreq.get(ch) || 0) + 1);
+  }
+
+  let dupEntries = 0;
+  const topDups = [];
+  for (const [w, c] of dupMap.entries()) {
+    if (c > 1) { dupEntries += c - 1; topDups.push({ word: w, count: c }); }
+  }
+  topDups.sort((a, b) => b.count - a.count);
+  const totalLetters = Array.from(letterFreq.values()).reduce((a, b) => a + b, 0);
+
+  const statsObj = {
+    totalWords: lemmas.length,
+    uniqueWords: dupMap.size,
+    singleWordCount,
+    avgWordLength: lemmas.length ? Number((sumLen / lemmas.length).toFixed(2)) : 0,
+    minLength: minLen === Infinity ? 0 : minLen,
+    maxLength: maxLen,
+    shortestWords,
+    longestWords,
+    lengthDistribution: Array.from(lengthDist.entries()).sort((a, b) => a[0] - b[0]).map(([length, count]) => ({ length, count })),
+    partOfSpeechDistribution: Array.from(posDist.entries()).sort((a, b) => b[1] - a[1]).map(([partOfSpeech, count]) => ({ partOfSpeech, count })),
+    letterFrequencies: ARMENIAN_LOWER.map((ch) => {
+      const count = letterFreq.get(ch) || 0;
+      return { letter: ch, count, percentage: totalLetters > 0 ? Number(((count / totalLetters) * 100).toFixed(2)) : 0 };
+    }),
+    totalLetters,
+    duplicateEntriesCount: dupEntries,
+    duplicateGroupsCount: topDups.length,
+    topDuplicates: topDups.slice(0, 100)
+  };
+
+  const entry = {
+    key: 'custom',
+    metadata: { ...metadata, numLexemes: lemmas.length },
+    inflections,
+    stats: { lemmas: statsObj, forms: statsObj },
+    lemmas,
+    lemmaNormMap,
+    lemmaByExactWord,
+    lemmaByLength
+  };
+  lemmaCache.set('custom', entry);
+  return entry;
+}
+
 export async function ensureLemmas(key = 'full') {
+  if (key === 'custom' && lemmaCache.has('custom')) return lemmaCache.get('custom');
   const safeKey = key === 'sample' ? 'sample' : 'full';
   if (lemmaCache.has(safeKey)) return lemmaCache.get(safeKey);
 
@@ -115,9 +262,9 @@ export async function ensureLemmas(key = 'full') {
         add.lexemeId || add.lemmaId,
         add.lemmaId,
         add.word,
-        add.partOfSpeech || 'NOUN',
-        add.lemmaType || 'NOMINAL',
-        add.definition || null,
+        add.partOfSpeech !== undefined ? add.partOfSpeech : null,
+        add.lemmaType !== undefined ? add.lemmaType : null,
+        add.definition !== undefined ? add.definition : null,
         add.displayString || null,
         add.numWordForms || 1
       ]);
@@ -163,11 +310,70 @@ export async function ensureLemmas(key = 'full') {
     lemmaByLength.get(len).push(i);
   }
 
+  const hasOverrides = overrides.added.length > 0 || Object.keys(overrides.edited).length > 0 || overrides.deleted.length > 0;
+  let computedStats = data.stats;
+
+  if (hasOverrides || lemmas.length !== data.stats?.lemmas?.totalWords) {
+    const dupMap = new Map();
+    const lengthDist = new Map();
+    const posDist = new Map();
+    const letterFreq = new Map();
+    let sumLen = 0, minLen = Infinity, maxLen = 0, singleWordCount = 0;
+    let shortestWords = [], longestWords = [];
+
+    for (const lm of lemmas) {
+      dupMap.set(lm.word, (dupMap.get(lm.word) || 0) + 1);
+      sumLen += lm.length;
+      if (lm.isSingleWord) singleWordCount++;
+      lengthDist.set(lm.length, (lengthDist.get(lm.length) || 0) + 1);
+      if (lm.partOfSpeech) posDist.set(lm.partOfSpeech, (posDist.get(lm.partOfSpeech) || 0) + 1);
+      if (lm.length > 0) {
+        if (lm.length < minLen) { minLen = lm.length; shortestWords = [lm.word]; }
+        else if (lm.length === minLen && shortestWords.length < 10 && !shortestWords.includes(lm.word)) shortestWords.push(lm.word);
+        if (lm.length > maxLen) { maxLen = lm.length; longestWords = [lm.word]; }
+        else if (lm.length === maxLen && longestWords.length < 10 && !longestWords.includes(lm.word)) longestWords.push(lm.word);
+      }
+      for (const ch of lm.letters) letterFreq.set(ch, (letterFreq.get(ch) || 0) + 1);
+    }
+
+    let dupEntries = 0;
+    const topDups = [];
+    for (const [w, c] of dupMap.entries()) {
+      if (c > 1) { dupEntries += c - 1; topDups.push({ word: w, count: c }); }
+    }
+    topDups.sort((a, b) => b.count - a.count);
+    const totalLetters = Array.from(letterFreq.values()).reduce((a, b) => a + b, 0);
+
+    computedStats = {
+      ...data.stats,
+      lemmas: {
+        totalWords: lemmas.length,
+        uniqueWords: dupMap.size,
+        singleWordCount,
+        avgWordLength: lemmas.length ? Number((sumLen / lemmas.length).toFixed(2)) : 0,
+        minLength: minLen === Infinity ? 0 : minLen,
+        maxLength: maxLen,
+        shortestWords,
+        longestWords,
+        lengthDistribution: Array.from(lengthDist.entries()).sort((a, b) => a[0] - b[0]).map(([length, count]) => ({ length, count })),
+        partOfSpeechDistribution: Array.from(posDist.entries()).sort((a, b) => b[1] - a[1]).map(([partOfSpeech, count]) => ({ partOfSpeech, count })),
+        letterFrequencies: ARMENIAN_LOWER.map((ch) => {
+          const count = letterFreq.get(ch) || 0;
+          return { letter: ch, count, percentage: totalLetters > 0 ? Number(((count / totalLetters) * 100).toFixed(2)) : 0 };
+        }),
+        totalLetters,
+        duplicateEntriesCount: dupEntries,
+        duplicateGroupsCount: topDups.length,
+        topDuplicates: topDups.slice(0, 100)
+      }
+    };
+  }
+
   const entry = {
     key: safeKey,
-    metadata: data.metadata,
+    metadata: { ...data.metadata, numLemmas: lemmas.length },
     inflections: data.inflections || {},
-    stats: data.stats,
+    stats: computedStats,
     lemmas,
     lemmaNormMap,
     lemmaByExactWord,
@@ -318,7 +524,8 @@ export async function staticRequest(endpoint, options = {}) {
   const urlObj = new URL(endpoint, 'http://local');
   const pathname = urlObj.pathname;
   const body = options.body ? JSON.parse(options.body) : {};
-  const dataset = body.dataset || (urlObj.searchParams.get('dataset') === 'sample' ? 'sample' : 'full');
+  const rawDs = body.dataset || urlObj.searchParams.get('dataset') || 'full';
+  const dataset = rawDs === 'custom' ? 'custom' : rawDs === 'sample' ? 'sample' : 'full';
   const scope = body.scope || (urlObj.searchParams.get('scope') === 'forms' ? 'forms' : 'lemmas');
 
   if (pathname === '/api/alphabet') {
@@ -348,43 +555,44 @@ export async function staticRequest(endpoint, options = {}) {
 
   if (pathname === '/api/compare-datasets') {
     const full = await ensureLemmas('full');
-    const sample = await ensureLemmas('sample');
+    const otherKey = lemmaCache.has('custom') ? 'custom' : 'full';
+    const other = await ensureLemmas(otherKey);
     const fullWords = new Set(full.lemmaByExactWord.keys());
-    const sampleWords = new Set(sample.lemmaByExactWord.keys());
-    const shared = [], exclusiveToSample = [], exclusiveToFullSample = [];
+    const otherWords = new Set(other.lemmaByExactWord.keys());
+    const shared = [], exclusiveToOther = [], exclusiveToFullSample = [];
     let exclusiveToFullCount = 0;
-    for (const w of sampleWords) (fullWords.has(w) ? shared : exclusiveToSample).push(w);
+    for (const w of otherWords) (fullWords.has(w) ? shared : exclusiveToOther).push(w);
     for (const w of fullWords) {
-      if (!sampleWords.has(w)) {
+      if (!otherWords.has(w)) {
         exclusiveToFullCount++;
         if (exclusiveToFullSample.length < 100) exclusiveToFullSample.push(w);
       }
     }
-    shared.sort(armenianCompare); exclusiveToSample.sort(armenianCompare);
+    shared.sort(armenianCompare); exclusiveToOther.sort(armenianCompare);
     return {
       fullMetadata: full.metadata,
-      sampleMetadata: sample.metadata,
+      sampleMetadata: other.metadata,
       lemmas: {
         fullUnique: fullWords.size,
-        sampleUnique: sampleWords.size,
+        sampleUnique: otherWords.size,
         sharedCount: shared.length,
-        exclusiveToSampleCount: exclusiveToSample.length,
+        exclusiveToSampleCount: exclusiveToOther.length,
         exclusiveToFullCount,
         shared,
-        exclusiveToSample,
+        exclusiveToSample: exclusiveToOther,
         exclusiveToFullSample
       },
       wordForms: {
         fullUnique: full.stats.forms.uniqueWords,
-        sampleUnique: sample.stats.forms.uniqueWords,
+        sampleUnique: other.stats.forms.uniqueWords,
         sharedFromSampleCount: null,
         exclusiveToSampleCount: null
       },
       duplicates: {
         fullLemmaDuplicates: full.stats.lemmas.duplicateEntriesCount,
-        sampleLemmaDuplicates: sample.stats.lemmas.duplicateEntriesCount,
+        sampleLemmaDuplicates: other.stats.lemmas.duplicateEntriesCount,
         fullFormDuplicates: full.stats.forms.duplicateEntriesCount,
-        sampleFormDuplicates: sample.stats.forms.duplicateEntriesCount
+        sampleFormDuplicates: other.stats.forms.duplicateEntriesCount
       }
     };
   }
@@ -468,6 +676,8 @@ export async function staticRequest(endpoint, options = {}) {
     const excludeRe = excludePattern ? buildPatternRegex(excludePattern, false) : null;
 
     const matched = [];
+    const seenWords = new Set();
+    const dedup = Boolean(body.dedup);
     const testAndPush = (idx, word, norm, lets, len, single, pos) => {
       if (singleWordOnly && !single) return;
       if (partOfSpeech && pos !== partOfSpeech) return;
@@ -497,7 +707,17 @@ export async function staticRequest(endpoint, options = {}) {
       }
       for (const rl of requiredLetters) if (!lets.includes(rl)) return;
       for (const el of excludedLetters) if (lets.includes(el)) return;
-      matched.push({ idx, word, len, pos });
+      if (dedup) {
+        if (seenWords.has(norm)) return;
+        seenWords.add(norm);
+      }
+      matched.push({
+        idx,
+        word,
+        len,
+        pos,
+        rank: query ? (norm === query ? 0 : norm.startsWith(query) ? 1 : 2) : 0
+      });
     };
 
     if (scope === 'lemmas' && exactLength !== null && !Number.isNaN(exactLength)) {
@@ -517,6 +737,7 @@ export async function staticRequest(endpoint, options = {}) {
     const sortBy = body.sortBy || 'alpha';
     const sortDir = body.sortDir === 'desc' ? -1 : 1;
     matched.sort((a, b) => {
+      if (query && sortBy === 'alpha' && a.rank !== b.rank) return a.rank - b.rank;
       if (sortBy === 'length') return (a.len - b.len) * sortDir || armenianCompare(a.word, b.word);
       if (sortBy === 'pos') return (a.pos || '').localeCompare(b.pos || '') * sortDir || armenianCompare(a.word, b.word);
       return armenianCompare(a.word, b.word) * sortDir;
@@ -647,20 +868,21 @@ export async function staticRequest(endpoint, options = {}) {
       seenCounts.set(norm, occ);
       if (occ > 1) duplicates.push({ word: raw, normalized: norm, length: len, line: i + 1, occurrence: occ });
 
-      let exactItem = null, normCanonical = null;
+      let exactItem = null;
       if (scope === 'forms') {
-        const fIdx = fStore.formExactMap.get(raw);
+        const lower = raw.normalize('NFC').toLowerCase();
+        const cap = lower ? lower.charAt(0).toUpperCase() + lower.slice(1) : '';
+        const fIdx = fStore.formExactMap.get(raw)
+          ?? fStore.formExactMap.get(lower)
+          ?? fStore.formExactMap.get(cap)
+          ?? fStore.formExactMap.get(norm);
         if (fIdx !== undefined) exactItem = getFormItem(ds, fStore, fIdx);
-        else {
-          const li = fStore.formExactMap.get(norm);
-          if (li !== undefined) normCanonical = fStore.formWords[li];
-        }
       } else {
         const hits = ds.lemmaByExactWord.get(raw);
         if (hits?.length) exactItem = formatLemmaItem(ds.lemmas[hits[0]]);
         else {
           const nh = ds.lemmaNormMap.get(norm);
-          if (nh?.length) normCanonical = ds.lemmas[nh[0]].word;
+          if (nh?.length) exactItem = formatLemmaItem(ds.lemmas[nh[0]]);
         }
       }
 
@@ -669,10 +891,7 @@ export async function staticRequest(endpoint, options = {}) {
         if (!stemGroups.has(stemInfo.suggestedStem)) stemGroups.set(stemInfo.suggestedStem, []);
         stemGroups.get(stemInfo.suggestedStem).push(raw);
         valid.push({ word: raw, length: len, line: i + 1, partOfSpeech: exactItem.partOfSpeech, definition: exactItem.definition, root: null, suggestedStem: stemInfo.suggestedStem });
-        if (!seenClean.has(raw)) { seenClean.add(raw); cleanList.push(raw); }
-      } else if (normCanonical) {
-        spellingMismatches.push({ input: raw, canonical: normCanonical, length: len, line: i + 1, reason: 'Case or diacritic/punctuation difference compared to dataset' });
-        invalid.push({ word: raw, length: len, line: i + 1, suggestion: normCanonical });
+        if (!seenClean.has(norm)) { seenClean.add(norm); cleanList.push(raw); }
       } else {
         invalid.push({ word: raw, length: len, line: i + 1, suggestion: null });
       }
@@ -740,11 +959,19 @@ export async function staticRequest(endpoint, options = {}) {
   if (pathname === '/api/browse') {
     const letter = normalizeSearch(urlObj.searchParams.get('letter') || 'ա');
     const posFilter = urlObj.searchParams.get('partOfSpeech') || '';
+    const dedup = urlObj.searchParams.get('dedup') === 'true';
     const unlimited = urlObj.searchParams.get('unlimited') === 'true' || urlObj.searchParams.get('pageSize') === '0';
     const matched = [];
+    const seen = new Set();
     iterateScope(ds, fStore, scope, (idx, word, norm, _l, _len, _s, pos) => {
       if (posFilter && pos !== posFilter) return;
-      if (norm.startsWith(letter)) matched.push({ idx, word });
+      if (norm.startsWith(letter)) {
+        if (dedup) {
+          if (seen.has(norm)) return;
+          seen.add(norm);
+        }
+        matched.push({ idx, word });
+      }
     });
     matched.sort((a, b) => armenianCompare(a.word, b.word));
     const p = unlimited ? 1 : Math.max(1, Number(urlObj.searchParams.get('page')) || 1);

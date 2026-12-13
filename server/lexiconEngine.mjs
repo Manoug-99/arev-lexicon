@@ -502,6 +502,8 @@ export function searchWords(datasetKey, params = {}) {
   const excludeRe = excludePattern ? buildPartialRegex(excludePattern) : null;
 
   const matched = [];
+  const seenWords = new Set();
+  const dedup = Boolean(params.dedup);
 
   const testAndPush = (idx, word, norm, lets, len, single, pos) => {
     if (singleWordOnly && !single) return;
@@ -537,7 +539,18 @@ export function searchWords(datasetKey, params = {}) {
     for (const rl of requiredLetters) if (!lets.includes(rl)) return;
     for (const el of excludedLetters) if (lets.includes(el)) return;
 
-    matched.push({ idx, word, len, pos });
+    if (dedup) {
+      if (seenWords.has(norm)) return;
+      seenWords.add(norm);
+    }
+
+    matched.push({
+      idx,
+      word,
+      len,
+      pos,
+      rank: query ? (norm === query ? 0 : norm.startsWith(query) ? 1 : 2) : 0
+    });
   };
 
   if (scope === 'lemmas' && exactLength !== null && !Number.isNaN(exactLength)) {
@@ -559,6 +572,9 @@ export function searchWords(datasetKey, params = {}) {
   const sortBy = params.sortBy || 'alpha';
   const sortDir = params.sortDir === 'desc' ? -1 : 1;
   matched.sort((a, b) => {
+    if (query && sortBy === 'alpha' && a.rank !== b.rank) {
+      return a.rank - b.rank;
+    }
     if (sortBy === 'length') {
       const diff = a.len - b.len;
       return diff !== 0 ? diff * sortDir : armenianCompare(a.word, b.word);
@@ -740,21 +756,24 @@ export function validateWordList(datasetKey, { words = [], scope = 'lemmas' } = 
     if (occ > 1) duplicates.push({ word: raw, normalized: norm, length: len, line: i + 1, occurrence: occ });
 
     let exactItem = null;
-    let normCanonical = null;
 
     if (scope === 'forms') {
-      const fIdx = ds.formExactMap.get(raw);
+      const lower = raw.normalize('NFC').toLowerCase();
+      const cap = lower ? lower.charAt(0).toUpperCase() + lower.slice(1) : '';
+      const fIdx = ds.formExactMap.get(raw)
+        ?? ds.formExactMap.get(lower)
+        ?? ds.formExactMap.get(cap)
+        ?? ds.formExactMap.get(norm);
       if (fIdx !== undefined) exactItem = getFormItem(ds, fIdx);
-      else {
-        const lowerIdx = ds.formExactMap.get(norm);
-        if (lowerIdx !== undefined) normCanonical = ds.formWords[lowerIdx];
-      }
     } else {
       const exactHits = ds.lemmaByExactWord.get(raw);
-      if (exactHits && exactHits.length > 0) exactItem = formatLemmaItem(ds, ds.lemmas[exactHits[0]]);
-      else {
+      if (exactHits && exactHits.length > 0) {
+        exactItem = formatLemmaItem(ds, ds.lemmas[exactHits[0]]);
+      } else {
         const normHits = ds.lemmaNormMap.get(norm);
-        if (normHits && normHits.length > 0) normCanonical = ds.lemmas[normHits[0]].word;
+        if (normHits && normHits.length > 0) {
+          exactItem = formatLemmaItem(ds, ds.lemmas[normHits[0]]);
+        }
       }
     }
 
@@ -771,16 +790,7 @@ export function validateWordList(datasetKey, { words = [], scope = 'lemmas' } = 
         root: null,
         suggestedStem: stemInfo.suggestedStem
       });
-      if (!seenClean.has(raw)) { seenClean.add(raw); cleanList.push(raw); }
-    } else if (normCanonical) {
-      spellingMismatches.push({
-        input: raw,
-        canonical: normCanonical,
-        length: len,
-        line: i + 1,
-        reason: 'Case or diacritic/punctuation difference compared to dataset'
-      });
-      invalid.push({ word: raw, length: len, line: i + 1, suggestion: normCanonical });
+      if (!seenClean.has(norm)) { seenClean.add(norm); cleanList.push(raw); }
     } else {
       invalid.push({ word: raw, length: len, line: i + 1, suggestion: null });
     }
@@ -830,7 +840,7 @@ export function exploreRoot(datasetKey, { query = '' } = {}) {
 
     return {
       datasetHasVerifiedRoots: false,
-      notice: 'The Nayiri Armenian Lexicon v3 dataset does not contain a verified root field. Algorithmic stem groupings below are heuristic suggestions only.',
+      notice: 'The active dataset does not contain a verified root field. Algorithmic stem groupings below are heuristic suggestions only.',
       groups: topGroups
     };
   }
@@ -891,14 +901,21 @@ export function getRandomWords(datasetKey, { count = 10, minLength = 2, maxLengt
   return { totalPool: pool.length, results: chosen };
 }
 
-export function browseAlphabetical(datasetKey, { letter = 'ա', partOfSpeech = '', scope = 'lemmas', page = 1, pageSize = 60, unlimited = false } = {}) {
+export function browseAlphabetical(datasetKey, { letter = 'ա', partOfSpeech = '', dedup = false, scope = 'lemmas', page = 1, pageSize = 60, unlimited = false } = {}) {
   const ds = getDataset(datasetKey);
   const target = normalizeSearch(letter);
 
   const matched = [];
+  const seen = new Set();
   iterateScope(ds, scope, (idx, word, norm, _l, _len, _s, pos) => {
     if (partOfSpeech && pos !== partOfSpeech) return;
-    if (norm.startsWith(target)) matched.push({ idx, word });
+    if (norm.startsWith(target)) {
+      if (dedup) {
+        if (seen.has(norm)) return;
+        seen.add(norm);
+      }
+      matched.push({ idx, word });
+    }
   });
   matched.sort((a, b) => armenianCompare(a.word, b.word));
 

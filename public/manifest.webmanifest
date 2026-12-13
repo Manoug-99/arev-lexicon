@@ -1,7 +1,7 @@
 {
   "name": "Արեւ — Armenian Lexicon Toolkit",
   "short_name": "Արեւ",
-  "description": "Armenian lexicon toolkit built by Manoug Chouljian, powered by the Nayiri Armenian Lexicon (CC BY 4.0).",
+  "description": "Armenian lexicon toolkit for linguistic research, word exploration, and games.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
