@@ -1,0 +1,22 @@
+id = yVwqlv
+publicationId = aztag.daily
+authorId = 
+yearPublished = 1970
+monthPublished = 2
+dayPublished = 1
+title = Հայրենագիտական Թանգարան
+subTitle = 
+category = Հայաստան
+url = https://www.aztagdaily.com/archives/463113
+scanUrl = 
+writtenLanguageVariant = WA
+isManuallyStemmedAndTokenized = false
+usernameCreatedBy = Serouj
+creationTime = 1700200334357
+usernameLastModifiedBy = Serouj
+lastModifiedTime = 1735918352351
+
+BEGIN_DOCUMENT_CONTENT
+Եղէգնաձոր, 29 յունուար.- Շրջկեդրոնին մէջ ստեղծուեցաւ հայրենագիտական թանգարան, ուր [[պիտի կեդրոնացուին >>> կեդրոնացուիլ]] Վայոց Ձորի հողամասի [[վրայ >>> վրայ@PREP]] ապրող ժողովուրդի կենցաղի, աշխատանքային նուաճումներու եւ յաղթանակներու [[մասին >>> մասին@PREP]] գրառումներ եւ ցուցադրական նիւթեր։
+
+Մշակոյթի [[նոր >>> նոր@ADJECTIVE]] [[օճախի >>> օճախ]] [[ստեղծումը >>> ստեղծումն]] [[պիտի նպաստէ >>> նպաստել]] [[աւելի >>> աւելի@ADVERB]] շատ ուշադրութիւնը դարձնելու շրջանի [[պատմական >>> պատմական@ADJECTIVE]] [[յուշարձաններու >>> յուշարձան]] պահպանութեան գործին։

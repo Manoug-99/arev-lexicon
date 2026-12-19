@@ -1,0 +1,19 @@
+id = 4NFZSs
+publicationId = aztag.daily
+authorId = 
+yearPublished = 1969
+monthPublished = 8
+dayPublished = 17
+title = Վեհափառին Այցը Նախագահին
+subTitle = 
+category = 
+url = https://www.aztagdaily.com/archives/449982
+writtenLanguageVariant = WA
+isManuallyStemmedAndTokenized = false
+usernameCreatedBy = Serouj
+creationTime = 1707182672698
+usernameLastModifiedBy = Serouj
+lastModifiedTime = 1709617268758
+
+BEGIN_DOCUMENT_CONTENT
+[[Խորէն >>> .]] Ա. կաթողիկոս, [[իր >>> ինքն]] Ամերիկա [[կատարած >>> կատարել]] շրջապտոյտէն [[վերադարձին >>> վերադարձ]] առիթով, շաբաթ, 16 օգոստոս, կէսօրէ ետք այցելեց նախագահ Շարլ Հելուի՝ ընկերակցութեամբ առողջապահութեան նախարար Խաչիկ Պապիկեանի եւ պետական երեսփոխան Մովսէս Տէր Գալուստեանի։

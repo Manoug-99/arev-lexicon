@@ -1,0 +1,20 @@
+id = BJ_7CO
+publicationId = aztag.daily
+authorId = yerevani.heratip
+yearPublished = 1969
+monthPublished = 9
+dayPublished = 4
+title = Հայ Նկարիչներու Պաստառները Մոսկուայի Մէջ
+subTitle = 
+category = Հայաստան
+url = Հայ Նկարիչներու Պաստառները Մոսկուայի Մէջ
+scanUrl = 
+writtenLanguageVariant = WA
+isManuallyStemmedAndTokenized = false
+usernameCreatedBy = Serouj
+creationTime = 1702865663249
+usernameLastModifiedBy = Serouj
+lastModifiedTime = 1722330458633
+
+BEGIN_DOCUMENT_CONTENT
+Մոսկուայի մէջ [[բացուեցաւ >>> բացուիլ]] Հայաստանի նկարիչներու ստեղծագործութիւններուն ցուցահանդէսը։ [[Ներկայացուած են >>> ներկայացուիլ]] 300 պաստառներ։

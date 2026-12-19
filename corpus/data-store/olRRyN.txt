@@ -1,0 +1,22 @@
+id = olRRyN
+publicationId = aztag.daily
+authorId = yerevani.heratip
+yearPublished = 1969
+monthPublished = 9
+dayPublished = 4
+title = Թումանեանի Դիմանկարը
+subTitle = 
+category = Հայաստան
+url = https://www.aztagdaily.com/archives/452243
+scanUrl = 
+writtenLanguageVariant = WA
+isManuallyStemmedAndTokenized = false
+usernameCreatedBy = Serouj
+creationTime = 1702865769411
+usernameLastModifiedBy = Serouj
+lastModifiedTime = 1741371434833
+
+BEGIN_DOCUMENT_CONTENT
+Կիրովական-Թումանեան խճուղիի մօտ գտնուող «Ծիծեռնակի քարափ» ժայռին վրայ [[կը քանդակուի >>> քանդակուիլ]] Թումանեանի դիմանկարը։ [[Կը գրաւէ >>> գրաւել]] ութ քառակուսի մեթր մակերես։
+
+Ժայռակերտ դիմաքանդակի հեղինակն է [[քանդակագործ >>> քանդակագործ@N]] Ալիս Մելիքեան։

@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "start": "node server/index.mjs",
-    "build:static": "node scripts/build-static.mjs"
+    "build:static": "node scripts/build-static.mjs",
+    "build:corpus": "node scripts/build-corpus.mjs"
   },
   "engines": {
     "node": ">=20.0.0"

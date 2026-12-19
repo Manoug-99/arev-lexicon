@@ -1,5 +1,7 @@
 node_modules/
 .DS_Store
 lexicon/full lexicon/__MACOSX/
+corpus/__MACOSX/
+corpus/data-store/.DS_Store
 *.log
 .env

@@ -1,0 +1,21 @@
+id = UZze06
+publicationId = aztag.daily
+authorId = 
+yearPublished = 1969
+monthPublished = 4
+dayPublished = 9
+title = Վեհափառը Լոնտոնի Մէջ
+subTitle = 
+category = 
+url = https://www.aztagdaily.com/archives/433938
+writtenLanguageVariant = WA
+isManuallyStemmedAndTokenized = false
+usernameCreatedBy = Serouj
+creationTime = 1711248952051
+usernameLastModifiedBy = Serouj
+lastModifiedTime = 1711249737111
+
+BEGIN_DOCUMENT_CONTENT
+Մեծի Տանն Կիլիկիոյ կաթողիկոս [[Խորէն >>> .]] Ա. կէսօրէ ետք [[հասաւ >>> հասնիլ]] Լոնտոն, ուր [[պիտի մնայ >>> մնալ]] երկու օր։
+
+[[Խորէն >>> .]] կաթողիկոս, որ Պէյրութէն [[կու գար >>> գալ@VERB]], [[պիտի իջնէ >>> իջնել]] «Հիլթըն» [[պանդոկը >>> պանդոկ]] եւ երկու [[օրէն >>> օր]] [[պիտի երթայ >>> երթալ]] Ուաշինկթըն, ուր [[հանդիպում >>> հանդիպումն]] [[պիտի ունենայ >>> ունենալ]] նախագահ Նիքսընի հետ։

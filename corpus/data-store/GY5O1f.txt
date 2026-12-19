@@ -1,0 +1,24 @@
+id = GY5O1f
+publicationId = aztag.daily
+authorId = press.of.the.cilicia.catholicosate
+yearPublished = 1969
+monthPublished = 12
+dayPublished = 5
+title = Վեհափառը Նախագահին Մօտ
+subTitle = 
+category = Հաղորդագրութիւն
+url = https://www.aztagdaily.com/archives/456101
+scanUrl = 
+writtenLanguageVariant = WA
+isManuallyStemmedAndTokenized = false
+usernameCreatedBy = Serouj
+creationTime = 1701979602702
+usernameLastModifiedBy = Serouj
+lastModifiedTime = 1777344504976
+
+BEGIN_DOCUMENT_CONTENT
+Ս. Աթոռիս [[վեհափառ >>> վեհափառ@ADJECTIVE]] հայրապետը՝ [[Խորէն >>> .]] Ա. կաթողիկոս, 2 դեկտեմբեր 1969, երեքշաբթի, [[կէսօրէ >>> կէսօր@NOUN]] առաջ ժամը 10:30-ին [[պաշտօնական >>> պաշտօնական@ADJ]] այցելութիւն մը [[տուաւ >>> տալ@VERB]] Լիբանանի Հանրապետութեան նախագահ Շարլ Հելուին, Պաապտայի նախագահական [[պալատին >>> պալատ]] մէջ, ընկերակցութեամբ Լիբանանի հայոց առաջնորդ Տաճատ արքեպիսկոպոսի, Դրան եպիսկոպոս Գարեգին եպիսկոպոսի, զբօսաշրջութեան նախարար մեթր Խաչիկ Պապիկեանի եւ պետական երեսփոխաններ Մովսէս Տէր Գալուստեանի եւ [[Սուրէն >>> .]] Խանամիրեանի։
+
+Քառասուն վայրկեան [[տեւող >>> տեւել]] սոյն ընդունելութիւնը [[անցաւ >>> անցնիլ]] [[խիստ >>> խիստ@ADVERB]] սիրալիր եւ [[ջերմ >>> ջերմ@ADJECTIVE]] [[մթնոլորտի >>> մթնոլորտ]] [[մէջ >>> մէջ@PREPOSITION]]։
+
+Վեհափառը նախագահական պալատ [[իր >>> ինքն]] մուտքին եւ [[ելքին >>> ելք]] արժանացաւ [[զինուորական >>> զինուորական@ADJECTIVE]] պատիւներու։

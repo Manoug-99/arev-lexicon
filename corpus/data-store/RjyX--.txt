@@ -1,0 +1,22 @@
+id = RjyX--
+publicationId = aztag.daily
+authorId = 
+yearPublished = 1969
+monthPublished = 6
+dayPublished = 13
+title = Վեհափառ Կաթողիկոսը Սպիտակ Տան Մէջ
+subTitle = 
+category = Վերջին Ժամ.
+url = https://www.aztagdaily.com/archives/441082
+scanUrl = https://tert.nla.am/archive/NLA%20TERT/Azdak1927/1969/84_ocr.pdf
+writtenLanguageVariant = WA
+isManuallyStemmedAndTokenized = false
+usernameCreatedBy = Serouj
+creationTime = 1709868281464
+usernameLastModifiedBy = Serouj
+lastModifiedTime = 1722433559743
+
+BEGIN_DOCUMENT_CONTENT
+Նախագահ Ռիչըրտ Նիքսըն հինգշաբթի իրիկուն [[Սպիտակ >>> սպիտակ@ADJ]] [[Տան >>> տուն]] մէջ [[ընդունեց >>> ընդունիլ]] Մեծի Տանն Կիլիկիոյ կաթողիկոս [[Խորէն >>> .]] Ա.-ը։ Վեհափառը, որուն այցելութիւնը «քաղաքական» [[կ՚որակուի >>> որակուիլ]], [[Սպիտակ >>> սպիտակ@ADJ]] Տուն գնաց ընկերակցութեամբ հանրապետական կաթողիկէ երեսփոխան Էտուըրտ Էրուինըսքիի։ Վեհափառը «Կիլիկեան մեծ խաչ» [[շքանշանով >>> շքանշան]] [[պատուեց >>> պատուել]] նախագահը։
+
+Այսօր՝ ուրբաթ, ի պատիւ կաթողիկոսին, հացկերոյթ մը [[պիտի տրուի >>> տրուիլ]] Ուաշինկթընի մեծ պանդոկներէն մէկուն մէջ։

@@ -1,0 +1,20 @@
+id = haAGF5
+publicationId = aztag.daily
+authorId = 
+yearPublished = 1970
+monthPublished = 2
+dayPublished = 1
+title = Տիգրան Պետրոսեան Ախոյեան
+subTitle = 
+category = Հայաստան
+url = https://www.aztagdaily.com/archives/463113
+scanUrl = 
+writtenLanguageVariant = WA
+isManuallyStemmedAndTokenized = false
+usernameCreatedBy = Serouj
+creationTime = 1700200416661
+usernameLastModifiedBy = Serouj
+lastModifiedTime = 1724750197539
+
+BEGIN_DOCUMENT_CONTENT
+[[Երեւան >>> .]], 30 յունուար.－ Տիգրան Պետրոսեան երրորդ [[անգամ >>> անգամ@N]] ըլլալով նուաճեց Խորհրդային Միութեան [[ճատրակի >>> ճատրակ]] ախոյեանութիւնը։

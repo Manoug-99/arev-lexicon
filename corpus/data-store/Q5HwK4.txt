@@ -1,0 +1,26 @@
+id = Q5HwK4
+publicationId = aztag.daily
+authorId = catholicos.vazken.i
+yearPublished = 1969
+monthPublished = 12
+dayPublished = 4
+title = Մէջբերում
+subTitle = 
+category = 
+url = https://www.aztagdaily.com/archives/456338
+scanUrl = 
+writtenLanguageVariant = WA
+isManuallyStemmedAndTokenized = false
+usernameCreatedBy = Serouj
+creationTime = 1702096995577
+usernameLastModifiedBy = Serouj
+lastModifiedTime = 1727287986180
+
+BEGIN_DOCUMENT_CONTENT
+[[Հայ >>> հայ@ADJECTIVE]] ժողովուրդը կոմիտասեան երգին մէջ գտաւ, [[ճանչցաւ >>> ճանչնալ]] [[իր >>> ինքն]] [[հոգին >>> հոգի]], [[իր >>> ինքն]] ոգեկան ինքնութիւնը։ Կոմիտաս վարդապետ սկիզբ մըն է, որ վախճան չունի։ Ան [[պիտի ապրի >>> ապրիլ@VERB]] [[հայ >>> հայ@ADJECTIVE]] ժողովուրդով, [[հայ >>> հայ@ADJECTIVE]] ժողովուրդը [[պիտի ապրի >>> ապրիլ@VERB]] [[իրմով >>> ինքն]], ինչպէս երէկ, ինչպէս այսօր, այնպէս ալ՝ յաւիտեան։ Առանց Կոմիտաս վարդապետի՝ [[չկայ >>> կանանալ]] [[հարազատ >>> հարազատ@ADJECTIVE]] [[հայ >>> հայ@ADJECTIVE]] երաժշտութիւն։ Ամէն [[հայ >>> հայ@ADJECTIVE]] երգի մէջ գոնէ ճառագայթ մը պէտք է շողացնել Կոմիտաս վարդապետի [[հոգիէն >>> հոգի]]։
+
+Եւ մանաւանդ՝ ոչ [[իսկ >>> իսկ@ADV]] յովտ մը [[պէտք է >>> .]] պակսեցնել [[կամ >>> կամ@CON]] աւելցնել վարդապետի երաժշտութեան մէջ, որ «մէկ ձայնանիշի [[համար >>> համար@PREP]] պատրաստ էր արիւն [[թափելու >>> թափել]]», ինչպէս ինք [[ըսած էր >>> ըսել]] առիթով մը։
+
+'''ՎԱԶԳԷՆ Ա.'''
+''Ծայրագոյն պատրիարք եւ''
+''կաթողիկոս Ամենայն Հայոց''

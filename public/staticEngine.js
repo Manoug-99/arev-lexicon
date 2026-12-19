@@ -51,8 +51,10 @@ async function fetchTextWithProgress(url, label) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Failed to fetch ${url} (${res.status})`);
 
+  const encoding = (res.headers.get('content-encoding') || '').toLowerCase();
+  const isCompressed = encoding === 'gzip' || encoding === 'br' || encoding === 'deflate';
   const totalHeader = res.headers.get('content-length');
-  const total = totalHeader ? Number(totalHeader) : 0;
+  let total = !isCompressed && totalHeader ? Number(totalHeader) : 0;
 
   if (!res.body) {
     const text = await res.text();
@@ -69,6 +71,8 @@ async function fetchTextWithProgress(url, label) {
     if (done) break;
     chunks.push(value);
     loaded += value.byteLength;
+    // If server stripped Content-Encoding or compressed size < decompressed bytes, avoid showing x > y
+    if (total > 0 && loaded > total) total = 0;
     const percent = total > 0 ? Math.min(99, Math.round((loaded / total) * 100)) : null;
     emitProgress({ phase: 'downloading', label, loaded, total, percent });
   }
@@ -231,10 +235,14 @@ export async function loadCustomDatasetJson(jsonText, filename = 'custom-dataset
 
 export async function ensureLemmas(key = 'full') {
   if (key === 'custom' && lemmaCache.has('custom')) return lemmaCache.get('custom');
-  const safeKey = key === 'sample' ? 'sample' : 'full';
+  const safeKey = key === 'corpus' ? 'corpus' : key === 'sample' ? 'sample' : 'full';
   if (lemmaCache.has(safeKey)) return lemmaCache.get(safeKey);
 
-  const label = safeKey === 'full' ? 'Full Lexicon (Lemmas)' : 'Sample Lexicon (Lemmas)';
+  const label = safeKey === 'corpus'
+    ? 'Corpus Only (37,881 Words)'
+    : safeKey === 'full'
+      ? 'Full Lexicon (Lemmas)'
+      : 'Sample Lexicon (Lemmas)';
   const text = await fetchTextWithProgress(`./data/${safeKey}-lemmas.json`, label);
   const data = JSON.parse(text);
 
@@ -385,6 +393,17 @@ export async function ensureLemmas(key = 'full') {
 }
 
 export async function ensureForms(key = 'full') {
+  if (key === 'corpus' || key === 'custom') {
+    const ds = await ensureLemmas(key);
+    const n = ds.lemmas.length;
+    const formWords = ds.lemmas.map((l) => l.word);
+    const formLemmaIdx = Int32Array.from({ length: n }, (_, i) => i);
+    const formOcc = Uint32Array.from({ length: n }, (_, i) => ds.lemmas[i].numWordForms || 1);
+    const formInfId = new Array(n).fill('');
+    const formExactMap = new Map();
+    formWords.forEach((w, i) => formExactMap.set(w, i));
+    return { formWords, formLemmaIdx, formOcc, formInfId, formExactMap };
+  }
   const safeKey = key === 'sample' ? 'sample' : 'full';
   if (formsCache.has(safeKey)) return formsCache.get(safeKey);
 
@@ -525,7 +544,7 @@ export async function staticRequest(endpoint, options = {}) {
   const pathname = urlObj.pathname;
   const body = options.body ? JSON.parse(options.body) : {};
   const rawDs = body.dataset || urlObj.searchParams.get('dataset') || 'full';
-  const dataset = rawDs === 'custom' ? 'custom' : rawDs === 'sample' ? 'sample' : 'full';
+  const dataset = rawDs === 'custom' ? 'custom' : rawDs === 'corpus' ? 'corpus' : rawDs === 'sample' ? 'sample' : 'full';
   const scope = body.scope || (urlObj.searchParams.get('scope') === 'forms' ? 'forms' : 'lemmas');
 
   if (pathname === '/api/alphabet') {

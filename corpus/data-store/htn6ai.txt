@@ -1,0 +1,40 @@
+id = htn6ai
+publicationId = 
+authorId = kevork.garvarents
+yearPublished = 
+monthPublished = 
+dayPublished = 
+title = Յառաջ Նահատակ
+subTitle = 
+category = 
+url = https://www.homenetmen.org/hy/the-anthem-of-homenetmen
+scanUrl = 
+writtenLanguageVariant = WA
+isManuallyStemmedAndTokenized = false
+usernameCreatedBy = Serouj
+creationTime = 1709071105979
+usernameLastModifiedBy = Serouj
+lastModifiedTime = 1768439462894
+
+BEGIN_DOCUMENT_CONTENT
+Յառա՜ջ, [[նահատակ >>> նահատակ@ADJECTIVE]] [[ցեղի >>> ցեղ]] [[անմահներ >>> անմահ@NOUN]],
+Վեց դարու անմոռ վրէժի զրահներ,
+Կատարն հայրենի լերանց հեռագոյն,
+[[Երթանք >>> երթալ]] կոթողել [[դրօշակն >>> դրօշակ]] [[եռագոյն >>> եռագոյն@ADJ]]:
+
+[[Հսկայ >>> հսկայ@NOUN]] նուիրման Տորմիղ հրաթեւ,
+[[Կամաւոր >>> կամաւոր@ADJECTIVE]] բանակ,
+Յառա՜ջ, յառաջ [[անսասան >>> անսասան@ADVERB]],
+Յառա՜ջ [[անդեդեւ >>> անդեդեւ@ADVERB]]
+Դէպի յաղթանակ, յաղթանակ:
+
+[[Վատին >>> վատ@NOUN]] սեւ արիւն մեր հողն [[ոռոգեց >>> ոռոգել]],
+[[Տարագիր >>> տարագիր@ADJECTIVE]] հայն [[իր >>> ինքն]] կեանքը [[նորոգեց >>> նորոգել]],
+[[Երէկ >>> երէկ@ADVERB]]՝ [[շղթայուած >>> շղթայուիլ]], [[այսօր >>> այսօր@ADVERB]]՝ ինքնավար,
+Յարեալ վեհօրէն [[դամբանէն >>> դամբան]] [[խաւար >>> խաւար@ADJECTIVE]]:
+
+[[Հսկայ >>> հսկայ@N]] նուիրման Տորմիղ հրաթեւ,
+[[Կամաւոր >>> կամաւոր@ADJ]] բանակ,
+Յառա՜ջ, յառաջ [[անսասան >>> անսասան@ADV]],
+Յառա՜ջ անդեդեւ
+Դէպի յաղթանակ, յաղթանակ:

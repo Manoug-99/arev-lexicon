@@ -1,0 +1,22 @@
+id = _bkhxM
+publicationId = aztag.daily
+authorId = 
+yearPublished = 1969
+monthPublished = 8
+dayPublished = 19
+title = 70.000 Տոլարի Նոր Կտակ Մը՝ Հայ Կրթական Հիմնարկութեան
+subTitle = 
+category = Հայ Կեանք
+url = https://www.aztagdaily.com/archives/450126
+scanUrl = 
+writtenLanguageVariant = WA
+isManuallyStemmedAndTokenized = false
+usernameCreatedBy = Serouj
+creationTime = 1707167181910
+usernameLastModifiedBy = Serouj
+lastModifiedTime = 1782976364039
+
+BEGIN_DOCUMENT_CONTENT
+[[Քալիֆորնիոյ >>> Քալիֆորնիա]] [[հայ >>> հայ@ADJECTIVE]] կրթական հիմնարկութեան քարտուղարութեան [[կողմէ >>> կողմէ@PREP]] տրուած հաղորդագրութենէն [[կ՚իմանանք >>> իմանալ]], [[որ >>> որ@CON]] Լոս Անճելըս [[բնակող >>> բնակիլ]] ազգանուէր ամոլ մը, [[որ >>> որ@PRO]] [[չի բաղձար >>> բաղձալ]] [[իր >>> ինքն]] ինքնութիւնը հրապարակել, 70.000 տոլարի կտակ մը [[ըրած է >>> ընել]] [[հայ >>> հայ@ADJ]] կրթական հիմնարկութեան։
+
+Գումարը, [[յետմահու >>> յետմահու@ADV]], [[պիտի կազմէ >>> կազմել]] անձեռնմխելի հիմնադրամ մը, եւ տոկոսը [[պիտի յատկացուի >>> յատկացուիլ]] նախընտրաբար Քալիֆորնիոյ «Մեսրոպեան» վարժարանին։

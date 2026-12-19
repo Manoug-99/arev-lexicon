@@ -1,0 +1,20 @@
+id = ZB4kco
+publicationId = aztag.daily
+authorId = 
+yearPublished = 1969
+monthPublished = 5
+dayPublished = 23
+title = Ընկեր Սիմոն Վրացեանի Վերջին Նկարը
+subTitle = 
+category = 
+url = https://www.aztagdaily.com/archives/438793
+scanUrl = 
+writtenLanguageVariant = WA
+isManuallyStemmedAndTokenized = false
+usernameCreatedBy = Serouj
+creationTime = 1710783757800
+usernameLastModifiedBy = Serouj
+lastModifiedTime = 1771624391831
+
+BEGIN_DOCUMENT_CONTENT
+Ընկ. Ս. Վրացեան [[երկար >>> երկար@ADJ]] [[ժամանակ >>> ժամանակ@N]] մնաց անկողին։ Արտասահմանէն եկած ազգայիններ եւ ընկերներ [[նուիրական >>> նուիրական@ADJ]] պարտականութիւն [[կը նկատէին >>> նկատել]] այցելել մեծանուն ընկերոջ՝ [[մտահոգ >>> մտահոգ@ADJ]] անոր առողջութեամբ։ [[Վերջին >>> վերջին@ADJ]] այցելուներէն մէկը եղաւ [[ամերիկահայ >>> ամերիկահայ@ADJ]] ազգային [[բարերար >>> բարերար@N]] Ճորճ Մարտիկեանը ([[նկարին >>> նկար]] [[վրայ >>> վրայ@PREP]] աջին)՝ ընկերակցութեամբ ընկ. Պերճ Մըսըրլեանի։ Ձախին՝ Ճեմարանի բազմամեայ ուսուցիչներէն Անթուան Քեհեայեանը, [[որ >>> որ@PRO]] [[վերջին >>> վերջին@ADJ]] տարիներուն անձնուիրաբար [[ծառայեց >>> ծառայել]] ընկ. Վրացեանին։

@@ -1,0 +1,20 @@
+id = MJa7Gm
+publicationId = aztag.daily
+authorId = 
+yearPublished = 1969
+monthPublished = 8
+dayPublished = 19
+title = Յ. Թումանեանի Անունով Փողոց` Քիեւի Մէջ
+subTitle = 
+category = Հայաստան
+url = https://www.aztagdaily.com/archives/450126
+scanUrl = 
+writtenLanguageVariant = WA
+isManuallyStemmedAndTokenized = false
+usernameCreatedBy = Serouj
+creationTime = 1707165605233
+usernameLastModifiedBy = Serouj
+lastModifiedTime = 1775972869814
+
+BEGIN_DOCUMENT_CONTENT
+[[Երեւան >>> .]], 14 օգոստոս.－ Մեծանուն [[բանաստեղծ >>> բանաստեղծ@N]] Յովհաննէս Թումանեանի ծննդեան հարիւրամեակին առիթով Քիեւի Քաղաքային Խորհուրդի [[Գործադիր >>> գործադիր@ADJ]] կոմիտէի որոշումով [[Ուքրանիոյ >>> Ուքրանիա]] մայրաքաղաք Քիեւի նորակառոյց փողոցներէն մէկը [[պիտի կոչուի >>> կոչուիլ]] Յովհ. Թումանեանի անունով։

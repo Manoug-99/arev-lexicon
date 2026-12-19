@@ -4,6 +4,7 @@ import { renderHangmanGame, renderSpellingGame, renderUnscrambleGame, renderWord
 import { renderAdminLexicon } from './adminLexicon.js';
 import { renderBoggleLab } from './boggleLab.js';
 import { renderCrosswordLab } from './crosswordLab.js';
+import { renderCorpusLab } from './corpusLab.js';
 
 let useStaticMode = false;
 
@@ -12,6 +13,7 @@ const TOOL_TITLES = {
   explorer: 'Word Explorer',
   browser: 'Alphabetical Browser',
   roots: 'Root Explorer',
+  'corpus-lab': 'Corpus & Concordance Lab',
   'length-gen': 'Word Length Generator',
   positions: 'Letter Position Finder',
   patterns: 'Word Pattern Search',
@@ -62,7 +64,7 @@ function esc(str) {
 }
 
 async function api(url, options = {}) {
-  if (useStaticMode) {
+  if (useStaticMode || state.dataset === 'corpus' || state.dataset === 'custom') {
     return staticRequest(url, options);
   }
   const res = await fetch(url, {
@@ -294,7 +296,11 @@ async function renderDashboard() {
 
   const data = await api(`/api/stats?dataset=${state.dataset}&scope=${state.scope}`);
   const st = data.activeStats;
-  const dsLabel = state.dataset === 'custom' ? (data.metadata.version || 'Custom Dataset') : 'Full Lexicon';
+  const dsLabel = state.dataset === 'custom'
+    ? (data.metadata.version || 'Custom Dataset')
+    : state.dataset === 'corpus'
+      ? 'Corpus Only (399 Docs)'
+      : 'Full Lexicon';
   const scopeLabel = state.scope === 'forms' ? 'Unique Word Forms' : 'Lemmas (Headwords)';
   const maxLenCount = Math.max(1, ...st.lengthDistribution.map((d) => d.count));
 
@@ -1689,6 +1695,7 @@ const VIEW_RENDERERS = {
   subwords: renderSubwords,
   anagrams: renderAnagrams,
   roots: renderRoots,
+  'corpus-lab': (ws) => renderCorpusLab(ws || $('#workspace'), { state, enhanceControls, setCurrentResults }),
   validator: renderValidator,
   browser: renderBrowser,
   random: renderRandom,
@@ -1717,7 +1724,8 @@ function enhanceNumberInputs(root = document) {
     const wrap = document.createElement('div');
     wrap.className = 'num-stepper';
     if (inp.style.width) {
-      wrap.style.width = inp.style.width;
+      const parsed = parseInt(inp.style.width, 10);
+      wrap.style.width = !Number.isNaN(parsed) ? `${Math.max(112, parsed + 40)}px` : inp.style.width;
       inp.style.width = '';
     }
     inp.parentNode.insertBefore(wrap, inp);
@@ -2023,7 +2031,11 @@ async function init() {
   // Dataset & scope switches
   $('#datasetSelect').addEventListener('change', (e) => {
     state.dataset = e.target.value;
-    $('#sidebarDatasetLabel').textContent = state.dataset === 'custom' ? 'Custom Dataset' : 'Full Lexicon';
+    $('#sidebarDatasetLabel').textContent = state.dataset === 'custom'
+      ? 'Custom Dataset'
+      : state.dataset === 'corpus'
+        ? 'Corpus Only'
+        : 'Full Lexicon';
     navigate(state.view);
   });
   $('#scopeSelect').addEventListener('change', (e) => {
@@ -2097,13 +2109,43 @@ async function init() {
     }
   });
 
-  navigate('dashboard').finally(() => {
-    const splash = $('#launchSplash');
+  const splash = $('#launchSplash');
+  const splashStatus = $('#launchStatus');
+  const isLexiconCached = localStorage.getItem('arev_lexicon_cached') === '1';
+
+  if (isLexiconCached && splashStatus) {
+    splashStatus.classList.add('hidden');
+  }
+
+  const splashMessages = [
+    'Preparing Western Armenian lexicon…',
+    'Loading headwords & grammatical metadata…',
+    'Building Unicode-aware search index…',
+    'Initializing word generators & puzzle labs…',
+    'Almost ready…'
+  ];
+  let msgIdx = 0;
+  const splashStart = performance.now();
+  const splashTimer = !isLexiconCached && splashStatus ? setInterval(() => {
+    msgIdx = (msgIdx + 1) % splashMessages.length;
+    splashStatus.style.opacity = '0';
+    setTimeout(() => {
+      splashStatus.textContent = splashMessages[msgIdx];
+      splashStatus.style.opacity = '1';
+    }, 200);
+  }, 1400) : null;
+
+  navigate('dashboard').then(() => {
+    localStorage.setItem('arev_lexicon_cached', '1');
+  }).finally(() => {
+    if (splashTimer) clearInterval(splashTimer);
     if (splash) {
+      const elapsed = performance.now() - splashStart;
+      const waitMs = Math.max(0, (isLexiconCached ? 700 : 900) - elapsed);
       setTimeout(() => {
         splash.classList.add('fade-out');
         setTimeout(() => splash.remove(), 420);
-      }, 650);
+      }, waitMs);
     }
   });
 }

@@ -1,0 +1,33 @@
+id = syRtiv
+publicationId = aztag.daily
+authorId = arsen.yergat
+yearPublished = 1969
+monthPublished = 5
+dayPublished = 31
+title = Խո՜նջ Իմ Հոգին
+subTitle = 
+category = 
+url = https://www.aztagdaily.com/archives/439647
+scanUrl = 
+writtenLanguageVariant = WA
+isManuallyStemmedAndTokenized = false
+usernameCreatedBy = Serouj
+creationTime = 1710648544273
+usernameLastModifiedBy = Serouj
+lastModifiedTime = 1743588023581
+
+BEGIN_DOCUMENT_CONTENT
+Խո՜նջ իմ [[հոգին >>> հոգի]] սա ծառին վրայ կապէի,
+Ու ոստէ ոստ օրօրէի հովին մէջ,
+Երգելով երգ մ՛աղօթքներէս անցեալի,
+Ու [[քընանար > քնանար >>> քնանալ]]  [[հոգիս >>> հոգի]] [[մութին >>> մութ@N]] հետ [[անվերջ >>> անվերջ@ADV]]…
+
+[[Կամ >>> կամ@CON]] սա [[հանդարտ >>> հանդարտ@ADJ]] [[գետակին >>> գետակ]] [[վրայ >>> վրայ@PREP]] [[ծըփար >> ծփար >>> ծփալ]] ան,
+Կուրի մը պէս որուն ալ ղեկն [[է կոտրած >>> կոտրիլ]],
+Հոսանքը զայն քըշէր տանէր դէպի ցած,
+Ու շղթայէր քրքումներով առտըւան…
+
+Բայց մենաւոր մերկութեամբն իր տեսիլքին,
+Երբոր սիրոյ երդում չեղաւ ամէն ձայն,
+[[Ապաւինէ՜ր >>> ապաւինիլ]] [[բիւրեղներուն >>> բիւրեղ@N]] [[լըռութեան >> լռութեան >>> լռութիւն]]
+Երազներէն ու կեանքէն խո՜նջ իմ [[հոգին >>> հոգի]]…
