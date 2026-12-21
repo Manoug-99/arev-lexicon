@@ -28,7 +28,6 @@
       </div>
       <div class="launch-wordmark">Արեւ</div>
       <div class="launch-sub">Armenian Lexicon Toolkit</div>
-      <div class="launch-status" id="launchStatus">Preparing lexicon…</div>
     </div>
   </div>
 
@@ -67,21 +66,17 @@
         <div class="nav-group">
           <div class="nav-label">Word Generation</div>
           <button class="nav-item" data-view="length-gen">Word Length Generator</button>
-          <button class="nav-item" data-view="positions">Letter Position Finder</button>
           <button class="nav-item" data-view="patterns">Word Pattern Search</button>
-          <button class="nav-item" data-view="subwords">Subword Finder</button>
-          <button class="nav-item" data-view="anagrams">Anagram Finder</button>
+          <button class="nav-item" data-view="subwords">Subwords &amp; Anagrams</button>
           <button class="nav-item" data-view="random">Random Word Generator</button>
-          <button class="nav-item" data-view="boggle-lab">4×4 Boggle Level Lab</button>
+          <button class="nav-item" data-view="boggle-lab">Boggle Level Lab</button>
           <button class="nav-item" data-view="crossword-lab">Crossword Level Lab</button>
         </div>
 
         <div class="nav-group">
           <div class="nav-label">Validation &amp; Analysis</div>
           <button class="nav-item" data-view="validator">Word List Validator</button>
-          <button class="nav-item" data-view="duplicates">Duplicate Detector</button>
-          <button class="nav-item" data-view="length-stats">Word Length Statistics</button>
-          <button class="nav-item" data-view="letter-freq">Letter Frequency Analyzer</button>
+          <button class="nav-item" data-view="statistics">Lexicon Statistics</button>
         </div>
 
         <div class="nav-group">
@@ -89,7 +84,7 @@
           <button class="nav-item" data-view="game-wordle">Wordle</button>
           <button class="nav-item" data-view="game-hangman">Hangman</button>
           <button class="nav-item" data-view="game-unscramble">Unscramble</button>
-          <button class="nav-item" data-view="game-boggle">Boggle (4×4)</button>
+          <button class="nav-item" data-view="game-boggle">Boggle</button>
           <button class="nav-item" data-view="game-spelling">Spelling Quiz</button>
         </div>
 
@@ -98,7 +93,7 @@
           <button class="nav-item" data-view="compare-lists">Word List Comparison</button>
           <button class="nav-item" data-view="compare-datasets">Dataset Comparison</button>
           <button class="nav-item" data-view="upload-dataset">Upload Custom Dataset</button>
-          <button class="nav-item" data-view="admin-lexicon">Edit Lexicon (Admin)</button>
+          <button class="nav-item" data-view="admin-lexicon">Edit Lexicon</button>
         </div>
 
         <div class="nav-group">
@@ -133,8 +128,8 @@
           <div class="control-pair">
             <label for="datasetSelect">Dataset</label>
             <select id="datasetSelect">
-              <option value="full" selected>Full Lexicon (Default)</option>
-              <option value="corpus">Corpus Only (399 Docs)</option>
+              <option value="full" selected>Default</option>
+              <option value="corpus">Corpus Only</option>
             </select>
           </div>
           <div class="control-pair">

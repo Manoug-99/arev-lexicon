@@ -15,26 +15,22 @@ const TOOL_TITLES = {
   roots: 'Root Explorer',
   'corpus-lab': 'Corpus & Concordance Lab',
   'length-gen': 'Word Length Generator',
-  positions: 'Letter Position Finder',
   patterns: 'Word Pattern Search',
-  subwords: 'Subword Finder',
-  anagrams: 'Anagram Finder',
+  subwords: 'Subwords & Anagrams',
   random: 'Random Word Generator',
   validator: 'Word List Validator',
-  duplicates: 'Duplicate Detector',
-  'length-stats': 'Word Length Statistics',
-  'letter-freq': 'Letter Frequency Analyzer',
+  statistics: 'Lexicon Statistics',
   'compare-lists': 'Word List Comparison',
   'compare-datasets': 'Dataset Comparison',
   'upload-dataset': 'Upload Custom Dataset',
   'game-wordle': 'Wordle',
   'game-hangman': 'Hangman',
   'game-unscramble': 'Unscramble',
-  'game-boggle': 'Boggle (4×4)',
+  'game-boggle': 'Boggle',
   'game-spelling': 'Spelling Quiz',
-  'boggle-lab': '4×4 Boggle Level Lab',
+  'boggle-lab': 'Boggle Level Lab',
   'crossword-lab': 'Crossword Level Lab',
-  'admin-lexicon': 'Edit Lexicon (Admin)',
+  'admin-lexicon': 'Edit Lexicon',
   about: 'About Արեւ'
 };
 
@@ -307,7 +303,7 @@ async function renderDashboard() {
   ws.innerHTML = `
     <div class="page-header">
       <div>
-        <h1>Արեւ — ${dsLabel}</h1>
+        <h1>Armenian Linguistic Research</h1>
         <p>Active Dataset: <strong>${dsLabel}</strong> · Scope: <strong>${scopeLabel}</strong></p>
       </div>
       <div class="toolbar-group">
@@ -365,9 +361,9 @@ async function renderDashboard() {
               <div class="quick-card-desc">Open ${esc(TOOL_TITLES[t] || t)}</div>
             </button>
           `).join('')}
-          <button class="quick-card" data-goto="positions">
-            <div class="quick-card-title">Letter Position Finder</div>
-            <div class="quick-card-desc">Find words by exact letter slots</div>
+          <button class="quick-card" data-goto="patterns">
+            <div class="quick-card-title">Word Pattern Search</div>
+            <div class="quick-card-desc">Wildcard &amp; positional pattern search</div>
           </button>
           <button class="quick-card" data-goto="compare-datasets">
             <div class="quick-card-title">Dataset Comparison</div>
@@ -676,124 +672,14 @@ async function renderLengthGenerator() {
   run();
 }
 
-async function renderPositionsFinder() {
-  const ws = $('#workspace');
-  ws.innerHTML = `
-    <div class="page-header">
-      <div>
-        <h1>Letter Position Finder</h1>
-        <p>Combine exact positional include/exclude conditions across the Western Armenian alphabet</p>
-      </div>
-    </div>
-
-    <div class="panel">
-      <div class="form-grid" style="margin-bottom:12px">
-        <div class="field">
-          <label>Word Length (optional)</label>
-          <input type="number" id="posWordLen" min="1" max="30" value="5" />
-        </div>
-        <div class="field">
-          <label>Grammar (Part of Speech)</label>
-          <select id="posGrammar">${posOptionsHtml()}</select>
-        </div>
-        <div class="field">
-          <label>Result Limit</label>
-          <input type="number" id="posLimit" min="1" value="150" />
-        </div>
-        <div class="field" style="justify-content:flex-end">
-          <div class="checkbox-row" style="padding-bottom:6px">
-            <label><input type="checkbox" id="posUnlimited" /> Remove maximum results cap</label>
-          </div>
-        </div>
-      </div>
-
-      <div id="posConditions"></div>
-      <div class="toolbar" style="margin-top:10px;margin-bottom:0">
-        <button type="button" class="btn btn-secondary btn-sm" id="addPosCondBtn">+ Add Position Condition</button>
-        <button type="button" class="btn btn-primary" id="runPosSearchBtn">Find Matching Words</button>
-      </div>
-    </div>
-
-    <div class="toolbar" id="posMeta"></div>
-    <div id="posResults"></div>
-  `;
-
-  const conditions = [
-    { position: 1, letter: 'բ', negate: false },
-    { position: 4, letter: 'ր', negate: false }
-  ];
-
-  function renderConds() {
-    $('#posConditions').innerHTML = conditions.map((c, idx) => `
-      <div class="toolbar-group" style="margin-bottom:8px">
-        <select class="cond-negate" data-idx="${idx}">
-          <option value="false" ${!c.negate ? 'selected' : ''}>Must have letter</option>
-          <option value="true" ${c.negate ? 'selected' : ''}>Must NOT have letter</option>
-        </select>
-        <select class="cond-letter" data-idx="${idx}">${letterOptionsHtml(c.letter)}</select>
-        <span>at position</span>
-        <input type="number" class="cond-pos" data-idx="${idx}" min="1" max="30" value="${c.position}" style="width:74px" />
-        <button type="button" class="btn btn-ghost btn-sm cond-del" data-idx="${idx}">Remove</button>
-      </div>
-    `).join('');
-
-    $$('.cond-negate').forEach((el) => el.addEventListener('change', (e) => {
-      conditions[Number(e.target.dataset.idx)].negate = e.target.value === 'true';
-    }));
-    $$('.cond-letter').forEach((el) => el.addEventListener('change', (e) => {
-      conditions[Number(e.target.dataset.idx)].letter = e.target.value;
-    }));
-    $$('.cond-pos').forEach((el) => el.addEventListener('change', (e) => {
-      conditions[Number(e.target.dataset.idx)].position = Number(e.target.value);
-    }));
-    $$('.cond-del').forEach((el) => el.addEventListener('click', (e) => {
-      conditions.splice(Number(e.target.dataset.idx), 1);
-      renderConds();
-    }));
-    enhanceControls($('#posConditions'));
-  }
-
-  async function run() {
-    const data = await api('/api/search', {
-      method: 'POST',
-      body: JSON.stringify({
-        dataset: state.dataset,
-        scope: state.scope,
-        exactLength: $('#posWordLen').value || null,
-        partOfSpeech: $('#posGrammar').value,
-        positions: conditions,
-        singleWordOnly: true,
-        pageSize: $('#posUnlimited').checked ? 0 : (Number($('#posLimit').value) || 150),
-        unlimited: $('#posUnlimited').checked
-      })
-    });
-    setCurrentResults(data.results);
-    $('#posMeta').innerHTML = `<span><strong>${data.total.toLocaleString()}</strong> matching words</span>`;
-    $('#posResults').innerHTML = renderResultsTable(data.results);
-    bindTableEvents($('#posResults'), data.results);
-  }
-
-  $('#addPosCondBtn').addEventListener('click', () => {
-    conditions.push({ position: 2, letter: 'ա', negate: false });
-    renderConds();
-  });
-  $('#runPosSearchBtn').addEventListener('click', run);
-  renderConds();
-  run();
-}
-
 async function renderPatternSearch() {
   const ws = $('#workspace');
-  const presets = [
-    { label: 'Ա???Ր', pat: 'Ա???Ր' },
-    { label: '?Ա??', pat: '?Ա??' },
-    { label: '???ԵՍ', pat: '???ԵՍ' },
-    { label: 'ԱՆ*ՈՒԹԻՒՆ', pat: 'ԱՆ*ՈՒԹԻՒՆ' },
-    { label: '*ԱԿԱՆ', pat: '*ԱԿԱՆ' },
-    { label: '*ԵԼ (Verbs)', pat: '*ԵԼ' },
-    { label: '[բպփ]ա??', pat: '[բպփ]ա??' },
-    { label: '??Ա?Ա?', pat: '??Ա?Ա?' },
-    { label: 'Զ*Ն', pat: 'Զ*Ն' }
+  const wildcards = [
+    { label: '? (Single letter)', insert: '?' },
+    { label: '* (Any letters)', insert: '*' },
+    { label: '[...] (Letter set)', insert: '[]', cursorOffset: -1 },
+    { label: '[^...] (Exclude set)', insert: '[^]', cursorOffset: -1 },
+    { label: '[աեէըիոօ] (Vowels)', insert: '[աեէըիոօ]' }
   ];
 
   ws.innerHTML = `
@@ -806,19 +692,19 @@ async function renderPatternSearch() {
 
     <form class="panel" id="patForm">
       <div class="field">
-        <label>Quick Pattern Presets (click to add)</label>
+        <label>Wildcard Shortcuts (click to insert at cursor)</label>
         <div class="chip-row">
-          ${presets.map((p) => `<button type="button" class="chip-btn armenian-serif pat-preset" data-pat="${esc(p.pat)}">${esc(p.label)}</button>`).join('')}
+          ${wildcards.map((w, idx) => `<button type="button" class="chip-btn pat-wc-btn" data-widx="${idx}">${esc(w.label)}</button>`).join('')}
         </div>
       </div>
       <div class="form-grid" style="margin-bottom:8px">
-        <div class="field" style="grid-column:span 2">
-          <label>Patterns (one per line)</label>
-          <textarea id="patInput" rows="4" class="armenian-serif">Ա???Ր
-?Ա??
-???ԵՍ
-ԱՆ*ՈՒԹԻՒՆ
-*ԱԿԱՆ</textarea>
+        <div class="field">
+          <label>Include Patterns (one per line)</label>
+          <textarea id="patInput" rows="4" class="armenian-serif" placeholder="e.g. Ա???Ր&#10;?Ա??&#10;*ՈՒԹԻՒՆ"></textarea>
+        </div>
+        <div class="field">
+          <label>Exclude Sequences (literal, no wildcards)</label>
+          <textarea id="patExcludeInput" rows="4" class="armenian-serif" placeholder="e.g. ու&#10;ոյ"></textarea>
         </div>
         <div class="field">
           <label>Grammar (Part of Speech)</label>
@@ -839,25 +725,29 @@ async function renderPatternSearch() {
     <div id="patResults"></div>
   `;
 
-  $$('.pat-preset', ws).forEach((btn) => {
+  $$('.pat-wc-btn', ws).forEach((btn) => {
     btn.addEventListener('click', () => {
-      const box = $('#patInput');
-      const lines = box.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
-      if (!lines.includes(btn.dataset.pat)) {
-        box.value = [...lines, btn.dataset.pat].join('\n');
-      }
-      run();
+      const wc = wildcards[Number(btn.dataset.widx)];
+      const box = $('#patInput', ws);
+      const start = box.selectionStart ?? box.value.length;
+      const end = box.selectionEnd ?? box.value.length;
+      box.value = box.value.slice(0, start) + wc.insert + box.value.slice(end);
+      const nextPos = start + wc.insert.length + (wc.cursorOffset || 0);
+      box.focus();
+      box.setSelectionRange(nextPos, nextPos);
     });
   });
 
   async function run() {
     const patterns = $('#patInput').value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+    const excludePatterns = $('#patExcludeInput').value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
     const data = await api('/api/patterns', {
       method: 'POST',
       body: JSON.stringify({
         dataset: state.dataset,
         scope: state.scope,
         patterns,
+        excludePatterns,
         partOfSpeech: $('#patPos').value,
         singleWordOnly: $('#patSingle').checked,
         limit: Number($('#patLimit').value) || 300,
@@ -884,157 +774,99 @@ async function renderPatternSearch() {
   run();
 }
 
-async function renderSubwords() {
+async function renderSubwordsAndAnagrams() {
   const ws = $('#workspace');
   ws.innerHTML = `
     <div class="page-header">
       <div>
-        <h1>Subword Finder</h1>
-        <p>Identify shorter lexicon-verified words contained within a longer Western Armenian word</p>
+        <h1>Subwords &amp; Anagrams</h1>
+        <p>Find contiguous subwords, letter-subset words, or exact anagrams verified against the active lexicon</p>
       </div>
     </div>
 
-    <form class="panel" id="subForm">
+    <form class="panel" id="saForm">
       <div class="form-grid">
         <div class="field">
-          <label>Main Word</label>
-          <input type="text" id="subWord" value="բառարան" class="armenian-serif" />
-        </div>
-        <div class="field">
-          <label>Min Subword Length</label>
-          <input type="number" id="subMin" min="1" max="20" value="2" />
-        </div>
-        <div class="field">
-          <label>Max Subword Length</label>
-          <input type="number" id="subMax" min="2" max="30" value="15" />
-        </div>
-      </div>
-      <div class="toolbar" style="margin-bottom:0">
-        <div class="checkbox-row">
-          <label><input type="checkbox" id="subContig" checked /> Contiguous substrings only (exact position)</label>
-        </div>
-        <button type="submit" class="btn btn-primary">Find Verified Subwords</button>
-      </div>
-    </form>
-
-    <div class="toolbar" id="subMeta"></div>
-    <div id="subResults"></div>
-  `;
-
-  async function run() {
-    const data = await api('/api/subwords', {
-      method: 'POST',
-      body: JSON.stringify({
-        dataset: state.dataset,
-        scope: state.scope,
-        word: $('#subWord').value,
-        minLength: Number($('#subMin').value) || 2,
-        maxLength: Number($('#subMax').value) || 15,
-        contiguousOnly: $('#subContig').checked
-      })
-    });
-    let list = [...data.results];
-    let sortBy = 'length';
-    let sortDir = 'desc';
-
-    const drawTable = () => {
-      const dir = sortDir === 'asc' ? 1 : -1;
-      list.sort((a, b) => {
-        if (sortBy === 'length') return (a.length - b.length) * dir || a.word.localeCompare(b.word);
-        if (sortBy === 'pos') return (a.partOfSpeech || '').localeCompare(b.partOfSpeech || '') * dir || a.word.localeCompare(b.word);
-        return a.word.localeCompare(b.word) * dir;
-      });
-      setCurrentResults(list);
-      $('#subResults').innerHTML = renderResultsTable(list, {
-        sortable: true,
-        sortBy,
-        sortDir,
-        extraCol: {
-          header: 'Position',
-          render: (it) => it.positions?.length
-            ? it.positions.map((p) => `<span class="badge mono">${p.start}–${p.end}</span>`).join(' ')
-            : '<span class="muted">letter subset</span>'
-        }
-      });
-      bindTableEvents($('#subResults'), list, (col) => {
-        if (sortBy === col) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
-        else { sortBy = col; sortDir = col === 'length' ? 'desc' : 'asc'; }
-        drawTable();
-      });
-    };
-
-    $('#subMeta').innerHTML = `<span><strong>${data.total}</strong> verified subwords found in <strong>${esc(data.input)}</strong></span>`;
-    drawTable();
-  }
-
-  $('#subForm').addEventListener('submit', (e) => { e.preventDefault(); run(); });
-  run();
-}
-
-async function renderAnagrams() {
-  const ws = $('#workspace');
-  ws.innerHTML = `
-    <div class="page-header">
-      <div>
-        <h1>Anagram Finder</h1>
-        <p>Find exact anagrams or subset words from a pool of Armenian letters</p>
-      </div>
-    </div>
-
-    <form class="panel" id="anaForm">
-      <div class="form-grid">
-        <div class="field">
-          <label>Available Letters</label>
-          <input type="text" id="anaLetters" value="բառարան" class="armenian-serif" />
+          <label>Word or Letters</label>
+          <input type="text" id="saInput" placeholder="e.g. բառարան" class="armenian-serif" />
         </div>
         <div class="field">
           <label>Mode</label>
-          <select id="anaMode">
-            <option value="subset">Subset (any valid shorter words)</option>
+          <select id="saMode">
+            <option value="contiguous">Contiguous Subwords (exact position)</option>
+            <option value="subset">Letter Subset (any subwords)</option>
             <option value="exact">Exact Anagrams (all letters)</option>
           </select>
         </div>
         <div class="field">
           <label>Min Length</label>
-          <input type="number" id="anaMin" min="1" max="25" value="2" />
+          <input type="number" id="saMin" min="1" max="25" value="2" />
         </div>
         <div class="field">
           <label>Max Length</label>
-          <input type="number" id="anaMax" min="2" max="25" value="15" />
+          <input type="number" id="saMax" min="2" max="30" value="15" />
         </div>
         <div class="field">
           <label>Grammar (Part of Speech)</label>
-          <select id="anaPos">${posOptionsHtml()}</select>
+          <select id="saPos">${posOptionsHtml()}</select>
         </div>
       </div>
       <div class="toolbar" style="margin-bottom:0">
         <div class="toolbar-group checkbox-row">
-          <label><input type="checkbox" id="anaUnlimited" /> Remove maximum results cap</label>
-          <label>Limit <input type="number" id="anaLimit" min="1" value="300" style="width:82px;margin-left:4px" /></label>
+          <label><input type="checkbox" id="saUnlimited" /> Remove maximum results cap</label>
+          <label>Limit <input type="number" id="saLimit" min="1" value="300" style="width:82px;margin-left:4px" /></label>
         </div>
-        <button type="submit" class="btn btn-primary">Find Anagrams</button>
+        <button type="submit" class="btn btn-primary">Find Words</button>
       </div>
     </form>
 
-    <div class="toolbar" id="anaMeta"></div>
-    <div id="anaResults"></div>
+    <div class="toolbar" id="saMeta"></div>
+    <div id="saResults"></div>
   `;
 
   async function run() {
-    const data = await api('/api/anagrams', {
-      method: 'POST',
-      body: JSON.stringify({
-        dataset: state.dataset,
-        scope: state.scope,
-        letters: $('#anaLetters').value,
-        mode: $('#anaMode').value,
-        minLength: Number($('#anaMin').value) || 2,
-        maxLength: Number($('#anaMax').value) || 15,
-        partOfSpeech: $('#anaPos').value,
-        limit: Number($('#anaLimit').value) || 300,
-        unlimited: $('#anaUnlimited').checked
-      })
-    });
+    const input = $('#saInput').value;
+    const mode = $('#saMode').value;
+    const minLength = Number($('#saMin').value) || 2;
+    const maxLength = Number($('#saMax').value) || 15;
+    const partOfSpeech = $('#saPos').value;
+    const limit = Number($('#saLimit').value) || 300;
+    const unlimited = $('#saUnlimited').checked;
+
+    let data;
+    if (mode === 'contiguous') {
+      data = await api('/api/subwords', {
+        method: 'POST',
+        body: JSON.stringify({
+          dataset: state.dataset,
+          scope: state.scope,
+          word: input,
+          minLength,
+          maxLength,
+          contiguousOnly: true
+        })
+      });
+      if (partOfSpeech) {
+        data.results = data.results.filter((r) => r.partOfSpeech === partOfSpeech);
+        data.total = data.results.length;
+      }
+    } else {
+      data = await api('/api/anagrams', {
+        method: 'POST',
+        body: JSON.stringify({
+          dataset: state.dataset,
+          scope: state.scope,
+          letters: input,
+          mode,
+          minLength,
+          maxLength,
+          partOfSpeech,
+          limit,
+          unlimited
+        })
+      });
+    }
+
     let list = [...data.results];
     let sortBy = 'length';
     let sortDir = 'desc';
@@ -1047,23 +879,29 @@ async function renderAnagrams() {
         return a.word.localeCompare(b.word) * dir;
       });
       setCurrentResults(list);
-      $('#anaResults').innerHTML = renderResultsTable(list, {
+      $('#saResults').innerHTML = renderResultsTable(list, {
         sortable: true,
         sortBy,
-        sortDir
+        sortDir,
+        extraCol: mode === 'contiguous' ? {
+          header: 'Position',
+          render: (it) => it.positions?.length
+            ? it.positions.map((p) => `<span class="badge mono">${p.start}–${p.end}</span>`).join(' ')
+            : '<span class="muted">—</span>'
+        } : null
       });
-      bindTableEvents($('#anaResults'), list, (col) => {
+      bindTableEvents($('#saResults'), list, (col) => {
         if (sortBy === col) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
         else { sortBy = col; sortDir = col === 'length' ? 'desc' : 'asc'; }
         drawTable();
       });
     };
 
-    $('#anaMeta').innerHTML = `<span><strong>${data.total}</strong> matching words</span>`;
+    $('#saMeta').innerHTML = `<span><strong>${data.total}</strong> matching words</span>`;
     drawTable();
   }
 
-  $('#anaForm').addEventListener('submit', (e) => { e.preventDefault(); run(); });
+  $('#saForm').addEventListener('submit', (e) => { e.preventDefault(); run(); });
   run();
 }
 
@@ -1146,12 +984,7 @@ async function renderValidator() {
     <form class="panel" id="valForm">
       <div class="field">
         <label>Paste Words (one per line or comma-separated) or Upload TXT/CSV</label>
-        <textarea id="valInput" rows="7" class="armenian-serif" placeholder="բառ&#10;արտացոլել&#10;անհատ">զսպումն
-արտացոլել
-արտացոլել
-կազմակերպական
-անհատ
-ՍխալԲառ</textarea>
+        <textarea id="valInput" rows="7" class="armenian-serif" placeholder="բառ&#10;արտացոլել&#10;անհատ"></textarea>
       </div>
       <div class="toolbar" style="margin-bottom:0">
         <input type="file" id="valFile" accept=".txt,.csv" />
@@ -1364,81 +1197,87 @@ async function renderRandom() {
   run();
 }
 
-async function renderDuplicates() {
+async function renderStatistics() {
   const ws = $('#workspace');
   const data = await api(`/api/stats?dataset=${state.dataset}&scope=${state.scope}`);
   const st = data.activeStats;
+  const maxLenC = Math.max(1, ...st.lengthDistribution.map((d) => d.count));
+  const freqs = [...st.letterFrequencies].sort((a, b) => b.count - a.count);
+  const maxFreqC = Math.max(1, freqs[0]?.count || 1);
+  const posList = st.partOfSpeechDistribution || [];
+  const maxPosC = Math.max(1, ...posList.map((p) => p.count));
+
   ws.innerHTML = `
     <div class="page-header">
-      <div><h1>Duplicate Detector</h1><p>Repeated entries detected in the active dataset</p></div>
+      <div>
+        <h1>Lexicon Statistics</h1>
+        <p>Word lengths, grammar distribution, 38-letter frequencies, and duplicate analysis</p>
+      </div>
     </div>
+
     <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Total Entries</div><div class="stat-value">${st.totalWords.toLocaleString()}</div></div>
+      <div class="stat-card"><div class="stat-label">Unique Words</div><div class="stat-value">${st.uniqueWords.toLocaleString()}</div></div>
+      <div class="stat-card"><div class="stat-label">Average Length</div><div class="stat-value">${st.avgWordLength}</div></div>
+      <div class="stat-card"><div class="stat-label">Shortest / Longest</div><div class="stat-value">${st.minLength} / ${st.maxLength}</div></div>
       <div class="stat-card"><div class="stat-label">Duplicate Occurrences</div><div class="stat-value">${st.duplicateEntriesCount.toLocaleString()}</div></div>
-      <div class="stat-card"><div class="stat-label">Repeated Word Forms</div><div class="stat-value">${st.duplicateGroupsCount.toLocaleString()}</div></div>
     </div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Word</th><th>Occurrences</th></tr></thead>
-        <tbody>
-          ${st.topDuplicates.map((d) => `
-            <tr><td class="word-cell">${esc(d.word)}</td><td class="mono">${d.count}</td></tr>
-          `).join('')}
-        </tbody>
-      </table>
-    </div>
-  `;
-}
 
-async function renderLengthStats() {
-  const ws = $('#workspace');
-  const data = await api(`/api/stats?dataset=${state.dataset}&scope=${state.scope}`);
-  const st = data.activeStats;
-  const maxC = Math.max(1, ...st.lengthDistribution.map((d) => d.count));
-
-  ws.innerHTML = `
-    <div class="page-header">
-      <div><h1>Word Length Statistics</h1><p>Character-length distribution for the active dataset</p></div>
-    </div>
     <div class="two-col">
       <div class="panel">
-        <h3 class="panel-title">Distribution</h3>
+        <h3 class="panel-title">Word Length Distribution</h3>
         ${st.lengthDistribution.map((d) => `
           <div class="bar-row">
             <span class="mono">${d.length} ch</span>
-            <div class="bar-track"><div class="bar-fill" style="width:${Math.round((d.count / maxC) * 100)}%"></div></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.round((d.count / maxLenC) * 100)}%"></div></div>
             <span class="mono" style="text-align:right">${d.count.toLocaleString()}</span>
           </div>
         `).join('')}
-      </div>
-      <div class="panel">
-        <h3 class="panel-title">Extremes</h3>
-        <p><strong>Shortest (${st.minLength} ch):</strong></p>
+        <p style="margin-top:14px"><strong>Shortest (${st.minLength} ch):</strong></p>
         <div>${st.shortestWords.map((w) => `<span class="badge armenian-serif" style="margin:2px">${esc(w)}</span>`).join('')}</div>
-        <p style="margin-top:14px"><strong>Longest (${st.maxLength} ch):</strong></p>
+        <p style="margin-top:12px"><strong>Longest (${st.maxLength} ch):</strong></p>
         <div>${st.longestWords.map((w) => `<span class="badge armenian-serif" style="margin:2px">${esc(w)}</span>`).join('')}</div>
       </div>
-    </div>
-  `;
-}
 
-async function renderLetterFreq() {
-  const ws = $('#workspace');
-  const data = await api(`/api/stats?dataset=${state.dataset}&scope=${state.scope}`);
-  const freqs = [...data.activeStats.letterFrequencies].sort((a, b) => b.count - a.count);
-  const maxC = Math.max(1, freqs[0]?.count || 1);
-
-  ws.innerHTML = `
-    <div class="page-header">
-      <div><h1>Letter Frequency Analyzer</h1><p>Frequency of all 38 Western Armenian letters (${data.activeStats.totalLetters.toLocaleString()} total letters)</p></div>
-    </div>
-    <div class="panel">
-      ${freqs.map((f) => `
-        <div class="bar-row">
-          <span class="armenian-serif" style="font-size:16px;font-weight:600">${esc(f.letter)}</span>
-          <div class="bar-track"><div class="bar-fill" style="width:${Math.round((f.count / maxC) * 100)}%"></div></div>
-          <span class="mono" style="text-align:right">${f.percentage}% (${f.count.toLocaleString()})</span>
+      <div class="panel">
+        <h3 class="panel-title">Letter Frequency Analyzer (${st.totalLetters.toLocaleString()} letters)</h3>
+        <div style="max-height:420px;overflow-y:auto;padding-right:4px">
+          ${freqs.map((f) => `
+            <div class="bar-row">
+              <span class="armenian-serif" style="font-size:16px;font-weight:600">${esc(f.letter)}</span>
+              <div class="bar-track"><div class="bar-fill" style="width:${Math.round((f.count / maxFreqC) * 100)}%"></div></div>
+              <span class="mono" style="text-align:right">${f.percentage}% (${f.count.toLocaleString()})</span>
+            </div>
+          `).join('')}
         </div>
-      `).join('')}
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <h3 class="panel-title">Grammar (Part of Speech) Distribution</h3>
+        ${posList.length ? posList.map((p) => `
+          <div class="bar-row" style="grid-template-columns:110px 1fr 72px">
+            <span class="badge">${esc(p.partOfSpeech)}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.round((p.count / maxPosC) * 100)}%"></div></div>
+            <span class="mono" style="text-align:right">${p.count.toLocaleString()}</span>
+          </div>
+        `).join('') : '<p class="muted">No grammar tags in this scope.</p>'}
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-title">Duplicate Detector (${st.duplicateGroupsCount.toLocaleString()} repeated forms)</h3>
+        <div class="table-wrap" style="max-height:300px;overflow-y:auto">
+          <table>
+            <thead><tr><th>Word</th><th>Occurrences</th></tr></thead>
+            <tbody>
+              ${st.topDuplicates.length ? st.topDuplicates.map((d) => `
+                <tr><td class="word-cell">${esc(d.word)}</td><td class="mono">${d.count}</td></tr>
+              `).join('') : '<tr><td colspan="2" class="muted">No duplicate entries found.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   `;
 }
@@ -1451,14 +1290,8 @@ async function renderCompareLists() {
     </div>
     <form class="panel" id="cmpListForm">
       <div class="two-col">
-        <div class="field"><label>List A</label><textarea id="cmpA" rows="6" class="armenian-serif">բառ
-արեւ
-տուն
-գիրք</textarea></div>
-        <div class="field"><label>List B</label><textarea id="cmpB" rows="6" class="armenian-serif">տուն
-գիրք
-լոյս
-ծով</textarea></div>
+        <div class="field"><label>List A</label><textarea id="cmpA" rows="6" class="armenian-serif" placeholder="բառ&#10;արեւ&#10;տուն&#10;գիրք"></textarea></div>
+        <div class="field"><label>List B</label><textarea id="cmpB" rows="6" class="armenian-serif" placeholder="տուն&#10;գիրք&#10;լոյս&#10;ծով"></textarea></div>
       </div>
       <button type="submit" class="btn btn-primary">Compare Lists</button>
     </form>
@@ -1690,18 +1523,14 @@ const VIEW_RENDERERS = {
   dashboard: renderDashboard,
   explorer: renderExplorer,
   'length-gen': renderLengthGenerator,
-  positions: renderPositionsFinder,
   patterns: renderPatternSearch,
-  subwords: renderSubwords,
-  anagrams: renderAnagrams,
+  subwords: renderSubwordsAndAnagrams,
   roots: renderRoots,
   'corpus-lab': (ws) => renderCorpusLab(ws || $('#workspace'), { state, enhanceControls, setCurrentResults }),
   validator: renderValidator,
   browser: renderBrowser,
   random: renderRandom,
-  duplicates: renderDuplicates,
-  'length-stats': renderLengthStats,
-  'letter-freq': renderLetterFreq,
+  statistics: renderStatistics,
   'compare-lists': renderCompareLists,
   'compare-datasets': renderCompareDatasets,
   'upload-dataset': renderUploadDataset,
@@ -2110,42 +1939,12 @@ async function init() {
   });
 
   const splash = $('#launchSplash');
-  const splashStatus = $('#launchStatus');
-  const isLexiconCached = localStorage.getItem('arev_lexicon_cached') === '1';
-
-  if (isLexiconCached && splashStatus) {
-    splashStatus.classList.add('hidden');
-  }
-
-  const splashMessages = [
-    'Preparing Western Armenian lexicon…',
-    'Loading headwords & grammatical metadata…',
-    'Building Unicode-aware search index…',
-    'Initializing word generators & puzzle labs…',
-    'Almost ready…'
-  ];
-  let msgIdx = 0;
-  const splashStart = performance.now();
-  const splashTimer = !isLexiconCached && splashStatus ? setInterval(() => {
-    msgIdx = (msgIdx + 1) % splashMessages.length;
-    splashStatus.style.opacity = '0';
-    setTimeout(() => {
-      splashStatus.textContent = splashMessages[msgIdx];
-      splashStatus.style.opacity = '1';
-    }, 200);
-  }, 1400) : null;
-
-  navigate('dashboard').then(() => {
-    localStorage.setItem('arev_lexicon_cached', '1');
-  }).finally(() => {
-    if (splashTimer) clearInterval(splashTimer);
+  navigate('dashboard').finally(() => {
     if (splash) {
-      const elapsed = performance.now() - splashStart;
-      const waitMs = Math.max(0, (isLexiconCached ? 700 : 900) - elapsed);
       setTimeout(() => {
         splash.classList.add('fade-out');
         setTimeout(() => splash.remove(), 420);
-      }, waitMs);
+      }, 650);
     }
   });
 }

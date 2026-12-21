@@ -449,7 +449,7 @@ function compileWildcardPattern(pattern, anchored = true) {
   for (let i = 0; i < chars.length; i++) {
     const ch = chars[i];
     if (ch === '?' || ch === '_') {
-      out += '.';
+      out += '[^\\u0001]';
     } else if (ch === '*') {
       out += '.*';
     } else if (ch === '[') {
@@ -466,6 +466,23 @@ function compileWildcardPattern(pattern, anchored = true) {
     }
   }
   return new RegExp(anchored ? `^${out}$` : out, 'u');
+}
+
+function compileExcludePattern(pattern) {
+  const literal = pattern.trim();
+  if (!literal) return null;
+  const escaped = literal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(escaped, 'gu');
+}
+
+function maskExcludedMatches(norm, compiledExcludes) {
+  if (!compiledExcludes.length) return norm;
+  let masked = norm;
+  for (const exRe of compiledExcludes) {
+    exRe.lastIndex = 0;
+    masked = masked.replace(exRe, (m) => '\u0001'.repeat(m.length));
+  }
+  return masked;
 }
 
 function buildPatternRegex(pattern) {
@@ -603,10 +620,16 @@ export function searchWords(datasetKey, params = {}) {
   };
 }
 
-export function searchPatterns(datasetKey, { patterns = [], scope = 'lemmas', singleWordOnly = true, partOfSpeech = '', limit = 200, unlimited = false } = {}) {
+export function searchPatterns(datasetKey, { patterns = [], excludePatterns = [], scope = 'lemmas', singleWordOnly = true, partOfSpeech = '', limit = 200, unlimited = false } = {}) {
   const ds = getDataset(datasetKey);
   const cleanPatterns = patterns.map((p) => normalizeSearch(p)).filter(Boolean);
   if (cleanPatterns.length === 0) return { total: 0, results: [], byPattern: {} };
+
+  const compiledExcludes = (Array.isArray(excludePatterns) ? excludePatterns : [])
+    .map((p) => normalizeSearch(p))
+    .filter(Boolean)
+    .map((p) => compileExcludePattern(p))
+    .filter(Boolean);
 
   const maxResults = unlimited || Number(limit) === 0 ? Infinity : Math.max(1, Number(limit) || 200);
   const compiled = cleanPatterns.map((pat) => ({
@@ -621,8 +644,9 @@ export function searchPatterns(datasetKey, { patterns = [], scope = 'lemmas', si
   iterateScope(ds, scope, (idx, word, norm, _lets, _len, single, pos) => {
     if (singleWordOnly && !single) return;
     if (partOfSpeech && pos !== partOfSpeech) return;
+    const testStr = maskExcludedMatches(norm, compiledExcludes);
     for (const c of compiled) {
-      if (c.re.test(norm)) {
+      if (c.re.test(testStr)) {
         c.matches.push(word);
         if (!seen.has(word) && combined.length < maxResults) {
           seen.add(word);

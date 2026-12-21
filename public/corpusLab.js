@@ -162,7 +162,7 @@ export async function renderCorpusLab(ws, { state, enhanceControls, setCurrentRe
         <div class="form-grid">
           <div class="field">
             <label>Search Word / Lemma</label>
-            <input type="text" id="kwicQuery" class="armenian-serif" value="արեւ" placeholder="բառ…" />
+            <input type="text" id="kwicQuery" class="armenian-serif" placeholder="e.g. արեւ" />
           </div>
           <div class="field">
             <label>Match Mode</label>

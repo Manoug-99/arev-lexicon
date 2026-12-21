@@ -4,63 +4,24 @@ import { ensureLemmas, getAdminOverrides, saveAdminOverrides } from './staticEng
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-// 12-digit admin passcode
-const ADMIN_PASSCODE = '191520260425';
-const AUTH_SESSION_KEY = 'arev_admin_unlocked';
-
 function esc(str) {
   if (str === null || str === undefined) return '';
   return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 export async function renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSelects }) {
-  const unlocked = sessionStorage.getItem(AUTH_SESSION_KEY) === '1';
-
-  if (!unlocked) {
-    ws.innerHTML = `
-      <div class="page-header">
-        <div>
-          <h1>Edit Lexicon (Admin)</h1>
-          <p>Protected area — enter the 12-digit administrator passcode</p>
-        </div>
-      </div>
-      <div class="game-container">
-        <form class="panel" id="adminAuthForm">
-          <div class="field">
-            <label>12-Digit Passcode</label>
-            <input type="password" id="adminPinInput" inputmode="numeric" maxlength="12" pattern="\\d{12}" placeholder="Enter 12-digit passcode…" required />
-          </div>
-          <div id="adminAuthErr" class="muted" style="color:var(--err);min-height:18px;margin-bottom:8px"></div>
-          <button type="submit" class="btn btn-primary">Unlock Lexicon Editor</button>
-        </form>
-      </div>
-    `;
-    $('#adminAuthForm', ws).addEventListener('submit', (e) => {
-      e.preventDefault();
-      const pin = $('#adminPinInput', ws).value.trim();
-      if (pin === ADMIN_PASSCODE) {
-        sessionStorage.setItem(AUTH_SESSION_KEY, '1');
-        renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSelects });
-      } else {
-        $('#adminAuthErr', ws).textContent = 'Incorrect 12-digit passcode.';
-      }
-    });
-    return;
-  }
-
   const ds = await ensureLemmas(state.dataset);
   const ov = getAdminOverrides();
 
   ws.innerHTML = `
     <div class="page-header">
       <div>
-        <h1>Edit Lexicon (Admin)</h1>
-        <p>Add, edit, or remove words, definitions, and grammatical metadata (${state.dataset === 'full' ? 'Full Lexicon' : 'Sample Lexicon'})</p>
+        <h1>Edit Lexicon</h1>
+        <p>Add, edit, or remove words, definitions, and grammatical metadata (${state.dataset === 'full' ? 'Full Lexicon' : state.dataset === 'corpus' ? 'Corpus Only' : 'Custom Dataset'})</p>
       </div>
       <div class="toolbar-group">
         <button class="btn btn-secondary btn-sm" id="admExportBtn">Download Updated JSON</button>
         <button class="btn btn-ghost btn-sm" id="admResetBtn">Reset Overrides</button>
-        <button class="btn btn-ghost btn-sm" id="admLockBtn">Lock</button>
       </div>
     </div>
 
@@ -95,10 +56,20 @@ export async function renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSel
     </form>
 
     <form class="panel" id="admBulkForm">
-      <h3 class="panel-title">Bulk Add Word List (Unspecified Grammar &amp; Gloss)</h3>
+      <h3 class="panel-title">Bulk Add Word List (with Optional Grammar &amp; Definition)</h3>
+      <div class="form-grid" style="margin-bottom:8px">
+        <div class="field">
+          <label>Default Grammar (when omitted on line)</label>
+          <select id="admBulkDefaultPos">${posOptionsHtml('')}</select>
+        </div>
+        <div class="field">
+          <label>Default Definition (when omitted on line)</label>
+          <input type="text" id="admBulkDefaultDef" placeholder="Leave blank for unspecified" />
+        </div>
+      </div>
       <div class="field">
-        <label>Paste Words (one per line, or comma/space-separated) or Upload TXT/CSV</label>
-        <textarea id="admBulkInput" rows="5" class="armenian-serif" placeholder="բառ1&#10;բառ2&#10;բառ3"></textarea>
+        <label>Paste Lines: <code>word</code> or <code>word | GRAMMAR | definition</code> (or CSV/TSV) or Upload TXT/CSV</label>
+        <textarea id="admBulkInput" rows="5" class="armenian-serif" placeholder="արեւ | NOUN | sun&#10;գրել | VERB | to write&#10;նորբառ"></textarea>
       </div>
       <div class="toolbar" style="margin-bottom:0">
         <input type="file" id="admBulkFile" accept=".txt,.csv" />
@@ -201,11 +172,6 @@ export async function renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSel
     });
   }
 
-  $('#admLockBtn', ws).addEventListener('click', () => {
-    sessionStorage.removeItem(AUTH_SESSION_KEY);
-    renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSelects });
-  });
-
   $('#admResetBtn', ws).addEventListener('click', () => {
     saveAdminOverrides({ added: [], edited: {}, deleted: [] });
     renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSelects });
@@ -231,55 +197,88 @@ export async function renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSel
 
   $('#admBulkForm', ws).addEventListener('submit', (e) => {
     e.preventDefault();
-    const rawWords = $('#admBulkInput', ws).value
-      .split(/[\r\n,\s]+/)
+    const defaultPos = $('#admBulkDefaultPos', ws).value || null;
+    const defaultDef = $('#admBulkDefaultDef', ws).value.trim() || null;
+    const rawLines = $('#admBulkInput', ws).value
+      .split(/\r?\n/)
       .map((s) => s.trim())
       .filter(Boolean);
-    if (rawWords.length === 0) return;
+    if (rawLines.length === 0) return;
+
+    const parsedItems = [];
+    for (const line of rawLines) {
+      if (line.includes('|') || line.includes('\t') || line.includes(',')) {
+        const sep = line.includes('|') ? '|' : line.includes('\t') ? '\t' : ',';
+        const parts = line.split(sep).map((p) => p.trim());
+        const word = parts[0];
+        if (!word) continue;
+        const pos = parts[1] ? parts[1].toUpperCase() : defaultPos;
+        const def = parts[2] || defaultDef;
+        parsedItems.push({ word, partOfSpeech: pos, definition: def });
+      } else {
+        for (const w of line.split(/\s+/).filter(Boolean)) {
+          parsedItems.push({ word: w, partOfSpeech: defaultPos, definition: defaultDef });
+        }
+      }
+    }
+    if (parsedItems.length === 0) return;
 
     const existingNorms = new Set(ds.lemmas.map((l) => l.norm));
     const seenInput = new Set();
-    const newWords = [];
+    const newItems = [];
     const alreadyExisting = [];
     const inputDuplicates = [];
 
-    for (const word of rawWords) {
-      const norm = word.normalize('NFC').toLowerCase();
+    for (const item of parsedItems) {
+      const norm = item.word.normalize('NFC').toLowerCase();
       if (seenInput.has(norm)) {
-        inputDuplicates.push(word);
+        inputDuplicates.push(item);
         continue;
       }
       seenInput.add(norm);
       if (existingNorms.has(norm)) {
-        alreadyExisting.push(word);
+        alreadyExisting.push(item);
       } else {
-        newWords.push(word);
+        newItems.push(item);
       }
     }
 
     const previewEl = $('#admBulkPreview', ws);
     previewEl.innerHTML = `
       <div class="stats-grid" style="margin-bottom:10px">
-        <div class="stat-card"><div class="stat-label">Total Input</div><div class="stat-value">${rawWords.length}</div></div>
-        <div class="stat-card"><div class="stat-label">New Words</div><div class="stat-value" style="color:var(--ok)">${newWords.length}</div></div>
+        <div class="stat-card"><div class="stat-label">Total Input</div><div class="stat-value">${parsedItems.length}</div></div>
+        <div class="stat-card"><div class="stat-label">New Words</div><div class="stat-value" style="color:var(--ok)">${newItems.length}</div></div>
         <div class="stat-card"><div class="stat-label">Already Existing</div><div class="stat-value" style="color:var(--warn)">${alreadyExisting.length}</div></div>
         <div class="stat-card"><div class="stat-label">Input Duplicates</div><div class="stat-value">${inputDuplicates.length}</div></div>
       </div>
       ${alreadyExisting.length ? `
         <div class="notice" style="border-left-color:var(--warn);background:var(--warn-soft)">
           <strong>Already in Lexicon (${alreadyExisting.length}):</strong>
-          <div style="margin-top:6px">${alreadyExisting.slice(0, 60).map((w) => `<span class="badge badge-warn armenian-serif" style="margin:2px">${esc(w)}</span>`).join('')}</div>
+          <div style="margin-top:6px">${alreadyExisting.slice(0, 60).map((it) => `<span class="badge badge-warn armenian-serif" style="margin:2px">${esc(it.word)}</span>`).join('')}</div>
         </div>
       ` : ''}
-      ${newWords.length ? `
+      ${newItems.length ? `
         <div style="margin-bottom:10px">
-          <strong>New Words (${newWords.length}):</strong>
-          <div style="margin-top:4px">${newWords.slice(0, 60).map((w) => `<span class="badge badge-ok armenian-serif" style="margin:2px">${esc(w)}</span>`).join('')}</div>
+          <strong>New Entries (${newItems.length}):</strong>
+          <div class="table-wrap" style="max-height:180px;overflow-y:auto;margin-top:6px">
+            <table>
+              <thead><tr><th>Word</th><th>Grammar</th><th>Definition</th></tr></thead>
+              <tbody>
+                ${newItems.slice(0, 60).map((it) => `
+                  <tr>
+                    <td class="word-cell">${esc(it.word)}</td>
+                    <td>${it.partOfSpeech ? `<span class="badge">${esc(it.partOfSpeech)}</span>` : '<span class="muted">Unspecified</span>'}</td>
+                    <td>${it.definition ? esc(it.definition) : '<span class="muted">Unspecified</span>'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
         </div>
       ` : ''}
       <div class="toolbar-group">
-        <button type="button" class="btn btn-primary btn-sm" id="admCommitNewBtn" ${newWords.length === 0 ? 'disabled' : ''}>Add Only New (${newWords.length})</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="admCommitAllBtn" ${newWords.length + alreadyExisting.length === 0 ? 'disabled' : ''}>Add All Unique (${newWords.length + alreadyExisting.length})</button>
+        <button type="button" class="btn btn-primary btn-sm" id="admCommitNewBtn" ${newItems.length === 0 ? 'disabled' : ''}>Add Only New (${newItems.length})</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="admCommitAllBtn" ${newItems.length + alreadyExisting.length === 0 ? 'disabled' : ''}>Add All Unique (${newItems.length + alreadyExisting.length})</button>
         <button type="button" class="btn btn-ghost btn-sm" id="admBulkCancelBtn">Cancel</button>
       </div>
     `;
@@ -287,26 +286,26 @@ export async function renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSel
     const commitList = (listToCommit, label) => {
       const nextOv = getAdminOverrides();
       const baseTs = Date.now().toString(36);
-      listToCommit.forEach((word, idx) => {
+      listToCommit.forEach((item, idx) => {
         const id = `ADM_${baseTs}_${idx}`;
         nextOv.added.unshift({
           lexemeId: id,
           lemmaId: id,
-          word,
-          partOfSpeech: null,
+          word: item.word,
+          partOfSpeech: item.partOfSpeech || null,
           lemmaType: null,
-          definition: null,
+          definition: item.definition || null,
           displayString: null,
           numWordForms: 1
         });
       });
       saveAdminOverrides(nextOv);
-      sessionStorage.setItem('arev_bulk_msg', `${label}: ${listToCommit.length} words added with unspecified grammar & gloss.`);
+      sessionStorage.setItem('arev_bulk_msg', `${label}: ${listToCommit.length} words added.`);
       renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSelects });
     };
 
-    $('#admCommitNewBtn', previewEl)?.addEventListener('click', () => commitList(newWords, 'Added only new'));
-    $('#admCommitAllBtn', previewEl)?.addEventListener('click', () => commitList([...newWords, ...alreadyExisting], 'Added all unique'));
+    $('#admCommitNewBtn', previewEl)?.addEventListener('click', () => commitList(newItems, 'Added only new'));
+    $('#admCommitAllBtn', previewEl)?.addEventListener('click', () => commitList([...newItems, ...alreadyExisting], 'Added all unique'));
     $('#admBulkCancelBtn', previewEl)?.addEventListener('click', () => { previewEl.innerHTML = ''; });
   });
 

@@ -10,29 +10,32 @@ function esc(str) {
   return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-const NEIGHBORS = Array.from({ length: 16 }, (_, idx) => {
-  const r = Math.floor(idx / 4);
-  const c = idx % 4;
-  const list = [];
-  for (let dr = -1; dr <= 1; dr++) {
-    for (let dc = -1; dc <= 1; dc++) {
-      if (dr === 0 && dc === 0) continue;
-      const nr = r + dr;
-      const nc = c + dc;
-      if (nr >= 0 && nr < 4 && nc >= 0 && nc < 4) list.push(nr * 4 + nc);
+function getNeighbors(size) {
+  const total = size * size;
+  return Array.from({ length: total }, (_, idx) => {
+    const r = Math.floor(idx / size);
+    const c = idx % size;
+    const list = [];
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        if (dr === 0 && dc === 0) continue;
+        const nr = r + dr;
+        const nc = c + dc;
+        if (nr >= 0 && nr < size && nc >= 0 && nc < size) list.push(nr * size + nc);
+      }
     }
-  }
-  return list;
-});
+    return list;
+  });
+}
 
-function buildLexiconTrie(lemmas, posFilter = '') {
+function buildLexiconTrie(lemmas, posFilter = '', maxLen = 25) {
   const root = { ch: new Map(), word: null };
   for (const lm of lemmas) {
     if (!lm.isSingleWord) continue;
     if (posFilter && lm.partOfSpeech !== posFilter) continue;
     const norm = lm.norm;
     const chars = Array.from(norm);
-    if (chars.length < 3 || chars.length > 16) continue;
+    if (chars.length < 3 || chars.length > maxLen) continue;
 
     let node = root;
     for (const c of chars) {
@@ -57,9 +60,10 @@ function buildLexiconTrie(lemmas, posFilter = '') {
   return root;
 }
 
-function solveBoggle4x4(gridChars, trieRoot, minLen = 3) {
+function solveBoggle(gridChars, size, neighbors, trieRoot, minLen = 3) {
+  const total = size * size;
   const found = new Map();
-  const visited = new Uint8Array(16);
+  const visited = new Uint8Array(total);
   const path = [];
 
   function dfs(cellIdx, node) {
@@ -79,7 +83,7 @@ function solveBoggle4x4(gridChars, trieRoot, minLen = 3) {
       });
     }
 
-    for (const nb of NEIGHBORS[cellIdx]) {
+    for (const nb of neighbors[cellIdx]) {
       if (!visited[nb]) dfs(nb, next);
     }
 
@@ -87,7 +91,7 @@ function solveBoggle4x4(gridChars, trieRoot, minLen = 3) {
     visited[cellIdx] = 0;
   }
 
-  for (let i = 0; i < 16; i++) dfs(i, trieRoot);
+  for (let i = 0; i < total; i++) dfs(i, trieRoot);
 
   return Array.from(found.values()).sort((a, b) => (b.length - a.length) || armenianCompare(a.word, b.word));
 }
@@ -111,8 +115,8 @@ function buildWeightedPool(ds) {
   return pool.length ? pool : ARMENIAN_LOWER;
 }
 
-function placeWordOnGrid(grid, chars) {
-  const order = Array.from({ length: 16 }, (_, i) => i).sort(() => Math.random() - 0.5);
+function placeWordOnGrid(grid, chars, totalCells, neighbors) {
+  const order = Array.from({ length: totalCells }, (_, i) => i).sort(() => Math.random() - 0.5);
 
   function tryPlace(cellIdx, charIdx, tempGrid) {
     const cur = tempGrid[cellIdx];
@@ -121,7 +125,7 @@ function placeWordOnGrid(grid, chars) {
     tempGrid[cellIdx] = chars[charIdx];
     if (charIdx === chars.length - 1) return true;
 
-    const nbs = [...NEIGHBORS[cellIdx]].sort(() => Math.random() - 0.5);
+    const nbs = [...neighbors[cellIdx]].sort(() => Math.random() - 0.5);
     for (const nb of nbs) {
       if (tryPlace(nb, charIdx + 1, tempGrid)) return true;
     }
@@ -138,13 +142,14 @@ function placeWordOnGrid(grid, chars) {
 
 export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceControls, setCurrentResults, initialMode = 'lab' }) {
   const isGameOnly = initialMode === 'play';
-  ws.innerHTML = `<div class="page-header"><div><h1>${isGameOnly ? 'Boggle (4×4)' : '4×4 Boggle Level Lab'}</h1><p>Loading lexicon…</p></div></div>`;
+  ws.innerHTML = `<div class="page-header"><div><h1>${isGameOnly ? 'Boggle' : 'Boggle Level Lab'}</h1><p>Loading lexicon…</p></div></div>`;
 
   const ds = await ensureLemmas(state.dataset);
   const weightedPool = buildWeightedPool(ds);
 
   let mode = initialMode; // 'lab' | 'play'
-  let grid = Array(16).fill('');
+  let boardSize = 4; // 3 | 4 | 5
+  let grid = Array(boardSize * boardSize).fill('');
   let minLen = 3;
   let posFilter = '';
   let minBoardWords = 15;
@@ -152,8 +157,8 @@ export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceContro
   let focusMode = 'short'; // 'short' | 'balanced' | 'medium' | 'long'
   let advEnabled = true;
   let noUnusedLetters = true;
-  let maxSameLetter = 'auto'; // 'auto' | number
-  let minVowels = 'auto'; // 'auto' | number
+  let maxSameLetter = 'auto';
+  let minVowels = 'auto';
   let advOpen = false;
   let solvedWords = [];
   let activeWordNorm = null;
@@ -187,22 +192,22 @@ export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceContro
     return used;
   }
 
-  function repairUnusedCells(g, trie) {
+  function repairUnusedCells(g, size, neighbors, trie) {
+    const totalCells = size * size;
     let curGrid = [...g];
-    let curWords = solveBoggle4x4(curGrid, trie, minLen);
+    let curWords = solveBoggle(curGrid, size, neighbors, trie, minLen);
     let used = getUsedCellsSet(curWords);
 
-    for (let pass = 0; pass < 3 && used.size < 16; pass++) {
-      for (let idx = 0; idx < 16; idx++) {
+    for (let pass = 0; pass < 3 && used.size < totalCells; pass++) {
+      for (let idx = 0; idx < totalCells; idx++) {
         if (used.has(idx)) continue;
-        // Try replacing this unused cell with a weighted letter that makes it part of a valid word
         let bestCh = curGrid[idx];
         let bestWords = curWords;
         for (let tries = 0; tries < 18; tries++) {
           const candidateCh = weightedPool[Math.floor(Math.random() * weightedPool.length)];
           const testGrid = [...curGrid];
           testGrid[idx] = candidateCh;
-          const testWords = solveBoggle4x4(testGrid, trie, minLen);
+          const testWords = solveBoggle(testGrid, size, neighbors, trie, minLen);
           const testUsed = getUsedCellsSet(testWords);
           if (testUsed.has(idx) && testUsed.size >= used.size) {
             bestCh = candidateCh;
@@ -239,16 +244,18 @@ export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceContro
   }
 
   function generateBoard() {
+    const totalCells = boardSize * boardSize;
+    const neighbors = getNeighbors(boardSize);
     const seeds = seedWordsText
       .split(/[\s,]+/)
       .map((s) => normalizeSearch(s))
-      .filter((s) => s.length >= 3 && s.length <= 12 && isSingleArmenianWord(s));
+      .filter((s) => s.length >= 3 && s.length <= totalCells && isSingleArmenianWord(s));
 
     const easyPool = ds.lemmas.filter((l) => l.isSingleWord && l.length >= 3 && l.length <= 4 && (!posFilter || l.partOfSpeech === posFilter));
     const medPool = ds.lemmas.filter((l) => l.isSingleWord && l.length >= 5 && l.length <= 6 && (!posFilter || l.partOfSpeech === posFilter));
-    const longPool = ds.lemmas.filter((l) => l.isSingleWord && l.length >= 7 && l.length <= 9 && (!posFilter || l.partOfSpeech === posFilter));
+    const longPool = ds.lemmas.filter((l) => l.isSingleWord && l.length >= 7 && l.length <= Math.min(9, totalCells) && (!posFilter || l.partOfSpeech === posFilter));
 
-    const trie = buildLexiconTrie(ds.lemmas, posFilter);
+    const trie = buildLexiconTrie(ds.lemmas, posFilter, totalCells);
     let bestGrid = null;
     let bestSolved = [];
     let bestScore = -1;
@@ -257,37 +264,38 @@ export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceContro
     const activeNoUnused = advEnabled ? noUnusedLetters : false;
     const activeMinVowels = advEnabled && minVowels !== 'auto' ? Number(minVowels) : 0;
 
-    for (let t = 0; t < 30; t++) {
-      let g = Array(16).fill('');
+    for (let t = 0; t < 25; t++) {
+      let g = Array(totalCells).fill('');
       if (seeds.length > 0) {
-        for (const sw of seeds) g = placeWordOnGrid(g, Array.from(sw));
+        for (const sw of seeds) g = placeWordOnGrid(g, Array.from(sw), totalCells, neighbors);
       } else if (activeFocus === 'short') {
-        for (let e = 0; e < 4 && easyPool.length > 0; e++) {
-          g = placeWordOnGrid(g, Array.from(easyPool[Math.floor(Math.random() * easyPool.length)].norm));
+        const seedCnt = boardSize === 3 ? 2 : boardSize === 5 ? 5 : 4;
+        for (let e = 0; e < seedCnt && easyPool.length > 0; e++) {
+          g = placeWordOnGrid(g, Array.from(easyPool[Math.floor(Math.random() * easyPool.length)].norm), totalCells, neighbors);
         }
-        if (medPool.length > 0) g = placeWordOnGrid(g, Array.from(medPool[Math.floor(Math.random() * medPool.length)].norm));
+        if (medPool.length > 0) g = placeWordOnGrid(g, Array.from(medPool[Math.floor(Math.random() * medPool.length)].norm), totalCells, neighbors);
       } else if (activeFocus === 'medium') {
         for (let m = 0; m < 2 && medPool.length > 0; m++) {
-          g = placeWordOnGrid(g, Array.from(medPool[Math.floor(Math.random() * medPool.length)].norm));
+          g = placeWordOnGrid(g, Array.from(medPool[Math.floor(Math.random() * medPool.length)].norm), totalCells, neighbors);
         }
         for (let e = 0; e < 2 && easyPool.length > 0; e++) {
-          g = placeWordOnGrid(g, Array.from(easyPool[Math.floor(Math.random() * easyPool.length)].norm));
+          g = placeWordOnGrid(g, Array.from(easyPool[Math.floor(Math.random() * easyPool.length)].norm), totalCells, neighbors);
         }
       } else if (activeFocus === 'long') {
         for (let l = 0; l < 2 && longPool.length > 0; l++) {
-          g = placeWordOnGrid(g, Array.from(longPool[Math.floor(Math.random() * longPool.length)].norm));
+          g = placeWordOnGrid(g, Array.from(longPool[Math.floor(Math.random() * longPool.length)].norm), totalCells, neighbors);
         }
-        if (medPool.length > 0) g = placeWordOnGrid(g, Array.from(medPool[Math.floor(Math.random() * medPool.length)].norm));
+        if (medPool.length > 0) g = placeWordOnGrid(g, Array.from(medPool[Math.floor(Math.random() * medPool.length)].norm), totalCells, neighbors);
       } else {
-        if (longPool.length > 0) g = placeWordOnGrid(g, Array.from(longPool[Math.floor(Math.random() * longPool.length)].norm));
-        if (medPool.length > 0) g = placeWordOnGrid(g, Array.from(medPool[Math.floor(Math.random() * medPool.length)].norm));
+        if (longPool.length > 0) g = placeWordOnGrid(g, Array.from(longPool[Math.floor(Math.random() * longPool.length)].norm), totalCells, neighbors);
+        if (medPool.length > 0) g = placeWordOnGrid(g, Array.from(medPool[Math.floor(Math.random() * medPool.length)].norm), totalCells, neighbors);
         for (let e = 0; e < 2 && easyPool.length > 0; e++) {
-          g = placeWordOnGrid(g, Array.from(easyPool[Math.floor(Math.random() * easyPool.length)].norm));
+          g = placeWordOnGrid(g, Array.from(easyPool[Math.floor(Math.random() * easyPool.length)].norm), totalCells, neighbors);
         }
       }
 
       const vowelArr = Array.from(VOWELS);
-      for (let i = 0; i < 16; i++) {
+      for (let i = 0; i < totalCells; i++) {
         if (!g[i]) {
           if (activeMinVowels > 0 && countVowels(g) < activeMinVowels) {
             g[i] = advEnabled ? pickRespectingMax(g, vowelArr) : vowelArr[Math.floor(Math.random() * vowelArr.length)];
@@ -297,9 +305,9 @@ export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceContro
         }
       }
 
-      let res = solveBoggle4x4(g, trie, minLen);
+      let res = solveBoggle(g, boardSize, neighbors, trie, minLen);
       if (activeNoUnused) {
-        const repaired = repairUnusedCells(g, trie);
+        const repaired = repairUnusedCells(g, boardSize, neighbors, trie);
         g = repaired.grid;
         res = repaired.words;
       }
@@ -320,8 +328,8 @@ export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceContro
         bestGrid = g;
         bestSolved = res;
       }
-      if ((!activeNoUnused || usedCount === 16) && res.length >= minBoardWords) {
-        if (activeFocus === 'short' && easyCount >= 8) break;
+      if ((!activeNoUnused || usedCount === totalCells) && res.length >= minBoardWords) {
+        if (activeFocus === 'short' && easyCount >= (boardSize === 3 ? 4 : 8)) break;
         if (activeFocus === 'medium' && medCount >= 4) break;
         if (activeFocus === 'long' && longCount >= 2) break;
         if (activeFocus === 'balanced') break;
@@ -346,8 +354,10 @@ export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceContro
   }
 
   function solveCurrentBoard() {
-    const trie = buildLexiconTrie(ds.lemmas, posFilter);
-    solvedWords = solveBoggle4x4(grid, trie, minLen);
+    const totalCells = boardSize * boardSize;
+    const neighbors = getNeighbors(boardSize);
+    const trie = buildLexiconTrie(ds.lemmas, posFilter, totalCells);
+    solvedWords = solveBoggle(grid, boardSize, neighbors, trie, minLen);
     sortSolvedWords();
     activePath = [];
     activeWordNorm = null;
@@ -357,9 +367,13 @@ export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceContro
   }
 
   function buildLevelJson() {
-    const matrix = [grid.slice(0, 4), grid.slice(4, 8), grid.slice(8, 12), grid.slice(12, 16)];
+    const matrix = [];
+    for (let r = 0; r < boardSize; r++) {
+      matrix.push(grid.slice(r * boardSize, (r + 1) * boardSize));
+    }
     return {
-      type: 'boggle-4x4',
+      type: `boggle-${boardSize}x${boardSize}`,
+      size: boardSize,
       dataset: state.dataset,
       minWordLength: minLen,
       grammarFilter: posFilter || null,
@@ -379,7 +393,6 @@ export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceContro
     };
   }
 
-  // In-place DOM update for Play Mode (preserves pointer/touch drag without re-rendering)
   function syncPlayGridUI() {
     const gridEl = $('#bgPlayGrid', ws);
     if (!gridEl) return;
@@ -434,7 +447,6 @@ export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceContro
     draw();
   }
 
-  // In-place Lab highlight update (no scroll jump!)
   function syncLabHighlights() {
     $$('#bgGrid .boggle-cell', ws).forEach((cell) => {
       const idx = Number(cell.dataset.cell);
@@ -513,6 +525,8 @@ export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceContro
   }
 
   function draw() {
+    const totalCells = boardSize * boardSize;
+    const neighbors = getNeighbors(boardSize);
     const easyCount = solvedWords.filter((w) => w.length <= 4).length;
     const totalPts = solvedWords.reduce((s, w) => s + w.points, 0);
 
@@ -523,10 +537,11 @@ export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceContro
       ws.innerHTML = `
         <div class="page-header">
           <div>
-            <h1>Boggle (4×4)</h1>
+            <h1>Boggle (${boardSize}×${boardSize})</h1>
             <p>Drag across or tap adjacent letters to form Armenian words</p>
           </div>
           <div class="toolbar-group">
+            ${[3, 4, 5].map((sz) => `<button type="button" class="btn btn-sm ${boardSize === sz ? 'btn-primary' : 'btn-secondary'} bg-play-sz" data-sz="${sz}">${sz}×${sz}</button>`).join('')}
             <button type="button" class="btn btn-secondary btn-sm" id="bgToLabBtn">Level Lab</button>
             <button type="button" class="btn btn-primary btn-sm" id="bgNewPlayBtn">New Board</button>
           </div>
@@ -542,7 +557,7 @@ export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceContro
           <div class="panel" style="text-align:center">
             <div class="boggle-current-word armenian-serif" id="bgPlayCurrentWord">${esc(currentWord) || '<span class="muted" style="font-size:14px;font-family:var(--font-sans)">Drag or tap adjacent letters…</span>'}</div>
 
-            <div class="boggle-grid play-drag" id="bgPlayGrid">
+            <div class="boggle-grid play-drag" id="bgPlayGrid" style="--bg-size:${boardSize}">
               ${grid.map((ch, idx) => {
                 const stepIdx = playPath.indexOf(idx);
                 const selected = stepIdx !== -1;
@@ -582,13 +597,20 @@ export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceContro
         </div>
       `;
 
+      $$('.bg-play-sz', ws).forEach((b) => b.addEventListener('click', () => {
+        const nextSz = Number(b.dataset.sz);
+        if (nextSz !== boardSize) {
+          boardSize = nextSz;
+          minBoardWords = boardSize === 3 ? 6 : boardSize === 5 ? 24 : 15;
+          generateBoard();
+        }
+      }));
       $('#bgToLabBtn', ws).addEventListener('click', () => { mode = 'lab'; draw(); });
       $('#bgNewPlayBtn', ws).addEventListener('click', generateBoard);
       $('#bgPlayClearBtn', ws).addEventListener('click', () => { playPath = []; playFeedback = ''; syncPlayGridUI(); });
       $('#bgPlaySubmitBtn', ws).addEventListener('click', submitPlayWord);
       $('#bgPlayRevealBtn', ws).addEventListener('click', () => { revealedAll = !revealedAll; draw(); });
 
-      // Pointer drag + tap support (desktop & mobile)
       const playGridEl = $('#bgPlayGrid', ws);
       let isDragging = false;
       let draggedCellsCount = 0;
@@ -603,7 +625,7 @@ export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceContro
         const last = playPath[playPath.length - 1];
         if (last === idx) {
           playPath.pop();
-        } else if (!playPath.includes(idx) && (last === undefined || NEIGHBORS[last].includes(idx))) {
+        } else if (!playPath.includes(idx) && (last === undefined || neighbors[last].includes(idx))) {
           playPath.push(idx);
         }
         syncPlayGridUI();
@@ -618,13 +640,12 @@ export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceContro
         const last = playPath[playPath.length - 1];
         if (idx === last) return;
 
-        // Backtrack to previous cell
         if (playPath.length >= 2 && idx === playPath[playPath.length - 2]) {
           playPath.pop();
           syncPlayGridUI();
           return;
         }
-        if (!playPath.includes(idx) && (last === undefined || NEIGHBORS[last].includes(idx))) {
+        if (!playPath.includes(idx) && (last === undefined || neighbors[last].includes(idx))) {
           playPath.push(idx);
           draggedCellsCount++;
           syncPlayGridUI();
@@ -638,7 +659,7 @@ export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceContro
           submitPlayWord();
         }
       };
-      window.addEventListener('pointerup', finishDrag, { once: false });
+      window.addEventListener('pointerup', finishDrag);
       playGridEl.addEventListener('pointercancel', () => { isDragging = false; });
       return;
     }
@@ -647,8 +668,8 @@ export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceContro
     ws.innerHTML = `
       <div class="page-header">
         <div>
-          <h1>4×4 Boggle Level Lab</h1>
-          <p>Generate boards weighted for easy 3–4 letter words, edit cells, test-play, and export JSON</p>
+          <h1>Boggle Level Lab (${boardSize}×${boardSize})</h1>
+          <p>Generate 3×3, 4×4, or 5×5 boards, edit cells, test-play, and export JSON</p>
         </div>
         <div class="toolbar-group">
           <button type="button" class="btn btn-primary btn-sm" id="bgPlayDemoBtn">Play This Board</button>
@@ -660,12 +681,20 @@ export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceContro
       <div class="panel">
         <div class="form-grid">
           <div class="field">
+            <label>Board Size</label>
+            <select id="bgBoardSize">
+              <option value="3" ${boardSize === 3 ? 'selected' : ''}>3 × 3 (9 cells)</option>
+              <option value="4" ${boardSize === 4 ? 'selected' : ''}>4 × 4 (16 cells)</option>
+              <option value="5" ${boardSize === 5 ? 'selected' : ''}>5 × 5 (25 cells)</option>
+            </select>
+          </div>
+          <div class="field">
             <label>Min Word Length</label>
             <input type="number" id="bgMinLen" min="3" max="10" value="${minLen}" />
           </div>
           <div class="field">
             <label>Target Min Words</label>
-            <input type="number" id="bgMinWords" min="1" max="100" value="${minBoardWords}" />
+            <input type="number" id="bgMinWords" min="1" max="150" value="${minBoardWords}" />
           </div>
           <div class="field">
             <label>Grammar (POS)</label>
@@ -677,7 +706,7 @@ export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceContro
           </div>
         </div>
         <div class="toolbar" style="margin-bottom:0">
-          <span class="muted">Click any solved word below to highlight its path on the 4×4 grid.</span>
+          <span class="muted">Click any solved word below to highlight its path on the ${boardSize}×${boardSize} grid.</span>
           <div class="toolbar-group">
             <button type="button" class="btn btn-secondary btn-sm" id="bgSolveBtn">Solve Current Board</button>
             <button type="button" class="btn btn-primary" id="bgGenBtn">Generate Balanced Board</button>
@@ -733,10 +762,10 @@ export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceContro
       <div class="two-col">
         <div class="panel">
           <div class="toolbar">
-            <h3 class="panel-title" style="margin:0">4×4 Board (Editable)</h3>
-            <span class="badge">${getUsedCellsSet(solvedWords).size}/16 used · ${easyCount} easy · ${solvedWords.length} total</span>
+            <h3 class="panel-title" style="margin:0">${boardSize}×${boardSize} Board (Editable)</h3>
+            <span class="badge">${getUsedCellsSet(solvedWords).size}/${totalCells} used · ${easyCount} easy · ${solvedWords.length} total</span>
           </div>
-          <div class="boggle-grid" id="bgGrid">
+          <div class="boggle-grid" id="bgGrid" style="--bg-size:${boardSize}">
             ${(() => {
               const usedSet = getUsedCellsSet(solvedWords);
               return grid.map((ch, idx) => {
@@ -768,6 +797,11 @@ export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceContro
     enhanceControls(ws);
     renderLabTableOnly();
 
+    $('#bgBoardSize', ws).addEventListener('change', (e) => {
+      boardSize = Number(e.target.value) || 4;
+      minBoardWords = boardSize === 3 ? 6 : boardSize === 5 ? 24 : 15;
+      generateBoard();
+    });
     $('#bgMinLen', ws).addEventListener('change', (e) => { minLen = Math.max(3, Number(e.target.value) || 3); });
     $('#bgMinWords', ws).addEventListener('change', (e) => { minBoardWords = Math.max(1, Number(e.target.value) || 15); });
     $('#bgPos', ws).addEventListener('change', (e) => { posFilter = e.target.value; });
@@ -798,8 +832,8 @@ export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceContro
     });
 
     $('#bgDownloadJsonBtn', ws).addEventListener('click', () => {
-      downloadTextFile(`arev-boggle-4x4-level-${Date.now()}.json`, JSON.stringify(buildLevelJson(), null, 2), 'application/json;charset=utf-8');
-      $('#bgStatus', ws).textContent = 'Downloaded 4×4 Boggle level JSON.';
+      downloadTextFile(`arev-boggle-${boardSize}x${boardSize}-level-${Date.now()}.json`, JSON.stringify(buildLevelJson(), null, 2), 'application/json;charset=utf-8');
+      $('#bgStatus', ws).textContent = `Downloaded ${boardSize}×${boardSize} Boggle level JSON.`;
     });
   }
 

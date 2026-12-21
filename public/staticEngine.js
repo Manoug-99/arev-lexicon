@@ -511,7 +511,7 @@ function buildPatternRegex(pattern, anchored = true) {
   for (let i = 0; i < chars.length; i++) {
     const ch = chars[i];
     if (ch === '?' || ch === '_') {
-      out += '.';
+      out += '[^\\u0001]';
     } else if (ch === '*') {
       out += '.*';
     } else if (ch === '[') {
@@ -527,6 +527,23 @@ function buildPatternRegex(pattern, anchored = true) {
     }
   }
   return new RegExp(anchored ? `^${out}$` : out, 'u');
+}
+
+function compileExcludePattern(pattern) {
+  const literal = pattern.trim();
+  if (!literal) return null;
+  const escaped = literal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(escaped, 'gu');
+}
+
+function maskExcludedMatches(norm, compiledExcludes) {
+  if (!compiledExcludes.length) return norm;
+  let masked = norm;
+  for (const exRe of compiledExcludes) {
+    exRe.lastIndex = 0;
+    masked = masked.replace(exRe, (m) => '\u0001'.repeat(m.length));
+  }
+  return masked;
 }
 
 function canFormFromCounts(wordLetters, availableCounts) {
@@ -782,6 +799,11 @@ export async function staticRequest(endpoint, options = {}) {
   if (pathname === '/api/patterns') {
     const cleanPatterns = (body.patterns || []).map((p) => normalizeSearch(p)).filter(Boolean);
     if (!cleanPatterns.length) return { total: 0, results: [], byPattern: {} };
+    const compiledExcludes = (Array.isArray(body.excludePatterns) ? body.excludePatterns : [])
+      .map((p) => normalizeSearch(p))
+      .filter(Boolean)
+      .map((p) => compileExcludePattern(p))
+      .filter(Boolean);
     const posFilter = body.partOfSpeech || '';
     const maxResults = body.unlimited || Number(body.limit) === 0 ? Infinity : Math.max(1, Number(body.limit) || 200);
     const compiled = cleanPatterns.map((pat) => ({ pat, re: buildPatternRegex(pat, true), matches: [] }));
@@ -791,8 +813,9 @@ export async function staticRequest(endpoint, options = {}) {
     iterateScope(ds, fStore, scope, (idx, word, norm, _l, _len, single, pos) => {
       if (body.singleWordOnly && !single) return;
       if (posFilter && pos !== posFilter) return;
+      const testStr = maskExcludedMatches(norm, compiledExcludes);
       for (const c of compiled) {
-        if (c.re.test(norm)) {
+        if (c.re.test(testStr)) {
           c.matches.push(word);
           if (!seen.has(word) && combined.length < maxResults) {
             seen.add(word);
