@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>Արեւ — Armenian Lexicon Toolkit</title>
+  <title>Արեւ — Armenian Linguistic Research</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Armenian:wght@400;500;600;700&family=Noto+Serif+Armenian:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -27,7 +27,7 @@
         </svg>
       </div>
       <div class="launch-wordmark">Արեւ</div>
-      <div class="launch-sub">Armenian Lexicon Toolkit</div>
+      <div class="launch-sub">Armenian Linguistic Research</div>
     </div>
   </div>
 
@@ -44,7 +44,7 @@
         </div>
         <div class="brand-text">
           <div class="brand-name">Արեւ</div>
-          <div class="brand-sub">Armenian Lexicon Toolkit</div>
+          <div class="brand-sub">Armenian Linguistic Research</div>
         </div>
         <button class="icon-btn mobile-close" id="closeSidebarBtn" aria-label="Close navigation">&times;</button>
       </div>
@@ -58,6 +58,7 @@
         <div class="nav-group">
           <div class="nav-label">Search &amp; Discovery</div>
           <button class="nav-item" data-view="explorer">Word Explorer</button>
+          <button class="nav-item" data-view="translator">Translator</button>
           <button class="nav-item" data-view="browser">Alphabetical Browser</button>
           <button class="nav-item" data-view="roots">Root Explorer</button>
           <button class="nav-item" data-view="corpus-lab">Corpus &amp; Concordance Lab</button>
@@ -69,8 +70,6 @@
           <button class="nav-item" data-view="patterns">Word Pattern Search</button>
           <button class="nav-item" data-view="subwords">Subwords &amp; Anagrams</button>
           <button class="nav-item" data-view="random">Random Word Generator</button>
-          <button class="nav-item" data-view="boggle-lab">Boggle Level Lab</button>
-          <button class="nav-item" data-view="crossword-lab">Crossword Level Lab</button>
         </div>
 
         <div class="nav-group">
@@ -80,7 +79,7 @@
         </div>
 
         <div class="nav-group">
-          <div class="nav-label">Games (demo)</div>
+          <div class="nav-label">Games</div>
           <button class="nav-item" data-view="game-wordle">Wordle</button>
           <button class="nav-item" data-view="game-hangman">Hangman</button>
           <button class="nav-item" data-view="game-unscramble">Unscramble</button>
@@ -89,7 +88,17 @@
         </div>
 
         <div class="nav-group">
-          <div class="nav-label">Comparison &amp; Admin</div>
+          <div class="nav-label">Game Labs</div>
+          <button class="nav-item" data-view="wordle-lab">Wordle Level Lab</button>
+          <button class="nav-item" data-view="hangman-lab">Hangman Level Lab</button>
+          <button class="nav-item" data-view="unscramble-lab">Unscramble Level Lab</button>
+          <button class="nav-item" data-view="boggle-lab">Boggle Level Lab</button>
+          <button class="nav-item" data-view="spelling-lab">Spelling Level Lab</button>
+          <button class="nav-item" data-view="crossword-lab">Crossword Level Lab</button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">Comparison</div>
           <button class="nav-item" data-view="compare-lists">Word List Comparison</button>
           <button class="nav-item" data-view="compare-datasets">Dataset Comparison</button>
           <button class="nav-item" data-view="upload-dataset">Upload Custom Dataset</button>
@@ -98,6 +107,7 @@
 
         <div class="nav-group">
           <div class="nav-label">Information</div>
+          <button class="nav-item" data-view="shortcuts">Keyboard Shortcuts</button>
           <button class="nav-item" data-view="about">About</button>
         </div>
       </nav>

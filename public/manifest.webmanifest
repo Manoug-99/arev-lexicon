@@ -1,7 +1,7 @@
 {
-  "name": "Արեւ — Armenian Lexicon Toolkit",
+  "name": "Արեւ — Armenian Linguistic Research",
   "short_name": "Արեւ",
-  "description": "Armenian lexicon toolkit for linguistic research, word exploration, and games.",
+  "description": "Armenian linguistic research platform for word exploration, corpus analysis, level design, and games.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

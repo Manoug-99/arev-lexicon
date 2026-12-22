@@ -1,16 +1,19 @@
 import { downloadTextFile, formatExportData } from './exporter.js';
-import { loadCustomDatasetJson, setProgressListener, staticRequest } from './staticEngine.js';
+import { ensureLemmas, loadCustomDatasetJson, setProgressListener, staticRequest } from './staticEngine.js';
 import { renderHangmanGame, renderSpellingGame, renderUnscrambleGame, renderWordleGame } from './games.js';
 import { renderAdminLexicon } from './adminLexicon.js';
 import { renderBoggleLab } from './boggleLab.js';
 import { renderCrosswordLab } from './crosswordLab.js';
+import { renderHangmanLab, renderSpellingLab, renderUnscrambleLab, renderWordleLab } from './gameLabs.js';
 import { renderCorpusLab } from './corpusLab.js';
+import { renderTranslator } from './translator.js';
 
 let useStaticMode = false;
 
 const TOOL_TITLES = {
   dashboard: 'Dashboard',
   explorer: 'Word Explorer',
+  translator: 'Translator (EN ↔ HY)',
   browser: 'Alphabetical Browser',
   roots: 'Root Explorer',
   'corpus-lab': 'Corpus & Concordance Lab',
@@ -30,7 +33,12 @@ const TOOL_TITLES = {
   'game-spelling': 'Spelling Quiz',
   'boggle-lab': 'Boggle Level Lab',
   'crossword-lab': 'Crossword Level Lab',
+  'wordle-lab': 'Wordle Level Lab',
+  'hangman-lab': 'Hangman Level Lab',
+  'unscramble-lab': 'Unscramble Level Lab',
+  'spelling-lab': 'Spelling Level Lab',
   'admin-lexicon': 'Edit Lexicon',
+  shortcuts: 'Keyboard Shortcuts',
   about: 'About Արեւ'
 };
 
@@ -224,7 +232,28 @@ async function openLexemeModal(lexemeId) {
   body.innerHTML = '<p class="muted">Loading lexeme entry…</p>';
 
   try {
-    const data = await api(`/api/lexeme/${encodeURIComponent(lexemeId)}?dataset=${state.dataset}`);
+    let data;
+    try {
+      data = await api(`/api/lexeme/${encodeURIComponent(lexemeId)}?dataset=${state.dataset}`);
+    } catch {
+      const ds = await ensureLemmas(state.dataset);
+      const matched = ds.lemmas.filter((l) => l.lexemeId === lexemeId || l.lemmaId === lexemeId);
+      if (!matched.length) throw new Error('Lexeme not found');
+      data = {
+        lexemeId,
+        description: matched[0].definition ? `${matched[0].word} (${matched[0].definition})` : matched[0].word,
+        lemmaType: matched[0].lemmaType,
+        lemmas: matched.map((m) => ({
+          lemmaId: m.lemmaId,
+          lemmaString: m.word,
+          lemmaDisplayString: m.displayString,
+          partOfSpeech: m.partOfSpeech,
+          numWordForms: m.numWordForms || 1,
+          wordForms: []
+        }))
+      };
+    }
+
     $('#lexemeModalTitle').textContent = data.description || data.lexemeId;
     $('#lexemeModalSub').textContent = `Lexeme ID: ${data.lexemeId} · Type: ${data.lemmaType || '—'} · Verified Root: Not provided in dataset`;
 
@@ -233,27 +262,40 @@ async function openLexemeModal(lexemeId) {
         <div class="toolbar">
           <div>
             <strong class="armenian-serif" style="font-size:17px">${esc(lm.lemmaString)}</strong>
-            <span class="badge badge-accent" style="margin-left:8px">${esc(lm.partOfSpeech)}</span>
+            <span class="badge badge-accent" style="margin-left:8px">${esc(lm.partOfSpeech || 'Unspecified')}</span>
           </div>
-          <span class="muted">${lm.numWordForms} word forms</span>
+          <div class="toolbar-group">
+            <span class="muted">${lm.numWordForms} word forms</span>
+            <button type="button" class="btn btn-primary btn-sm lex-edit-btn" data-word="${esc(lm.lemmaString)}">Edit Word</button>
+          </div>
         </div>
         ${lm.lemmaDisplayString ? `<p class="muted" style="margin-top:0">${esc(lm.lemmaDisplayString)}</p>` : ''}
-        <div class="table-wrap" style="max-height:240px;overflow-y:auto">
-          <table>
-            <thead><tr><th>Form</th><th>Inflection</th><th>Grammatical Details</th></tr></thead>
-            <tbody>
-              ${lm.wordForms.map((wf) => `
-                <tr>
-                  <td class="word-cell">${esc(wf.word)}</td>
-                  <td class="mono">${esc(wf.inflectionId)}</td>
-                  <td>${esc(wf.grammaticalEn || '—')}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
+        ${lm.wordForms.length ? `
+          <div class="table-wrap" style="max-height:240px;overflow-y:auto">
+            <table>
+              <thead><tr><th>Form</th><th>Inflection</th><th>Grammatical Details</th></tr></thead>
+              <tbody>
+                ${lm.wordForms.map((wf) => `
+                  <tr>
+                    <td class="word-cell">${esc(wf.word)}</td>
+                    <td class="mono">${esc(wf.inflectionId)}</td>
+                    <td>${esc(wf.grammaticalEn || '—')}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : '<p class="muted" style="margin:0">No inflected word-form table for this entry.</p>'}
       </div>
     `).join('');
+
+    $$('.lex-edit-btn', body).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.editPrefill = btn.dataset.word;
+        backdrop.classList.add('hidden');
+        navigate('admin-lexicon');
+      });
+    });
   } catch (err) {
     body.innerHTML = `<div class="notice">${esc(err.message)}</div>`;
   }
@@ -1470,13 +1512,212 @@ async function renderUploadDataset() {
   });
 }
 
+const DEFAULT_GO_MAP = {
+  d: 'dashboard',
+  x: 'explorer',
+  t: 'translator',
+  a: 'browser',
+  c: 'corpus-lab',
+  l: 'length-gen',
+  p: 'patterns',
+  s: 'subwords',
+  v: 'validator',
+  k: 'statistics',
+  b: 'boggle-lab',
+  w: 'crossword-lab',
+  e: 'admin-lexicon'
+};
+
+const SHORTCUT_LABELS = {
+  dashboard: 'Dashboard',
+  explorer: 'Word Explorer',
+  translator: 'Translator (EN ↔ HY)',
+  browser: 'Alphabetical Browser',
+  'corpus-lab': 'Corpus & Concordance Lab',
+  'length-gen': 'Word Length Generator',
+  patterns: 'Word Pattern Search',
+  subwords: 'Subwords & Anagrams',
+  validator: 'Word List Validator',
+  statistics: 'Lexicon Statistics',
+  'boggle-lab': 'Boggle Level Lab',
+  'crossword-lab': 'Crossword Level Lab',
+  'wordle-lab': 'Wordle Level Lab',
+  'hangman-lab': 'Hangman Level Lab',
+  'unscramble-lab': 'Unscramble Level Lab',
+  'spelling-lab': 'Spelling Level Lab',
+  'admin-lexicon': 'Edit Lexicon'
+};
+
+function getGoMap() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('arev_shortcuts_v1') || 'null');
+    if (saved && typeof saved === 'object') return saved;
+  } catch {}
+  return { ...DEFAULT_GO_MAP };
+}
+
+function saveGoMap(mapObj) {
+  localStorage.setItem('arev_shortcuts_v1', JSON.stringify(mapObj));
+}
+
+function physicalKeyLetter(e) {
+  if (e.code && e.code.startsWith('Key') && e.code.length === 4) {
+    return e.code.slice(3).toLowerCase();
+  }
+  return e.key ? e.key.toLowerCase() : '';
+}
+
+async function renderShortcuts() {
+  const ws = $('#workspace');
+  const goMap = getGoMap();
+  const viewToKey = {};
+  for (const [k, v] of Object.entries(goMap)) viewToKey[v] = k;
+
+  const rows = (items) => items.map(([keys, desc]) => `
+    <tr>
+      <td style="white-space:nowrap">${keys.map((k) => `<kbd>${esc(k)}</kbd>`).join(' ')}</td>
+      <td>${esc(desc)}</td>
+    </tr>
+  `).join('');
+
+  ws.innerHTML = `
+    <div class="page-header">
+      <div>
+        <h1>Keyboard Shortcuts</h1>
+        <p>Works on both Armenian and English keyboards (physical key layout). Edit chords below.</p>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="scResetBtn">Reset to Defaults</button>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <h3 class="panel-title">Zone Focus &amp; Mouse-Free Navigation</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
+            <tbody>
+              ${rows([
+                [['Alt', '1'], 'Focus Global Word Search'],
+                [['Alt', '2'], 'Focus Sidebar Menu (use ↑ / ↓ then Enter)'],
+                [['Alt', '3'], 'Focus Current Page Main Input / Workspace'],
+                [['F6'], 'Cycle Focus: Search → Sidebar → Main Page'],
+                [['/'], 'Focus Global Word Search'],
+                [['?'], 'Open Keyboard Shortcuts Guide'],
+                [['Esc'], 'Close drawers, modals, dropdowns, or mobile menu'],
+                [['Alt', 'I'], 'Toggle Auto-Armenian phonetic typing (HY / EN)'],
+                [['Alt', 'E'], 'Open / close Developer Export Toolkit'],
+                [['Alt', 'S'], 'Toggle Scope (Lemmas ↔ All Word Forms)'],
+                [['Ctrl', 'Alt'], 'Toggle inline shortcut badges on buttons'],
+                [['Ctrl', 'Enter'], 'Run / submit active search, validator, or translator']
+              ])}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-title">Scrolling &amp; Word Selection</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
+            <tbody>
+              ${rows([
+                [['j', '/', 'k'], 'Scroll workspace down / up'],
+                [['PageDown', '/', 'PageUp'], 'Scroll page down / up'],
+                [['Home', '/', 'End'], 'Jump to top / bottom of page'],
+                [['n', '/', 'p'], 'Highlight next / previous word row in table'],
+                [['Alt', '↓', '/', '↑'], 'Highlight next / previous word row (works anywhere)'],
+                [['x'], 'Select / deselect highlighted word for Export'],
+                [['o'], 'Open Lexeme Detail modal for highlighted word'],
+                [['Shift', 'A'], 'Select / deselect all visible words on page'],
+                [['[', '/', ']'], 'Previous / Next page of results']
+              ])}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="toolbar">
+        <h3 class="panel-title" style="margin:0">Editable Navigation Chords (<kbd>g</kbd> + key)</h3>
+        <button type="button" class="btn btn-primary btn-sm" id="scSaveBtn">Save Shortcuts</button>
+      </div>
+      <div id="scStatus" class="status-msg" style="margin-bottom:8px"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Chord</th><th>Page</th></tr></thead>
+          <tbody>
+            ${Object.entries(SHORTCUT_LABELS).map(([viewId, label]) => `
+              <tr>
+                <td style="white-space:nowrap">
+                  <kbd>g</kbd> +
+                  <input type="text" class="sc-key-input mono" data-view="${esc(viewId)}" maxlength="1" value="${esc(viewToKey[viewId] || '')}" style="width:38px;text-align:center;padding:3px 4px;text-transform:lowercase" />
+                </td>
+                <td>${esc(label)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 class="panel-title">Games &amp; Puzzle Labs</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Context</th><th>Shortcut</th><th>Behavior</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Wordle / Hangman / Unscramble</strong></td><td><kbd>A–Z</kbd> or Armenian keys</td><td>Type directly using physical keyboard (auto-mapped via Western Armenian phonetic layout)</td></tr>
+            <tr><td><strong>Wordle / Unscramble</strong></td><td><kbd>Enter</kbd> / <kbd>Backspace</kbd></td><td>Submit guess/word or delete last letter</td></tr>
+            <tr><td><strong>Crossword Test Play</strong></td><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move between open crossword cells</td></tr>
+            <tr><td><strong>Boggle Play Demo</strong></td><td>Click &amp; Drag</td><td>Swipe across adjacent cells (auto-submits on release for 2+ letters)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  $$('.sc-key-input', ws).forEach((inp) => {
+    inp.addEventListener('keydown', (e) => {
+      const lk = physicalKeyLetter(e);
+      if (/^[a-z]$/.test(lk)) {
+        e.preventDefault();
+        inp.value = lk;
+      } else if (e.key === 'Backspace' || e.key === 'Delete') {
+        e.preventDefault();
+        inp.value = '';
+      }
+    });
+  });
+
+  $('#scSaveBtn', ws).addEventListener('click', () => {
+    const nextMap = {};
+    $$('.sc-key-input', ws).forEach((inp) => {
+      const k = inp.value.trim().toLowerCase();
+      if (/^[a-z]$/.test(k)) {
+        nextMap[k] = inp.dataset.view;
+      }
+    });
+    saveGoMap(nextMap);
+    applyShortcutHints();
+    $('#scStatus', ws).textContent = 'Shortcuts saved.';
+  });
+
+  $('#scResetBtn', ws).addEventListener('click', () => {
+    localStorage.removeItem('arev_shortcuts_v1');
+    applyShortcutHints();
+    renderShortcuts();
+  });
+}
+
 async function renderAbout() {
   const ws = $('#workspace');
   ws.innerHTML = `
     <div class="page-header">
       <div>
         <h1>About Արեւ</h1>
-        <p>Armenian Lexicon Toolkit — Linguistic Research, Level Design &amp; Developer Utilities</p>
+        <p>Armenian Linguistic Research — Lexicon Analysis, Level Design &amp; Developer Utilities</p>
       </div>
     </div>
 
@@ -1522,6 +1763,7 @@ async function renderAbout() {
 const VIEW_RENDERERS = {
   dashboard: renderDashboard,
   explorer: renderExplorer,
+  translator: (ws) => renderTranslator(ws || $('#workspace'), { state, enhanceControls, setCurrentResults }),
   'length-gen': renderLengthGenerator,
   patterns: renderPatternSearch,
   subwords: renderSubwordsAndAnagrams,
@@ -1541,7 +1783,12 @@ const VIEW_RENDERERS = {
   'game-spelling': (ws) => renderSpellingGame(ws || $('#workspace'), { api, state }),
   'boggle-lab': (ws) => renderBoggleLab(ws || $('#workspace'), { state, posOptionsHtml, enhanceControls, setCurrentResults }),
   'crossword-lab': (ws) => renderCrosswordLab(ws || $('#workspace'), { state, posOptionsHtml, enhanceControls, setCurrentResults }),
+  'wordle-lab': (ws) => renderWordleLab(ws || $('#workspace'), { state, posOptionsHtml, enhanceControls, setCurrentResults }),
+  'hangman-lab': (ws) => renderHangmanLab(ws || $('#workspace'), { state, posOptionsHtml, enhanceControls, setCurrentResults }),
+  'unscramble-lab': (ws) => renderUnscrambleLab(ws || $('#workspace'), { state, posOptionsHtml, enhanceControls, setCurrentResults }),
+  'spelling-lab': (ws) => renderSpellingLab(ws || $('#workspace'), { state, posOptionsHtml, enhanceControls, setCurrentResults }),
   'admin-lexicon': (ws) => renderAdminLexicon(ws || $('#workspace'), { state, posOptionsHtml, enhanceSelects: enhanceControls }),
+  shortcuts: () => renderShortcuts(),
   about: () => renderAbout()
 };
 
@@ -1692,6 +1939,47 @@ document.addEventListener('click', () => {
   $$('.custom-select-wrap.open').forEach((w) => w.classList.remove('open'));
 });
 
+function applyShortcutHints() {
+  const goMap = getGoMap();
+  const viewToKey = {};
+  for (const [k, v] of Object.entries(goMap)) viewToKey[v] = k;
+
+  const setHint = (el, text) => {
+    if (!el) return;
+    let badge = $('.kbd-hint', el);
+    if (!text) {
+      badge?.remove();
+      return;
+    }
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'kbd-hint';
+      el.appendChild(badge);
+    }
+    badge.textContent = text;
+  };
+
+  // Sidebar items
+  $$('.nav-item[data-view]').forEach((btn) => {
+    const view = btn.dataset.view;
+    if (view === 'shortcuts') setHint(btn, '?');
+    else setHint(btn, viewToKey[view] ? `g ${viewToKey[view]}` : '');
+  });
+
+  // Topbar controls
+  setHint($('#globalSearchForm button[type="submit"]'), '/');
+  setHint($('#imeToggleBtn'), 'Alt+I');
+  setHint($('#openExportBtn'), 'Alt+E');
+
+  // Workspace primary action & pagination buttons
+  const ws = $('#workspace');
+  if (ws) {
+    setHint($('button[type="submit"], #trRunBtn, #bgGenBtn', ws), 'Ctrl+↵');
+    setHint($('#prevPageBtn, #brPrev', ws), '[');
+    setHint($('#nextPageBtn, #brNext', ws), ']');
+  }
+}
+
 async function navigate(view) {
   state.view = view;
   recordRecentTool(view);
@@ -1703,6 +1991,7 @@ async function navigate(view) {
   try {
     await fn($('#workspace'));
     enhanceControls($('#workspace'));
+    applyShortcutHints();
   } catch (err) {
     $('#workspace').innerHTML = `<div class="notice">Error: ${esc(err.message)}</div>`;
   }
@@ -1887,6 +2176,14 @@ async function init() {
   $('#sidebarBackdrop').addEventListener('click', closeMobileSidebar);
 
   enhanceControls(document);
+  applyShortcutHints();
+
+  // Shortcut hints toggle (Ctrl + Alt)
+  const setHintsEnabled = (on) => {
+    document.body.classList.toggle('show-shortcut-hints', on);
+    localStorage.setItem('arev_show_hints', on ? '1' : '0');
+  };
+  setHintsEnabled(localStorage.getItem('arev_show_hints') === '1');
 
   // Export drawer
   $('#openExportBtn').addEventListener('click', openExportDrawer);
@@ -1923,18 +2220,218 @@ async function init() {
     if (e.target.id === 'lexemeModalBackdrop') $('#lexemeModalBackdrop').classList.add('hidden');
   });
 
-  // Keyboard shortcuts
-  document.addEventListener('keydown', (e) => {
-    if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+  // Pro Keyboard Shortcuts (layout-independent via e.code so Armenian & English keyboards both work)
+  let gPending = false;
+  let gTimer = null;
+  let kbRowIdx = -1;
+
+  const focusZone = (zone) => {
+    if (zone === 'search') {
+      const inp = $('#globalSearchInput');
+      inp?.focus();
+      inp?.select?.();
+    } else if (zone === 'sidebar') {
+      if (window.innerWidth <= 860) {
+        $('#sidebar').classList.add('open');
+        $('#sidebarBackdrop')?.classList.remove('hidden');
+        document.body.classList.add('sidebar-open');
+      }
+      const activeNav = $('.nav-item.active') || $('.nav-item');
+      activeNav?.focus();
+    } else if (zone === 'main') {
+      const ws = $('#workspace');
+      const mainTarget = $('input:not([type="hidden"]):not(.file-upload-native):not(.custom-select-native), textarea, .custom-select-trigger, button.btn-primary', ws);
+      if (mainTarget) {
+        mainTarget.focus();
+      } else {
+        ws.setAttribute('tabindex', '-1');
+        ws.focus();
+      }
+    }
+  };
+
+  const moveTableRow = (delta) => {
+    const rows = $$('#workspace table tbody tr');
+    if (!rows.length) return;
+    rows.forEach((r) => r.classList.remove('kb-active-row'));
+    if (kbRowIdx < 0 || kbRowIdx >= rows.length) kbRowIdx = delta > 0 ? 0 : rows.length - 1;
+    else kbRowIdx = Math.max(0, Math.min(rows.length - 1, kbRowIdx + delta));
+    const active = rows[kbRowIdx];
+    active.classList.add('kb-active-row');
+    active.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+
+  // Sidebar arrow-key navigation
+  $('#navMenu')?.addEventListener('keydown', (e) => {
+    const items = $$('.nav-item', $('#navMenu'));
+    const idx = items.indexOf(document.activeElement);
+    if (idx === -1) return;
+    if (e.key === 'ArrowDown') {
       e.preventDefault();
-      $('#globalSearchInput').focus();
-    } else if (e.key === 'Escape') {
+      items[(idx + 1) % items.length]?.focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      items[(idx - 1 + items.length) % items.length]?.focus();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      items[idx].click();
+      setTimeout(() => focusZone('main'), 60);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const tag = document.activeElement?.tagName;
+    const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    const lk = physicalKeyLetter(e);
+
+    if (e.key === 'Escape') {
       closeExportDrawer();
       $('#lexemeModalBackdrop').classList.add('hidden');
       $('#sidebar').classList.remove('open');
       $('#sidebarBackdrop')?.classList.add('hidden');
       document.body.classList.remove('sidebar-open');
       $$('.custom-select-wrap.open').forEach((w) => w.classList.remove('open'));
+      return;
+    }
+
+    // F6 cycles Focus Zones: Search -> Sidebar -> Main -> Search
+    if (e.key === 'F6') {
+      e.preventDefault();
+      const active = document.activeElement;
+      if (active?.id === 'globalSearchInput') focusZone('sidebar');
+      else if (active?.closest('#sidebar')) focusZone('main');
+      else focusZone('search');
+      return;
+    }
+
+    // Ctrl+Alt toggles inline shortcut hints
+    if (!e.repeat && !e.metaKey && !e.shiftKey && ((e.key === 'Alt' && e.ctrlKey) || (e.key === 'Control' && e.altKey))) {
+      e.preventDefault();
+      const next = !document.body.classList.contains('show-shortcut-hints');
+      document.body.classList.toggle('show-shortcut-hints', next);
+      localStorage.setItem('arev_show_hints', next ? '1' : '0');
+      return;
+    }
+
+    // Ctrl+Enter submits active form/action even while typing
+    if (e.ctrlKey && (e.key === 'Enter' || e.code === 'Enter')) {
+      const ws = $('#workspace');
+      const submitBtn = $('button[type="submit"], #trRunBtn, #cwCheckBtn, #bgGenBtn, #ngRunBtn', ws);
+      if (submitBtn) {
+        e.preventDefault();
+        submitBtn.click();
+      }
+      return;
+    }
+
+    // Alt shortcuts work anywhere on both Armenian & English keyboards
+    if (e.altKey && !e.ctrlKey && !e.metaKey) {
+      if (e.code === 'Digit1') { e.preventDefault(); focusZone('search'); return; }
+      if (e.code === 'Digit2') { e.preventDefault(); focusZone('sidebar'); return; }
+      if (e.code === 'Digit3') { e.preventDefault(); focusZone('main'); return; }
+      if (e.key === 'ArrowDown') { e.preventDefault(); moveTableRow(1); return; }
+      if (e.key === 'ArrowUp') { e.preventDefault(); moveTableRow(-1); return; }
+      if (lk === 'i') {
+        e.preventDefault();
+        $('#imeToggleBtn')?.click();
+        return;
+      }
+      if (lk === 'e') {
+        e.preventDefault();
+        if ($('#exportDrawer').classList.contains('hidden')) openExportDrawer();
+        else closeExportDrawer();
+        return;
+      }
+      if (lk === 's') {
+        e.preventDefault();
+        const sc = $('#scopeSelect');
+        sc.value = sc.value === 'lemmas' ? 'forms' : 'lemmas';
+        sc.dispatchEvent(new Event('change', { bubbles: true }));
+        return;
+      }
+    }
+
+    if (isTyping || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (state.view.startsWith('game-') || state.view === 'crossword-lab') return;
+
+    if (gPending) {
+      gPending = false;
+      clearTimeout(gTimer);
+      const goMap = getGoMap();
+      if (goMap[lk]) {
+        e.preventDefault();
+        navigate(goMap[lk]);
+      }
+      return;
+    }
+    if (lk === 'g') {
+      gPending = true;
+      clearTimeout(gTimer);
+      gTimer = setTimeout(() => { gPending = false; }, 900);
+      return;
+    }
+
+    if (e.key === '/' || (e.code === 'Slash' && !e.shiftKey)) {
+      e.preventDefault();
+      focusZone('search');
+      return;
+    }
+    if (e.key === '?' || (e.code === 'Slash' && e.shiftKey)) {
+      e.preventDefault();
+      navigate('shortcuts');
+      return;
+    }
+
+    // Workspace Scrolling (j / k)
+    const scrollTarget = window.innerWidth <= 860 ? window : $('#workspace');
+    if (lk === 'j') {
+      e.preventDefault();
+      scrollTarget.scrollBy({ top: 140, behavior: 'smooth' });
+      return;
+    }
+    if (lk === 'k') {
+      e.preventDefault();
+      scrollTarget.scrollBy({ top: -140, behavior: 'smooth' });
+      return;
+    }
+
+    // Word Row Navigation & Selection (n/p/x/o/Shift+A/[/])
+    if (lk === 'n') { e.preventDefault(); moveTableRow(1); return; }
+    if (lk === 'p') { e.preventDefault(); moveTableRow(-1); return; }
+    if (lk === 'x') {
+      const row = $('#workspace table tbody tr.kb-active-row');
+      const cb = $('.row-select', row || document);
+      if (row && cb) {
+        e.preventDefault();
+        cb.checked = !cb.checked;
+        cb.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      return;
+    }
+    if (lk === 'o') {
+      const row = $('#workspace table tbody tr.kb-active-row');
+      const link = row ? $('.word-link', row) : null;
+      if (link) { e.preventDefault(); link.click(); }
+      return;
+    }
+    if (e.shiftKey && lk === 'a') {
+      const allCb = $('#selectAllRows');
+      if (allCb) {
+        e.preventDefault();
+        allCb.checked = !allCb.checked;
+        allCb.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      return;
+    }
+    if (e.code === 'BracketLeft') {
+      const prev = $('#prevPageBtn, #brPrev');
+      if (prev && !prev.disabled) { e.preventDefault(); prev.click(); }
+      return;
+    }
+    if (e.code === 'BracketRight') {
+      const next = $('#nextPageBtn, #brNext');
+      if (next && !next.disabled) { e.preventDefault(); next.click(); }
+      return;
     }
   });
 
