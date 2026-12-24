@@ -155,7 +155,7 @@ export async function renderWordleGame(ws, { api, state }) {
       const el = $('#wdMsg', ws);
       if (!el) return;
       if (missingWord) {
-        el.innerHTML = `${esc(msg)} <a class="btn btn-ghost btn-sm" href="${esc(nayiriSearchUrl(missingWord))}" target="_blank" rel="noopener noreferrer" style="margin-left:6px">Search “${esc(missingWord)}” in Nayiri ↗</a>`;
+        el.innerHTML = `${esc(msg)} <a class="btn btn-ghost btn-sm" href="${esc(nayiriSearchUrl(missingWord))}" target="_blank" rel="noopener noreferrer" style="margin-left:6px">Search “${esc(missingWord)}” in Nayiri ↗</a> <button type="button" class="btn btn-secondary btn-sm quick-add-word-btn" data-word="${esc(missingWord)}" title="Tap to quick-add · Long-tap for details">+ Add</button>`;
       } else {
         el.textContent = msg;
       }
@@ -173,9 +173,9 @@ export async function renderWordleGame(ws, { api, state }) {
       }).join('');
 
       const banner = status === 'won'
-        ? `<div class="notice" style="border-left-color:var(--ok)"><strong>Well done!</strong> Found <strong class="armenian-serif">${esc(target.word)}</strong>${target.definition ? ` — ${esc(target.definition)}` : ''}</div>`
+        ? `<div class="notice" style="border-left-color:var(--ok)"><strong>Well done!</strong> Found <a class="word-link armenian-serif" href="${esc(nayiriSearchUrl(target.word))}" target="_blank" rel="noopener noreferrer" title="Search in Nayiri Dictionary"><strong>${esc(target.word)}</strong> ↗</a>${target.definition ? ` — ${esc(target.definition)}` : ''}</div>`
         : status === 'lost'
-          ? `<div class="notice"><strong>Game Over.</strong> The word was <strong class="armenian-serif">${esc(target.word)}</strong>${target.definition ? ` — ${esc(target.definition)}` : ''}</div>`
+          ? `<div class="notice"><strong>Game Over.</strong> The word was <a class="word-link armenian-serif" href="${esc(nayiriSearchUrl(target.word))}" target="_blank" rel="noopener noreferrer" title="Search in Nayiri Dictionary"><strong>${esc(target.word)}</strong> ↗</a>${target.definition ? ` — ${esc(target.definition)}` : ''}</div>`
           : '';
 
       ws.innerHTML = `
@@ -269,8 +269,8 @@ export async function renderHangmanGame(ws, { api, state }) {
             <span>Wrong guesses: <strong>${wrong} / ${maxWrong}</strong></span>
             <span>Grammar: <span class="badge">${esc(target.partOfSpeech || '—')}</span></span>
           </div>
-          ${won ? `<div class="notice" style="border-left-color:var(--ok)"><strong>You Won!</strong> ${esc(target.definition || '')}</div>` : ''}
-          ${lost ? `<div class="notice"><strong>Game Over!</strong> Word: <strong class="armenian-serif">${esc(target.word)}</strong> ${target.definition ? `— ${esc(target.definition)}` : ''}</div>` : ''}
+          ${won ? `<div class="notice" style="border-left-color:var(--ok)"><strong>You Won!</strong> <a class="word-link armenian-serif" href="${esc(nayiriSearchUrl(target.word))}" target="_blank" rel="noopener noreferrer" title="Search in Nayiri Dictionary"><strong>${esc(target.word)}</strong> ↗</a> ${target.definition ? `— ${esc(target.definition)}` : ''}</div>` : ''}
+          ${lost ? `<div class="notice"><strong>Game Over!</strong> Word: <a class="word-link armenian-serif" href="${esc(nayiriSearchUrl(target.word))}" target="_blank" rel="noopener noreferrer" title="Search in Nayiri Dictionary"><strong>${esc(target.word)}</strong> ↗</a> ${target.definition ? `— ${esc(target.definition)}` : ''}</div>` : ''}
           <div class="hangman-word">${slotsHtml}</div>
           ${renderPhoneticKeyboard(keyStates, { disabledSet })}
         </div>
@@ -384,7 +384,7 @@ export async function renderUnscrambleGame(ws, { api, state }) {
       clearPlaced();
       return;
     }
-    feedback = `<span class="badge badge-err">Not a valid lexicon word from these letters.</span> <a class="btn btn-ghost btn-sm" href="${esc(nayiriSearchUrl(word))}" target="_blank" rel="noopener noreferrer" style="margin-left:6px">Search “${esc(word)}” in Nayiri ↗</a>`;
+    feedback = `<span class="badge badge-err">Not a valid lexicon word from these letters.</span> <a class="btn btn-ghost btn-sm" href="${esc(nayiriSearchUrl(word))}" target="_blank" rel="noopener noreferrer" style="margin-left:6px">Search “${esc(word)}” in Nayiri ↗</a> <button type="button" class="btn btn-secondary btn-sm quick-add-word-btn" data-word="${esc(word)}" title="Tap to quick-add · Long-tap for details">+ Add</button>`;
     draw();
   }
 
@@ -423,13 +423,13 @@ export async function renderUnscrambleGame(ws, { api, state }) {
 
           <div style="text-align:center;margin-top:10px;min-height:22px">${feedback}</div>
 
-          ${solvedMain && target.definition ? `<div class="notice" style="margin-top:12px;margin-bottom:0"><strong class="armenian-serif">${esc(target.word)}</strong> — ${esc(target.definition)}</div>` : ''}
+          ${solvedMain && target.definition ? `<div class="notice" style="margin-top:12px;margin-bottom:0"><a class="word-link armenian-serif" href="${esc(nayiriSearchUrl(target.word))}" target="_blank" rel="noopener noreferrer" title="Search in Nayiri Dictionary"><strong>${esc(target.word)}</strong> ↗</a> — ${esc(target.definition)}</div>` : ''}
 
           <div style="margin-top:14px">
-            <strong>Discovered Words (${foundWords.size}):</strong>
+            <strong>Discovered Words (${foundWords.size}):</strong> <span class="muted" style="font-size:12px">(Click any word for Nayiri)</span>
             <div style="margin-top:6px">
-              ${solvedMain ? `<span class="badge badge-accent armenian-serif" style="margin:2px">${esc(target.word)} ★</span>` : ''}
-              ${subFoundList.map((w) => `<span class="badge badge-ok armenian-serif" style="margin:2px">${esc(w)}</span>`).join('')}
+              ${solvedMain ? `<a class="badge badge-accent armenian-serif" href="${esc(nayiriSearchUrl(target.word))}" target="_blank" rel="noopener noreferrer" title="Search in Nayiri Dictionary" style="margin:2px">${esc(target.word)} ★ ↗</a>` : ''}
+              ${subFoundList.map((w) => `<a class="badge badge-ok armenian-serif" href="${esc(nayiriSearchUrl(w))}" target="_blank" rel="noopener noreferrer" title="Search in Nayiri Dictionary" style="margin:2px">${esc(w)} ↗</a>`).join('')}
               ${foundWords.size === 0 ? '<span class="muted">None yet</span>' : ''}
             </div>
           </div>
@@ -580,7 +580,7 @@ export async function renderSpellingGame(ws, { api, state }) {
           ${answered ? `
             <div class="notice" style="margin-bottom:0;border-left-color:${answered === question.correct ? 'var(--ok)' : 'var(--err)'}">
               <strong>${answered === question.correct ? 'Correct!' : 'Incorrect.'}</strong>
-              <span class="armenian-serif">${esc(question.correct)}</span>
+              <a class="word-link armenian-serif" href="${esc(nayiriSearchUrl(question.correct))}" target="_blank" rel="noopener noreferrer" title="Search meaning in Nayiri Dictionary"><strong>${esc(question.correct)}</strong> ↗</a>
               ${question.definition ? ` — ${esc(question.definition)}` : ''}
             </div>
           ` : ''}

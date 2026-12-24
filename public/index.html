@@ -238,6 +238,49 @@
     </div>
   </div>
 
+  <!-- Quick Add Word Modal (Long-tap on Add button) -->
+  <div class="modal-backdrop hidden" id="quickAddModalBackdrop">
+    <div class="modal" style="max-width:420px" role="dialog" aria-modal="true" aria-labelledby="quickAddModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="quickAddModalTitle" class="armenian-serif">Add Word Details</h2>
+          <p class="muted" id="quickAddWordLabel" style="margin:2px 0 0"></p>
+        </div>
+        <button class="icon-btn" id="closeQuickAddBtn" type="button" aria-label="Close modal">&times;</button>
+      </div>
+      <form class="modal-body" id="quickAddForm">
+        <div class="field" style="margin-bottom:10px">
+          <label for="quickAddPos">Grammar (Part of Speech)</label>
+          <select id="quickAddPos">
+            <option value="">Unspecified</option>
+            <option value="NOUN">NOUN</option>
+            <option value="VERB">VERB</option>
+            <option value="ADJECTIVE">ADJECTIVE</option>
+            <option value="ADVERB">ADVERB</option>
+            <option value="ADPOSITION">ADPOSITION</option>
+            <option value="CONJUNCTION">CONJUNCTION</option>
+            <option value="DETERMINER">DETERMINER</option>
+            <option value="INTERJECTION">INTERJECTION</option>
+            <option value="NUMERAL">NUMERAL</option>
+            <option value="PARTICLE">PARTICLE</option>
+            <option value="PRONOUN">PRONOUN</option>
+            <option value="PROPER_NOUN">PROPER_NOUN</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:14px">
+          <label for="quickAddDef">Definition / Gloss</label>
+          <input type="text" id="quickAddDef" placeholder="Optional English or Armenian gloss…" />
+        </div>
+        <div class="toolbar-group" style="justify-content:flex-end">
+          <button type="button" class="btn btn-secondary btn-sm" id="cancelQuickAddBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Add to Lexicon</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
   <script type="module" src="./app.js"></script>
 </body>
 </html>

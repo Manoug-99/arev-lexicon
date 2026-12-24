@@ -233,6 +233,34 @@ export async function loadCustomDatasetJson(jsonText, filename = 'custom-dataset
   return entry;
 }
 
+export async function fetchPublishedOverrides() {
+  try {
+    const res = await fetch('./data/lexicon-overrides.json', { cache: 'no-cache' });
+    if (!res.ok) return { added: [], edited: {}, deleted: [] };
+    const parsed = await res.json();
+    return {
+      added: Array.isArray(parsed.added) ? parsed.added : [],
+      edited: parsed.edited && typeof parsed.edited === 'object' ? parsed.edited : {},
+      deleted: Array.isArray(parsed.deleted) ? parsed.deleted : []
+    };
+  } catch {
+    return { added: [], edited: {}, deleted: [] };
+  }
+}
+
+export function mergeOverrides(baseOv, topOv) {
+  const seenAdded = new Set();
+  const added = [];
+  for (const item of [...(topOv.added || []), ...(baseOv.added || [])]) {
+    if (!item || !item.lemmaId || seenAdded.has(item.lemmaId)) continue;
+    seenAdded.add(item.lemmaId);
+    added.push(item);
+  }
+  const edited = { ...(baseOv.edited || {}), ...(topOv.edited || {}) };
+  const deleted = Array.from(new Set([...(baseOv.deleted || []), ...(topOv.deleted || [])]));
+  return { added, edited, deleted };
+}
+
 export async function ensureLemmas(key = 'full') {
   if (key === 'custom' && lemmaCache.has('custom')) return lemmaCache.get('custom');
   const safeKey = key === 'corpus' ? 'corpus' : key === 'sample' ? 'sample' : 'full';
@@ -243,10 +271,13 @@ export async function ensureLemmas(key = 'full') {
     : safeKey === 'full'
       ? 'Full Lexicon (Lemmas)'
       : 'Sample Lexicon (Lemmas)';
-  const text = await fetchTextWithProgress(`./data/${safeKey}-lemmas.json`, label);
+  const [text, publishedOverrides] = await Promise.all([
+    fetchTextWithProgress(`./data/${safeKey}-lemmas.json`, label),
+    safeKey === 'full' ? fetchPublishedOverrides() : Promise.resolve({ added: [], edited: {}, deleted: [] })
+  ]);
   const data = JSON.parse(text);
 
-  const overrides = getAdminOverrides();
+  const overrides = mergeOverrides(publishedOverrides, getAdminOverrides());
   const deletedSet = new Set(overrides.deleted);
   const rawRows = [];
 

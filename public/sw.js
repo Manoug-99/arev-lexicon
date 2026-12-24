@@ -1,4 +1,4 @@
-const CACHE_NAME = 'arev-pwa-v58';
+const CACHE_NAME = 'arev-pwa-v64';
 const APP_SHELL = [
   './',
   './index.html',
@@ -48,8 +48,8 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
 
-  // Heavy lexicon data bundles: Cache-first (instant offline)
-  if (url.pathname.includes('/data/')) {
+  // Heavy lexicon data bundles: Cache-first (instant offline), except lexicon-overrides.json which should stay fresh
+  if (url.pathname.includes('/data/') && !url.pathname.endsWith('lexicon-overrides.json')) {
     event.respondWith(
       caches.match(req).then((cached) => {
         if (cached) return cached;

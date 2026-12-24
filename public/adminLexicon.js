@@ -1,5 +1,5 @@
 import { downloadTextFile } from './exporter.js';
-import { ensureLemmas, getAdminOverrides, saveAdminOverrides } from './staticEngine.js';
+import { ensureLemmas, getAdminOverrides, mergeOverrides, saveAdminOverrides } from './staticEngine.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -20,9 +20,32 @@ export async function renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSel
         <p>Add, edit, or remove words, definitions, and grammatical metadata (${state.dataset === 'full' ? 'Full Lexicon' : state.dataset === 'corpus' ? 'Corpus Only' : 'Custom Dataset'})</p>
       </div>
       <div class="toolbar-group">
+        <button class="btn btn-primary btn-sm" id="admPublishBtn">Publish to GitHub</button>
         <button class="btn btn-secondary btn-sm" id="admExportBtn">Download Updated JSON</button>
         <button class="btn btn-ghost btn-sm" id="admResetBtn">Reset Overrides</button>
       </div>
+    </div>
+
+    <div class="panel" id="admGhPanel" style="margin-bottom:14px">
+      <div class="toolbar" style="margin-bottom:8px">
+        <h3 class="panel-title" style="margin:0">GitHub Publish Settings</h3>
+        <span class="muted" style="font-size:12px">Token is saved only in this browser (never uploaded)</span>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Repository (owner/repo)</label>
+          <input type="text" id="admGhRepo" value="${esc(localStorage.getItem('arev_gh_repo') || 'Manoug-99/arev-lexicon')}" />
+        </div>
+        <div class="field">
+          <label>Branch</label>
+          <input type="text" id="admGhBranch" value="${esc(localStorage.getItem('arev_gh_branch') || 'main')}" />
+        </div>
+        <div class="field">
+          <label>GitHub Fine-Grained Token (Contents: Read &amp; Write)</label>
+          <input type="password" id="admGhToken" value="${esc(localStorage.getItem('arev_gh_token') || '')}" placeholder="github_pat_..." />
+        </div>
+      </div>
+      <div id="admPublishStatus" class="status-msg" style="margin-top:6px"></div>
     </div>
 
     <div class="stats-grid">
@@ -176,6 +199,109 @@ export async function renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSel
   $('#admResetBtn', ws).addEventListener('click', () => {
     saveAdminOverrides({ added: [], edited: {}, deleted: [] });
     renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSelects });
+  });
+
+  // Publish local overrides directly to GitHub (public/data/lexicon-overrides.json)
+  const utf8ToBase64 = (str) => {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  };
+
+  const base64ToUtf8 = (b64) => {
+    const bin = atob(b64.replace(/\s+/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
+  };
+
+  $('#admGhRepo', ws).addEventListener('input', (e) => {
+    localStorage.setItem('arev_gh_repo', e.target.value.trim());
+  });
+  $('#admGhBranch', ws).addEventListener('input', (e) => {
+    localStorage.setItem('arev_gh_branch', e.target.value.trim() || 'main');
+  });
+  $('#admGhToken', ws).addEventListener('input', (e) => {
+    const val = e.target.value.trim();
+    if (val) {
+      localStorage.setItem('arev_gh_token', val);
+      $('#admPublishStatus', ws).innerHTML = `<span class="badge badge-ok">Token saved in browser</span>`;
+    } else {
+      localStorage.removeItem('arev_gh_token');
+      $('#admPublishStatus', ws).textContent = '';
+    }
+  });
+
+  $('#admPublishBtn', ws).addEventListener('click', async () => {
+    const repo = $('#admGhRepo', ws).value.trim();
+    const branch = $('#admGhBranch', ws).value.trim() || 'main';
+    const token = $('#admGhToken', ws).value.trim();
+    const statusEl = $('#admPublishStatus', ws);
+
+    localStorage.setItem('arev_gh_repo', repo);
+    localStorage.setItem('arev_gh_branch', branch);
+    if (token) localStorage.setItem('arev_gh_token', token);
+
+    if (!repo || !token) {
+      statusEl.innerHTML = `<span class="badge badge-err">Enter your GitHub Fine-Grained Token first.</span>`;
+      $('#admGhToken', ws).focus();
+      return;
+    }
+
+    const localOv = getAdminOverrides();
+    if (localOv.added.length === 0 && Object.keys(localOv.edited).length === 0 && localOv.deleted.length === 0) {
+      statusEl.innerHTML = `<span class="badge badge-warn">No local edits to publish.</span>`;
+      return;
+    }
+
+    const btn = $('#admPublishBtn', ws);
+    btn.disabled = true;
+    statusEl.textContent = 'Publishing overrides to GitHub…';
+
+    try {
+      const apiUrl = `https://api.github.com/repos/${repo}/contents/public/data/lexicon-overrides.json`;
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+
+      let sha = null;
+      let remoteOv = { added: [], edited: {}, deleted: [] };
+      const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers });
+      if (getRes.ok) {
+        const meta = await getRes.json();
+        sha = meta.sha;
+        if (meta.content) {
+          try {
+            remoteOv = JSON.parse(base64ToUtf8(meta.content));
+          } catch {}
+        }
+      } else if (getRes.status !== 404) {
+        const errJson = await getRes.json().catch(() => ({}));
+        throw new Error(errJson.message || `GitHub GET failed (${getRes.status})`);
+      }
+
+      const merged = mergeOverrides(remoteOv, localOv);
+      const body = {
+        message: `Publish lexicon edits (${localOv.added.length} added, ${Object.keys(localOv.edited).length} edited, ${localOv.deleted.length} removed)`,
+        content: utf8ToBase64(JSON.stringify(merged, null, 2) + '\n'),
+        branch
+      };
+      if (sha) body.sha = sha;
+
+      const putRes = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
+      const putData = await putRes.json().catch(() => ({}));
+      if (!putRes.ok) throw new Error(putData.message || `GitHub PUT failed (${putRes.status})`);
+
+      saveAdminOverrides({ added: [], edited: {}, deleted: [] });
+      statusEl.innerHTML = `<span class="badge badge-ok">Published!</span> Commit <a class="word-link" href="${esc(putData.commit?.html_url || '#')}" target="_blank" rel="noopener noreferrer">${esc((putData.commit?.sha || '').slice(0, 7))} ↗</a> · GitHub Pages will update in ~30–60s.`;
+    } catch (err) {
+      statusEl.innerHTML = `<span class="badge badge-err">Publish failed: ${esc(err.message)}</span>`;
+    } finally {
+      btn.disabled = false;
+    }
   });
 
   $('#admExportBtn', ws).addEventListener('click', async () => {

@@ -430,7 +430,7 @@ export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceContro
     }
     const match = solvedWords.find((w) => w.norm === word);
     if (!match) {
-      playFeedback = `<span class="badge badge-err">Not a valid word on this board.</span> <a class="btn btn-ghost btn-sm" href="${esc(nayiriSearchUrl(word))}" target="_blank" rel="noopener noreferrer" style="margin-left:6px">Search “${esc(word)}” in Nayiri ↗</a>`;
+      playFeedback = `<span class="badge badge-err">Not a valid word on this board.</span> <a class="btn btn-ghost btn-sm" href="${esc(nayiriSearchUrl(word))}" target="_blank" rel="noopener noreferrer" style="margin-left:6px">Search “${esc(word)}” in Nayiri ↗</a> <button type="button" class="btn btn-secondary btn-sm quick-add-word-btn" data-word="${esc(word)}" title="Tap to quick-add · Long-tap for details">+ Add</button>`;
       playPath = [];
       draw();
       return;
@@ -489,7 +489,7 @@ export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceContro
         <tbody>
           ${solvedWords.length ? solvedWords.map((w, i) => `
             <tr class="boggle-word-row ${w.norm === activeWordNorm ? 'active-row' : ''}" data-widx="${i}" data-norm="${esc(w.norm)}" style="cursor:pointer">
-              <td class="word-cell">${esc(w.word)}</td>
+              <td class="word-cell">${esc(w.word)} <a href="${esc(nayiriSearchUrl(w.word))}" target="_blank" rel="noopener noreferrer" title="Search in Nayiri Dictionary" onclick="event.stopPropagation()" style="font-size:11px;opacity:0.75">↗</a></td>
               <td class="mono">${w.length}</td>
               <td class="mono">${w.points}</td>
               <td><span class="badge">${esc(w.partOfSpeech || '—')}</span></td>
@@ -579,9 +579,9 @@ export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceContro
             <div style="margin-top:10px;min-height:22px">${playFeedback}</div>
 
             <div style="text-align:left;margin-top:14px">
-              <strong>Found (${foundByPlayer.size}):</strong>
+              <strong>Found (${foundByPlayer.size}):</strong> <span class="muted" style="font-size:11px">(Click word for Nayiri)</span>
               <div style="margin-top:6px">
-                ${Array.from(foundByPlayer.values()).map((w) => `<span class="badge badge-ok armenian-serif" style="margin:2px">${esc(w.word)} (+${w.points})</span>`).join('') || '<span class="muted">None yet</span>'}
+                ${Array.from(foundByPlayer.values()).map((w) => `<a class="badge badge-ok armenian-serif" href="${esc(nayiriSearchUrl(w.word))}" target="_blank" rel="noopener noreferrer" title="Search in Nayiri Dictionary" style="margin:2px">${esc(w.word)} (+${w.points}) ↗</a>`).join('') || '<span class="muted">None yet</span>'}
               </div>
             </div>
 
@@ -589,7 +589,7 @@ export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceContro
               <div style="text-align:left;margin-top:14px">
                 <strong>All Possible Words (${solvedWords.length}):</strong>
                 <div style="margin-top:6px">
-                  ${solvedWords.map((w) => `<span class="badge ${foundByPlayer.has(w.norm) ? 'badge-ok' : ''} armenian-serif" style="margin:2px">${esc(w.word)}</span>`).join('')}
+                  ${solvedWords.map((w) => `<a class="badge ${foundByPlayer.has(w.norm) ? 'badge-ok' : ''} armenian-serif" href="${esc(nayiriSearchUrl(w.word))}" target="_blank" rel="noopener noreferrer" title="Search in Nayiri Dictionary" style="margin:2px">${esc(w.word)} ↗</a>`).join('')}
                 </div>
               </div>
             ` : ''}

@@ -453,11 +453,11 @@ export async function renderWordleLab(ws, { state, posOptionsHtml, enhanceContro
           <button type="button" class="btn btn-ghost btn-sm" id="wlRevealBtn">Reveal Answer</button>
         </div>
         <div class="wordle-grid" style="--wordle-cols:${wordLength}">${rowsHtml}</div>
-        <div style="text-align:center;min-height:20px;margin:8px 0;font-size:12px" class="muted">${esc(msg)}${missingWord ? ` <a class="btn btn-ghost btn-sm" href="${esc(nayiriSearchUrl(missingWord))}" target="_blank" rel="noopener noreferrer" style="margin-left:6px">Search “${esc(missingWord)}” in Nayiri ↗</a>` : ''}</div>
+        <div style="text-align:center;min-height:20px;margin:8px 0;font-size:12px" class="muted">${esc(msg)}${missingWord ? ` <a class="btn btn-ghost btn-sm" href="${esc(nayiriSearchUrl(missingWord))}" target="_blank" rel="noopener noreferrer" style="margin-left:6px">Search “${esc(missingWord)}” in Nayiri ↗</a> <button type="button" class="btn btn-secondary btn-sm quick-add-word-btn" data-word="${esc(missingWord)}" title="Tap to quick-add · Long-tap for details">+ Add</button>` : ''}</div>
         ${status !== 'playing' ? `
           <div class="notice" style="margin-bottom:10px;border-left-color:${status === 'won' ? 'var(--ok)' : 'var(--err)'}">
             <strong>${status === 'won' ? 'Solved!' : 'Out of guesses.'}</strong>
-            <span class="armenian-serif">${esc(level.word)}</span>
+            <a class="word-link armenian-serif" href="${esc(nayiriSearchUrl(level.word))}" target="_blank" rel="noopener noreferrer" title="Search meaning in Nayiri Dictionary"><strong>${esc(level.word)}</strong> ↗</a>
             ${level.definition ? ` — ${esc(level.definition)}` : ''}
           </div>
         ` : ''}
@@ -745,7 +745,7 @@ export async function renderHangmanLab(ws, { state, posOptionsHtml, enhanceContr
         ${level.hint ? `<p class="muted" style="text-align:center;font-size:12px">Hint: ${esc(level.hint)}</p>` : ''}
         ${done ? `
           <div class="notice" style="margin-bottom:10px;border-left-color:${won ? 'var(--ok)' : 'var(--err)'}">
-            <strong>${won ? 'Solved!' : 'Game Over.'}</strong> <span class="armenian-serif">${esc(level.word)}</span>
+            <strong>${won ? 'Solved!' : 'Game Over.'}</strong> <a class="word-link armenian-serif" href="${esc(nayiriSearchUrl(level.word))}" target="_blank" rel="noopener noreferrer" title="Search meaning in Nayiri Dictionary"><strong>${esc(level.word)}</strong> ↗</a>
           </div>
         ` : ''}
         ${renderPhoneticKeyboard(keyStates, { disabledSet: done ? new Set(PHONETIC_ROWS.flat()) : guessed })}
@@ -1066,7 +1066,7 @@ export async function renderUnscrambleLab(ws, { state, posOptionsHtml, enhanceCo
         <div style="text-align:center;margin-top:8px;min-height:20px;font-size:12px">${feedback}</div>
         <div style="margin-top:10px;font-size:12px">
           <strong>Target Subwords (${level.targetSubwords.length}):</strong>
-          <div style="margin-top:4px">${level.targetSubwords.map((w) => `<span class="badge ${found.has(normalizeSearch(w)) ? 'badge-ok' : ''} armenian-serif" style="margin:2px">${esc(w)}</span>`).join('')}</div>
+          <div style="margin-top:4px">${level.targetSubwords.map((w) => `<a class="badge ${found.has(normalizeSearch(w)) ? 'badge-ok' : ''} armenian-serif" href="${esc(nayiriSearchUrl(w))}" target="_blank" rel="noopener noreferrer" title="Search in Nayiri Dictionary" style="margin:2px">${esc(w)} ↗</a>`).join('')}</div>
         </div>
       `;
 
@@ -1097,7 +1097,7 @@ export async function renderUnscrambleLab(ws, { state, posOptionsHtml, enhanceCo
           found.add(w);
           feedback = `<span class="badge badge-ok">Accepted: ${esc(w)}</span>`;
         } else {
-          feedback = `<span class="badge badge-err">Not a valid target word</span> <a class="btn btn-ghost btn-sm" href="${esc(nayiriSearchUrl(w))}" target="_blank" rel="noopener noreferrer" style="margin-left:6px">Search “${esc(w)}” in Nayiri ↗</a>`;
+          feedback = `<span class="badge badge-err">Not a valid target word</span> <a class="btn btn-ghost btn-sm" href="${esc(nayiriSearchUrl(w))}" target="_blank" rel="noopener noreferrer" style="margin-left:6px">Search “${esc(w)}” in Nayiri ↗</a> <button type="button" class="btn btn-secondary btn-sm quick-add-word-btn" data-word="${esc(w)}" title="Tap to quick-add · Long-tap for details">+ Add</button>`;
         }
         drawPlay();
       });
@@ -1388,7 +1388,7 @@ export async function renderSpellingLab(ws, { state, posOptionsHtml, enhanceCont
         ${chosen ? `
           <div class="notice" style="margin-bottom:0;border-left-color:${chosen === q.norm ? 'var(--ok)' : 'var(--err)'}">
             <strong>${chosen === q.norm ? 'Correct!' : 'Incorrect.'}</strong>
-            <span class="armenian-serif">${esc(q.correct)}</span>
+            <a class="word-link armenian-serif" href="${esc(nayiriSearchUrl(q.correct))}" target="_blank" rel="noopener noreferrer" title="Search meaning in Nayiri Dictionary"><strong>${esc(q.correct)}</strong> ↗</a>
             ${q.definition ? ` — ${esc(q.definition)}` : ''}
           </div>
         ` : `<p class="muted" style="text-align:center;font-size:12px">Select the correctly spelled word.</p>`}

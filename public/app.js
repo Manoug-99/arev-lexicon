@@ -1,6 +1,6 @@
 import { nayiriSearchUrl } from './armenian.js';
 import { downloadTextFile, formatExportData } from './exporter.js';
-import { ensureLemmas, loadCustomDatasetJson, setProgressListener, staticRequest } from './staticEngine.js';
+import { ensureLemmas, getAdminOverrides, loadCustomDatasetJson, saveAdminOverrides, setProgressListener, staticRequest } from './staticEngine.js';
 import { renderHangmanGame, renderSpellingGame, renderUnscrambleGame, renderWordleGame } from './games.js';
 import { renderAdminLexicon } from './adminLexicon.js';
 import { renderBoggleLab } from './boggleLab.js';
@@ -149,7 +149,10 @@ function renderResultsTable(items, { showCheckbox = true, sortable = false, sort
   if (!items || items.length === 0) {
     const cleanQ = String(emptyQuery || '').trim();
     const nayiriBtn = cleanQ
-      ? `<div style="margin-top:12px"><a class="btn btn-secondary btn-sm" href="${esc(nayiriSearchUrl(cleanQ))}" target="_blank" rel="noopener noreferrer">Search “${esc(cleanQ)}” in Nayiri Dictionary ↗</a></div>`
+      ? `<div class="toolbar-group" style="justify-content:center;margin-top:12px">
+          <a class="btn btn-secondary btn-sm" href="${esc(nayiriSearchUrl(cleanQ))}" target="_blank" rel="noopener noreferrer">Search “${esc(cleanQ)}” in Nayiri Dictionary ↗</a>
+          <button type="button" class="btn btn-primary btn-sm quick-add-word-btn" data-word="${esc(cleanQ)}" title="Tap to quick-add · Long-tap to add grammar &amp; definition">+ Add “${esc(cleanQ)}”</button>
+        </div>`
       : '';
     return `<div class="empty-state">No matching Western Armenian words found in the active dataset.${nayiriBtn}</div>`;
   }
@@ -271,6 +274,7 @@ async function openLexemeModal(lexemeId) {
           </div>
           <div class="toolbar-group">
             <span class="muted">${lm.numWordForms} word forms</span>
+            <a class="btn btn-secondary btn-sm" href="${esc(nayiriSearchUrl(lm.lemmaString))}" target="_blank" rel="noopener noreferrer">Nayiri ↗</a>
             <button type="button" class="btn btn-primary btn-sm lex-edit-btn" data-word="${esc(lm.lemmaString)}">Edit Word</button>
           </div>
         </div>
@@ -298,7 +302,7 @@ async function openLexemeModal(lexemeId) {
       btn.addEventListener('click', () => {
         state.editPrefill = btn.dataset.word;
         backdrop.classList.add('hidden');
-        navigate('admin-lexicon');
+        navigate('admin-lexicon', { forceRefresh: true });
       });
     });
   } catch (err) {
@@ -1078,7 +1082,7 @@ async function renderValidator() {
               <tbody>
                 ${data.valid.map((v) => `
                   <tr>
-                    <td class="word-cell">${esc(v.word)}</td>
+                    <td class="word-cell"><a class="word-link" href="${esc(nayiriSearchUrl(v.word))}" target="_blank" rel="noopener noreferrer" title="Search ${esc(v.word)} in Nayiri Dictionary">${esc(v.word)} ↗</a></td>
                     <td class="mono">${v.length}</td>
                     <td><span class="badge">${esc(v.partOfSpeech || '—')}</span></td>
                     <td><span class="badge badge-warn">${esc(v.suggestedStem)}</span></td>
@@ -1092,8 +1096,8 @@ async function renderValidator() {
         <div class="panel">
           <h3 class="panel-title">Invalid &amp; Duplicate Report</h3>
           ${data.invalid.length ? `
-            <p><strong>Invalid / Not in Dataset:</strong> <span class="muted" style="font-size:12px">(Click any word to search in Nayiri Dictionary)</span></p>
-            <div>${data.invalid.map((inv) => `<a class="badge badge-err" style="margin:2px" href="${esc(nayiriSearchUrl(inv.word))}" target="_blank" rel="noopener noreferrer" title="Search ${esc(inv.word)} in Nayiri Dictionary">${esc(inv.word)} (line ${inv.line})${inv.suggestion ? ` → ${esc(inv.suggestion)}` : ''} ↗</a>`).join('')}</div>
+            <p><strong>Invalid / Not in Dataset:</strong> <span class="muted" style="font-size:12px">(Click word for Nayiri · Tap <strong>+ Add</strong> to quick-add · Long-tap <strong>+ Add</strong> for details)</span></p>
+            <div>${data.invalid.map((inv) => `<span class="invalid-word-chip"><a class="badge badge-err" href="${esc(nayiriSearchUrl(inv.word))}" target="_blank" rel="noopener noreferrer" title="Search ${esc(inv.word)} in Nayiri Dictionary">${esc(inv.word)} (line ${inv.line})${inv.suggestion ? ` → ${esc(inv.suggestion)}` : ''} ↗</a><button type="button" class="btn btn-secondary btn-sm quick-add-word-btn" data-word="${esc(inv.word)}" title="Tap to quick-add · Long-tap to add grammar &amp; definition">+ Add</button></span>`).join('')}</div>
           ` : '<p class="muted">No invalid words.</p>'}
           ${data.duplicates.length ? `
             <p style="margin-top:12px"><strong>Duplicates:</strong></p>
@@ -1986,20 +1990,63 @@ function applyShortcutHints() {
   }
 }
 
-async function navigate(view) {
+const tabCache = new Map(); // view -> { nodes: Node[], scrollTop: number, currentResults: Array }
+let activeCachedView = null;
+
+function clearTabCache(view = null) {
+  if (view) {
+    tabCache.delete(view);
+    if (activeCachedView === view) activeCachedView = null;
+  } else {
+    tabCache.clear();
+    activeCachedView = null;
+  }
+}
+
+async function navigate(view, { forceRefresh = false } = {}) {
+  const ws = $('#workspace');
+  if (activeCachedView && activeCachedView !== view && ws.childNodes.length > 0) {
+    tabCache.set(activeCachedView, {
+      nodes: Array.from(ws.childNodes),
+      scrollTop: ws.scrollTop,
+      currentResults: state.currentResults
+    });
+  }
+
   state.view = view;
   recordRecentTool(view);
   $$('.nav-item').forEach((btn) => btn.classList.toggle('active', btn.dataset.view === view));
   $('#sidebar').classList.remove('open');
   $('#sidebarBackdrop')?.classList.add('hidden');
   document.body.classList.remove('sidebar-open');
+
+  if (!forceRefresh && tabCache.has(view)) {
+    const cached = tabCache.get(view);
+    ws.replaceChildren(...cached.nodes);
+    ws.scrollTop = cached.scrollTop || 0;
+    state.currentResults = cached.currentResults || [];
+    $$('.row-select', ws).forEach((cb) => {
+      const idx = Number(cb.dataset.idx);
+      const item = state.currentResults[idx];
+      if (item) cb.checked = state.selectedWords.has(item.word);
+    });
+    activeCachedView = view;
+    applyShortcutHints();
+    return;
+  }
+
+  if (forceRefresh) tabCache.delete(view);
+  ws.innerHTML = '';
+  ws.scrollTop = 0;
+  activeCachedView = view;
+
   const fn = VIEW_RENDERERS[view] || renderDashboard;
   try {
-    await fn($('#workspace'));
-    enhanceControls($('#workspace'));
+    await fn(ws);
+    enhanceControls(ws);
     applyShortcutHints();
   } catch (err) {
-    $('#workspace').innerHTML = `<div class="notice">Error: ${esc(err.message)}</div>`;
+    ws.innerHTML = `<div class="notice">Error: ${esc(err.message)}</div>`;
   }
 }
 
@@ -2149,7 +2196,7 @@ async function init() {
   $('#globalSearchForm').addEventListener('submit', (e) => {
     e.preventDefault();
     state.explorerPrefill = $('#globalSearchInput').value.trim();
-    navigate('explorer');
+    navigate('explorer', { forceRefresh: true });
   });
 
   // Dataset & scope switches
@@ -2160,11 +2207,13 @@ async function init() {
       : state.dataset === 'corpus'
         ? 'Corpus Only'
         : 'Full Lexicon';
-    navigate(state.view);
+    clearTabCache();
+    navigate(state.view, { forceRefresh: true });
   });
   $('#scopeSelect').addEventListener('change', (e) => {
     state.scope = e.target.value;
-    navigate(state.view);
+    clearTabCache();
+    navigate(state.view, { forceRefresh: true });
   });
 
   // Mobile sidebar
@@ -2217,13 +2266,212 @@ async function init() {
     state.selectedWords.clear();
     updateSelectionBadges();
     refreshExportPreview();
-    navigate(state.view);
+    clearTabCache();
+    navigate(state.view, { forceRefresh: true });
   });
 
   // Lexeme modal
   $('#closeLexemeModalBtn').addEventListener('click', () => $('#lexemeModalBackdrop').classList.add('hidden'));
   $('#lexemeModalBackdrop').addEventListener('click', (e) => {
     if (e.target.id === 'lexemeModalBackdrop') $('#lexemeModalBackdrop').classList.add('hidden');
+  });
+
+  // Toast helper & Quick-Add Word (one-tap add, long-tap opens details menu)
+  const showToast = (message) => {
+    const container = $('#toastContainer');
+    if (!container) return;
+    const el = document.createElement('div');
+    el.className = 'toast-msg';
+    el.textContent = message;
+    container.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 0.2s';
+      setTimeout(() => el.remove(), 220);
+    }, 2600);
+  };
+
+  const quickAddWord = (word, { partOfSpeech = null, definition = null } = {}) => {
+    const clean = String(word || '').trim();
+    if (!clean) return false;
+    const nextOv = getAdminOverrides();
+    const id = `ADM_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    nextOv.added.unshift({
+      lexemeId: id,
+      lemmaId: id,
+      word: clean,
+      partOfSpeech: partOfSpeech || null,
+      lemmaType: null,
+      definition: definition || null,
+      displayString: null,
+      numWordForms: 1
+    });
+    saveAdminOverrides(nextOv);
+    delete state.statsCache[state.dataset];
+    return true;
+  };
+
+  let quickAddTargetBtn = null;
+  let quickAddWordValue = '';
+
+  const openQuickAddMenu = (word, btnEl) => {
+    quickAddWordValue = word;
+    quickAddTargetBtn = btnEl;
+    $('#quickAddWordLabel').textContent = word;
+    $('#quickAddPos').value = '';
+    $('#quickAddDef').value = '';
+    enhanceControls($('#quickAddForm'));
+    $('#quickAddModalBackdrop').classList.remove('hidden');
+    setTimeout(() => $('#quickAddDef')?.focus(), 30);
+  };
+
+  const closeQuickAddMenu = () => {
+    $('#quickAddModalBackdrop').classList.add('hidden');
+    quickAddTargetBtn = null;
+    quickAddWordValue = '';
+  };
+
+  $('#closeQuickAddBtn')?.addEventListener('click', closeQuickAddMenu);
+  $('#cancelQuickAddBtn')?.addEventListener('click', closeQuickAddMenu);
+  $('#quickAddModalBackdrop')?.addEventListener('click', (e) => {
+    if (e.target.id === 'quickAddModalBackdrop') closeQuickAddMenu();
+  });
+
+  $('#quickAddForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!quickAddWordValue) return;
+    const pos = $('#quickAddPos').value || null;
+    const def = $('#quickAddDef').value.trim() || null;
+    if (quickAddWord(quickAddWordValue, { partOfSpeech: pos, definition: def })) {
+      if (quickAddTargetBtn) {
+        quickAddTargetBtn.textContent = 'Added ✓';
+        quickAddTargetBtn.disabled = true;
+      }
+      showToast(`“${quickAddWordValue}” added successfully.`);
+    }
+    closeQuickAddMenu();
+  });
+
+  let qaLongTimer = null;
+  let qaStart = null;
+  let qaLongFired = false;
+
+  const clearQaLong = () => {
+    if (qaLongTimer) { clearTimeout(qaLongTimer); qaLongTimer = null; }
+    qaStart = null;
+  };
+
+  document.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    const btn = e.target.closest?.('.quick-add-word-btn');
+    if (!btn || btn.disabled) return;
+    const word = btn.dataset.word;
+    if (!word) return;
+
+    qaLongFired = false;
+    clearQaLong();
+    qaStart = { x: e.clientX, y: e.clientY };
+    qaLongTimer = setTimeout(() => {
+      qaLongTimer = null;
+      qaStart = null;
+      qaLongFired = true;
+      openQuickAddMenu(word, btn);
+    }, 480);
+  });
+
+  document.addEventListener('pointermove', (e) => {
+    if (!qaLongTimer || !qaStart) return;
+    if (Math.hypot(e.clientX - qaStart.x, e.clientY - qaStart.y) > 8) clearQaLong();
+  });
+  document.addEventListener('pointerup', clearQaLong);
+  document.addEventListener('pointercancel', clearQaLong);
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest?.('.quick-add-word-btn');
+    if (!btn || btn.disabled) return;
+    if (qaLongFired) {
+      qaLongFired = false;
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    const word = btn.dataset.word;
+    if (!word) return;
+    if (quickAddWord(word)) {
+      btn.textContent = 'Added ✓';
+      btn.disabled = true;
+      showToast(`“${word}” added successfully.`);
+    }
+  });
+
+  // Long-tap (hold ~500ms) on any word to jump directly to Edit Lexicon focused on that word
+  let longTapTimer = null;
+  let longTapStart = null;
+  let suppressNextClick = false;
+
+  const extractCleanWord = (el) => {
+    if (!el) return '';
+    if (el.dataset?.word) return el.dataset.word.trim();
+    const clone = el.cloneNode(true);
+    clone.querySelectorAll?.('a, button, .badge').forEach((n) => n.remove());
+    let text = (clone.textContent || el.textContent || '').trim();
+    text = text.replace(/\s*\([^)]*\)/g, '').replace(/[↗★]/g, '').replace(/→.*$/, '').trim();
+    return text;
+  };
+
+  const clearLongTap = () => {
+    if (longTapTimer) {
+      clearTimeout(longTapTimer);
+      longTapTimer = null;
+    }
+    longTapStart = null;
+  };
+
+  document.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    if (state.view === 'admin-lexicon') return;
+    const target = e.target.closest?.('.word-link, .word-cell, .badge.armenian-serif');
+    if (!target) return;
+    const word = extractCleanWord(target);
+    if (!word) return;
+
+    clearLongTap();
+    longTapStart = { x: e.clientX, y: e.clientY };
+    longTapTimer = setTimeout(() => {
+      longTapTimer = null;
+      longTapStart = null;
+      suppressNextClick = true;
+      setTimeout(() => { suppressNextClick = false; }, 400);
+      $('#lexemeModalBackdrop')?.classList.add('hidden');
+      closeExportDrawer();
+      state.editPrefill = word;
+      navigate('admin-lexicon', { forceRefresh: true });
+    }, 500);
+  });
+
+  document.addEventListener('pointermove', (e) => {
+    if (!longTapTimer || !longTapStart) return;
+    if (Math.hypot(e.clientX - longTapStart.x, e.clientY - longTapStart.y) > 8) {
+      clearLongTap();
+    }
+  });
+  document.addEventListener('pointerup', clearLongTap);
+  document.addEventListener('pointercancel', clearLongTap);
+
+  document.addEventListener('click', (e) => {
+    if (suppressNextClick) {
+      suppressNextClick = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+
+  document.addEventListener('contextmenu', (e) => {
+    if (longTapTimer || suppressNextClick) {
+      if (e.target.closest?.('.word-link, .word-cell, .badge.armenian-serif')) {
+        e.preventDefault();
+      }
+    }
   });
 
   // Pro Keyboard Shortcuts (layout-independent via e.code so Armenian & English keyboards both work)
@@ -2293,6 +2541,7 @@ async function init() {
     if (e.key === 'Escape') {
       closeExportDrawer();
       $('#lexemeModalBackdrop').classList.add('hidden');
+      $('#quickAddModalBackdrop')?.classList.add('hidden');
       $('#sidebar').classList.remove('open');
       $('#sidebarBackdrop')?.classList.add('hidden');
       document.body.classList.remove('sidebar-open');
