@@ -1,5 +1,126 @@
 {
-  "added": [],
+  "added": [
+    {
+      "lexemeId": "ADM_my1ry9p3",
+      "lemmaId": "ADM_my1ry9p3",
+      "word": "Հակ",
+      "partOfSpeech": "ADJECTIVE",
+      "lemmaType": "NOMINAL",
+      "definition": "Opposed",
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my1rw3ji",
+      "lemmaId": "ADM_my1rw3ji",
+      "word": "Կոր",
+      "partOfSpeech": "ADJECTIVE",
+      "lemmaType": "NOMINAL",
+      "definition": "Curve",
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my1qw3ix",
+      "lemmaId": "ADM_my1qw3ix",
+      "word": "Պարան",
+      "partOfSpeech": "NOUN",
+      "lemmaType": "NOMINAL",
+      "definition": "Corde rope",
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my1qvtm2",
+      "lemmaId": "ADM_my1qvtm2",
+      "word": "Չուան",
+      "partOfSpeech": "NOUN",
+      "lemmaType": "NOMINAL",
+      "definition": "Cord rope",
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my1qvcb9",
+      "lemmaId": "ADM_my1qvcb9",
+      "word": "Ելակ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": "NOMINAL",
+      "definition": "Strawberry",
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_mxyntjyq",
+      "lemmaId": "ADM_mxyntjyq",
+      "word": "րաբունարան",
+      "partOfSpeech": "NOUN",
+      "lemmaType": "NOMINAL",
+      "definition": "Residence of a bishop, patriarch, or archirabbin.",
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_mxynrfh4",
+      "lemmaId": "ADM_mxynrfh4",
+      "word": "րոշնական",
+      "partOfSpeech": "ADJECTIVE",
+      "lemmaType": "NOMINAL",
+      "definition": "Holy",
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_mxynpnfs",
+      "lemmaId": "ADM_mxynpnfs",
+      "word": "Րենական",
+      "partOfSpeech": "ADJECTIVE",
+      "lemmaType": "NOMINAL",
+      "definition": "Divine",
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_mxyno6r3",
+      "lemmaId": "ADM_mxyno6r3",
+      "word": "Րաբբի",
+      "partOfSpeech": "NOUN",
+      "lemmaType": "NOMINAL",
+      "definition": "Master",
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_mxynmsnu",
+      "lemmaId": "ADM_mxynmsnu",
+      "word": "Րաբունի",
+      "partOfSpeech": "NOUN",
+      "lemmaType": "NOMINAL",
+      "definition": "Rabbi, rabbin, master, doctor.",
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_mxynlju8",
+      "lemmaId": "ADM_mxynlju8",
+      "word": "Րախ",
+      "partOfSpeech": "ADJECTIVE",
+      "lemmaType": "NOMINAL",
+      "definition": "Joyful, merry, cheerful, glad.",
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_mxynkt7p",
+      "lemmaId": "ADM_mxynkt7p",
+      "word": "Րամ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": "NOMINAL",
+      "definition": "Band, troop, crew, gang, herd.",
+      "displayString": null,
+      "numWordForms": 1
+    }
+  ],
   "edited": {
     "ADM_mxlpndpi_10": {
       "word": "Մէկ",
@@ -606,6 +727,12 @@
       "partOfSpeech": "NOUN",
       "lemmaType": "NOMINAL",
       "definition": "monk, friar"
+    },
+    "ADM_mxlojt8h": {
+      "word": "գլուխ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": "NOMINAL",
+      "definition": "Head, chief, top, can also mean chapter of a book."
     }
   },
   "deleted": []
