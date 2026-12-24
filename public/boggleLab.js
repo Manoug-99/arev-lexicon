@@ -1,4 +1,4 @@
-import { ARMENIAN_LOWER, armenianCompare, isSingleArmenianWord, normalizeSearch } from './armenian.js';
+import { ARMENIAN_LOWER, armenianCompare, isSingleArmenianWord, nayiriSearchUrl, normalizeSearch } from './armenian.js';
 import { downloadTextFile } from './exporter.js';
 import { ensureLemmas } from './staticEngine.js';
 
@@ -430,7 +430,7 @@ export async function renderBoggleLab(ws, { state, posOptionsHtml, enhanceContro
     }
     const match = solvedWords.find((w) => w.norm === word);
     if (!match) {
-      playFeedback = `<span class="badge badge-err">Not a valid word on this board.</span>`;
+      playFeedback = `<span class="badge badge-err">Not a valid word on this board.</span> <a class="btn btn-ghost btn-sm" href="${esc(nayiriSearchUrl(word))}" target="_blank" rel="noopener noreferrer" style="margin-left:6px">Search “${esc(word)}” in Nayiri ↗</a>`;
       playPath = [];
       draw();
       return;

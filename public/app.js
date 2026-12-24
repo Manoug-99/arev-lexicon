@@ -1,3 +1,4 @@
+import { nayiriSearchUrl } from './armenian.js';
 import { downloadTextFile, formatExportData } from './exporter.js';
 import { ensureLemmas, loadCustomDatasetJson, setProgressListener, staticRequest } from './staticEngine.js';
 import { renderHangmanGame, renderSpellingGame, renderUnscrambleGame, renderWordleGame } from './games.js';
@@ -144,9 +145,13 @@ function toggleSelectWord(item, checked) {
   updateSelectionBadges();
 }
 
-function renderResultsTable(items, { showCheckbox = true, sortable = false, sortBy = 'alpha', sortDir = 'asc', onSort = null, extraCol = null } = {}) {
+function renderResultsTable(items, { showCheckbox = true, sortable = false, sortBy = 'alpha', sortDir = 'asc', onSort = null, extraCol = null, emptyQuery = '' } = {}) {
   if (!items || items.length === 0) {
-    return `<div class="empty-state">No matching Western Armenian words found in the active dataset.</div>`;
+    const cleanQ = String(emptyQuery || '').trim();
+    const nayiriBtn = cleanQ
+      ? `<div style="margin-top:12px"><a class="btn btn-secondary btn-sm" href="${esc(nayiriSearchUrl(cleanQ))}" target="_blank" rel="noopener noreferrer">Search “${esc(cleanQ)}” in Nayiri Dictionary ↗</a></div>`
+      : '';
+    return `<div class="empty-state">No matching Western Armenian words found in the active dataset.${nayiriBtn}</div>`;
   }
 
   const sortArrow = (col) => (sortable && sortBy === col ? (sortDir === 'asc' ? ' ▲' : ' ▼') : '');
@@ -576,7 +581,8 @@ async function renderExplorer() {
     $('#exResults').innerHTML = renderResultsTable(data.results, {
       sortable: true,
       sortBy,
-      sortDir
+      sortDir,
+      emptyQuery: payload.query
     });
     bindTableEvents($('#exResults'), data.results, (col) => {
       if (sortBy === col) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
@@ -1086,8 +1092,8 @@ async function renderValidator() {
         <div class="panel">
           <h3 class="panel-title">Invalid &amp; Duplicate Report</h3>
           ${data.invalid.length ? `
-            <p><strong>Invalid / Not in Dataset:</strong></p>
-            <div>${data.invalid.map((inv) => `<span class="badge badge-err" style="margin:2px">${esc(inv.word)} (line ${inv.line})${inv.suggestion ? ` → ${esc(inv.suggestion)}` : ''}</span>`).join('')}</div>
+            <p><strong>Invalid / Not in Dataset:</strong> <span class="muted" style="font-size:12px">(Click any word to search in Nayiri Dictionary)</span></p>
+            <div>${data.invalid.map((inv) => `<a class="badge badge-err" style="margin:2px" href="${esc(nayiriSearchUrl(inv.word))}" target="_blank" rel="noopener noreferrer" title="Search ${esc(inv.word)} in Nayiri Dictionary">${esc(inv.word)} (line ${inv.line})${inv.suggestion ? ` → ${esc(inv.suggestion)}` : ''} ↗</a>`).join('')}</div>
           ` : '<p class="muted">No invalid words.</p>'}
           ${data.duplicates.length ? `
             <p style="margin-top:12px"><strong>Duplicates:</strong></p>

@@ -97,3 +97,7 @@ export function letterCounts(str) {
   }
   return counts;
 }
+
+export function nayiriSearchUrl(word) {
+  return `http://nayiri.com/search?dt=HY_HY&r=0&l=hy_LB&query=${encodeURIComponent(String(word || '').trim())}`;
+}

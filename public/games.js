@@ -1,4 +1,4 @@
-import { normalizeSearch } from './armenian.js';
+import { nayiriSearchUrl, normalizeSearch } from './armenian.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -120,7 +120,7 @@ export async function renderWordleGame(ws, { api, state }) {
       if (status !== 'playing') return;
       if (current.length !== wordLength) return showMsg(`Enter ${wordLength} Armenian letters.`);
       const word = current.join('');
-      if (!validSet.has(word)) return showMsg(`Word not found in ${wordLength}-letter lexicon.`);
+      if (!validSet.has(word)) return showMsg(`Word not found in ${wordLength}-letter lexicon.`, word);
 
       const tChars = Array.from(normalizeSearch(target.word));
       const evals = scoreGuess(current, tChars);
@@ -151,9 +151,14 @@ export async function renderWordleGame(ws, { api, state }) {
       }
     }
 
-    function showMsg(msg) {
+    function showMsg(msg, missingWord = '') {
       const el = $('#wdMsg', ws);
-      if (el) el.textContent = msg;
+      if (!el) return;
+      if (missingWord) {
+        el.innerHTML = `${esc(msg)} <a class="btn btn-ghost btn-sm" href="${esc(nayiriSearchUrl(missingWord))}" target="_blank" rel="noopener noreferrer" style="margin-left:6px">Search “${esc(missingWord)}” in Nayiri ↗</a>`;
+      } else {
+        el.textContent = msg;
+      }
     }
 
     function draw() {
@@ -379,7 +384,7 @@ export async function renderUnscrambleGame(ws, { api, state }) {
       clearPlaced();
       return;
     }
-    feedback = `<span class="badge badge-err">Not a valid lexicon word from these letters.</span>`;
+    feedback = `<span class="badge badge-err">Not a valid lexicon word from these letters.</span> <a class="btn btn-ghost btn-sm" href="${esc(nayiriSearchUrl(word))}" target="_blank" rel="noopener noreferrer" style="margin-left:6px">Search “${esc(word)}” in Nayiri ↗</a>`;
     draw();
   }
 

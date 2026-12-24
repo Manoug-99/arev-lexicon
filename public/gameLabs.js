@@ -1,4 +1,4 @@
-import { armenianCompare, normalizeSearch } from './armenian.js';
+import { armenianCompare, nayiriSearchUrl, normalizeSearch } from './armenian.js';
 import { downloadTextFile } from './exporter.js';
 import { ensureLemmas } from './staticEngine.js';
 
@@ -391,6 +391,7 @@ export async function renderWordleLab(ws, { state, posOptionsHtml, enhanceContro
     let status = 'playing';
     let keyStates = {};
     let msg = '';
+    let missingWord = '';
 
     function scoreGuess(guessChars) {
       const res = Array(wordLength).fill('absent');
@@ -416,7 +417,7 @@ export async function renderWordleLab(ws, { state, posOptionsHtml, enhanceContro
       if (status !== 'playing') return;
       if (current.length < wordLength) { msg = 'Not enough letters.'; drawPlay(); return; }
       const word = current.join('');
-      if (!validSet.has(word)) { msg = 'Not in valid guess dictionary.'; drawPlay(); return; }
+      if (!validSet.has(word)) { msg = 'Not in valid guess dictionary.'; missingWord = word; drawPlay(); return; }
       const evalRes = scoreGuess(current);
       guesses.push({ chars: [...current], eval: evalRes });
       current.forEach((ch, idx) => {
@@ -428,6 +429,7 @@ export async function renderWordleLab(ws, { state, posOptionsHtml, enhanceContro
       });
       current = [];
       msg = '';
+      missingWord = '';
       if (word === level.norm) status = 'won';
       else if (guesses.length >= 6) status = 'lost';
       drawPlay();
@@ -451,7 +453,7 @@ export async function renderWordleLab(ws, { state, posOptionsHtml, enhanceContro
           <button type="button" class="btn btn-ghost btn-sm" id="wlRevealBtn">Reveal Answer</button>
         </div>
         <div class="wordle-grid" style="--wordle-cols:${wordLength}">${rowsHtml}</div>
-        <div style="text-align:center;min-height:20px;margin:8px 0;font-size:12px" class="muted">${esc(msg)}</div>
+        <div style="text-align:center;min-height:20px;margin:8px 0;font-size:12px" class="muted">${esc(msg)}${missingWord ? ` <a class="btn btn-ghost btn-sm" href="${esc(nayiriSearchUrl(missingWord))}" target="_blank" rel="noopener noreferrer" style="margin-left:6px">Search “${esc(missingWord)}” in Nayiri ↗</a>` : ''}</div>
         ${status !== 'playing' ? `
           <div class="notice" style="margin-bottom:10px;border-left-color:${status === 'won' ? 'var(--ok)' : 'var(--err)'}">
             <strong>${status === 'won' ? 'Solved!' : 'Out of guesses.'}</strong>
@@ -470,8 +472,8 @@ export async function renderWordleLab(ws, { state, posOptionsHtml, enhanceContro
         btn.addEventListener('click', () => {
           const k = btn.dataset.k;
           if (k === 'ENTER') submit();
-          else if (k === 'BACK') { if (status === 'playing' && current.length) { current.pop(); msg = ''; drawPlay(); } }
-          else if (status === 'playing' && current.length < wordLength) { current.push(k); msg = ''; drawPlay(); }
+          else if (k === 'BACK') { if (status === 'playing' && current.length) { current.pop(); msg = ''; missingWord = ''; drawPlay(); } }
+          else if (status === 'playing' && current.length < wordLength) { current.push(k); msg = ''; missingWord = ''; drawPlay(); }
         });
       });
     }
@@ -1095,7 +1097,7 @@ export async function renderUnscrambleLab(ws, { state, posOptionsHtml, enhanceCo
           found.add(w);
           feedback = `<span class="badge badge-ok">Accepted: ${esc(w)}</span>`;
         } else {
-          feedback = `<span class="badge badge-err">Not a valid target word</span>`;
+          feedback = `<span class="badge badge-err">Not a valid target word</span> <a class="btn btn-ghost btn-sm" href="${esc(nayiriSearchUrl(w))}" target="_blank" rel="noopener noreferrer" style="margin-left:6px">Search “${esc(w)}” in Nayiri ↗</a>`;
         }
         drawPlay();
       });
