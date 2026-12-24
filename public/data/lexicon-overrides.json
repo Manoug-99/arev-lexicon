@@ -1,0 +1,612 @@
+{
+  "added": [],
+  "edited": {
+    "ADM_mxlpndpi_10": {
+      "word": "Մէկ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "One"
+    },
+    "CRP_647": {
+      "word": "երկու",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Two"
+    },
+    "ADM_mxlpndpi_110": {
+      "word": "Երեք",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Three"
+    },
+    "ADM_mxlpndpi_90": {
+      "word": "Չորս",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Four"
+    },
+    "ADM_mxvyqisy_0": {
+      "word": "հինգ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Five"
+    },
+    "ADM_mxlpndpi_81": {
+      "word": "Վեց",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Six"
+    },
+    "ADM_mxvyqisy_1": {
+      "word": "եօթը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Seven"
+    },
+    "ADM_mxvyqisy_2": {
+      "word": "ութը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Eight"
+    },
+    "ADM_mxvyqisy_3": {
+      "word": "ինը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Nine"
+    },
+    "ADM_mxvyqisy_4": {
+      "word": "տասը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Ten"
+    },
+    "ADM_mxvyqisy_5": {
+      "word": "տասնմէկ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Eleven"
+    },
+    "ADM_mxvyqisy_6": {
+      "word": "տասներկու",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Twelve"
+    },
+    "ADM_mxvyqisy_7": {
+      "word": "տասներեք",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Thirteen"
+    },
+    "ADM_mxvyqisy_8": {
+      "word": "տասնչորս",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Fourteen"
+    },
+    "ADM_mxvyqisy_9": {
+      "word": "տասնհինգ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Fifteen"
+    },
+    "ADM_mxvyqisy_10": {
+      "word": "տասնվեց",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Sixteen"
+    },
+    "ADM_mxvyqisy_11": {
+      "word": "տասնեօթը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Seventeen"
+    },
+    "ADM_mxvyqisy_12": {
+      "word": "տասնութը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Eighteen"
+    },
+    "ADM_mxvyqisy_13": {
+      "word": "տասնինը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Nineteen"
+    },
+    "ADM_mxlpndpi_41": {
+      "word": "Քսան",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Twenty"
+    },
+    "ADM_mxvyqisy_14": {
+      "word": "քսանմէկ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Twenty-one"
+    },
+    "ADM_mxvyqisy_15": {
+      "word": "քսաներկու",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Twenty-two"
+    },
+    "ADM_mxvyqisy_16": {
+      "word": "քսաներեք",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Twenty-three"
+    },
+    "ADM_mxvyqisy_17": {
+      "word": "քսանչորս",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Twenty-four"
+    },
+    "CRP_650": {
+      "word": "քսանհինգ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Twenty-five"
+    },
+    "ADM_mxvyqisy_18": {
+      "word": "քսանվեց",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Twenty-six"
+    },
+    "ADM_mxvyqisy_19": {
+      "word": "քսանեօթը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Twenty-seven"
+    },
+    "ADM_mxvyqisy_20": {
+      "word": "քսանութը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Twenty-eight"
+    },
+    "ADM_mxvyqisy_21": {
+      "word": "քսանինը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Twenty-nine"
+    },
+    "ADM_mxvyqisy_22": {
+      "word": "երեսուն",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Thirty"
+    },
+    "ADM_mxvyqisy_23": {
+      "word": "երեսունմէկ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Thirty-one"
+    },
+    "ADM_mxvyqisy_24": {
+      "word": "երեսուներկու",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Thirty-two"
+    },
+    "ADM_mxvyqisy_25": {
+      "word": "երեսուներեք",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Thirty-three"
+    },
+    "ADM_mxvyqisy_26": {
+      "word": "երեսունչորս",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Thirty-four"
+    },
+    "ADM_mxvyqisy_27": {
+      "word": "երեսունհինգ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Thirty-five"
+    },
+    "ADM_mxvyqisy_28": {
+      "word": "երեսունվեց",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Thirty-six"
+    },
+    "ADM_mxvyqisy_29": {
+      "word": "երեսունեօթը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Thirty-seven"
+    },
+    "ADM_mxvyqisy_30": {
+      "word": "երեսունութը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Thirty-eight"
+    },
+    "ADM_mxvyqisy_31": {
+      "word": "երեսունինը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Thirty-nine"
+    },
+    "ADM_mxlpndpi_501": {
+      "word": "Քառասուն",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Forty"
+    },
+    "ADM_mxvyqisy_32": {
+      "word": "քառասունմէկ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Forty-one"
+    },
+    "ADM_mxvyqisy_33": {
+      "word": "քառասուներկու",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Forty-two"
+    },
+    "ADM_mxvyqisy_34": {
+      "word": "քառասուներեք",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Forty-three"
+    },
+    "ADM_mxvyqisy_35": {
+      "word": "քառասունչորս",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Forty-four"
+    },
+    "ADM_mxvyqisy_36": {
+      "word": "քառասունհինգ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Forty-five"
+    },
+    "ADM_mxvyqisy_37": {
+      "word": "քառասունվեց",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Forty-six"
+    },
+    "ADM_mxvyqisy_38": {
+      "word": "քառասունեօթը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Forty-seven"
+    },
+    "ADM_mxvyqisy_39": {
+      "word": "քառասունութը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Forty-eight"
+    },
+    "ADM_mxvyqisy_40": {
+      "word": "քառասունինը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Forty-nine"
+    },
+    "ADM_mxlpndpi_457": {
+      "word": "Յիսուն",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Fifty"
+    },
+    "ADM_mxvyqisy_41": {
+      "word": "յիսունմէկ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Fifty-one"
+    },
+    "ADM_mxvyqisy_42": {
+      "word": "յիսուներկու",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Fifty-two"
+    },
+    "ADM_mxvyqisy_43": {
+      "word": "յիսուներեք",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Fifty-three"
+    },
+    "ADM_mxvyqisy_44": {
+      "word": "յիսունչորս",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Fifty-four"
+    },
+    "ADM_mxvyqisy_45": {
+      "word": "յիսունհինգ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Fifty-five"
+    },
+    "ADM_mxvyqisy_46": {
+      "word": "յիսունվեց",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Fifty-six"
+    },
+    "ADM_mxvyqisy_47": {
+      "word": "յիսունեօթը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Fifty-seven"
+    },
+    "ADM_mxvyqisy_48": {
+      "word": "յիսունութը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Fifty-eight"
+    },
+    "ADM_mxvyqisy_49": {
+      "word": "յիսունինը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Fifty-nine"
+    },
+    "ADM_mxvyqisy_50": {
+      "word": "վաթսուն",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Sixty"
+    },
+    "ADM_mxvyqisy_51": {
+      "word": "վաթսունմէկ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Sixty-one"
+    },
+    "ADM_mxvyqisy_52": {
+      "word": "վաթսուներկու",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Sixty-two"
+    },
+    "ADM_mxvyqisy_53": {
+      "word": "վաթսուներեք",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Sixty-three"
+    },
+    "ADM_mxvyqisy_54": {
+      "word": "վաթսունչորս",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Sixty-four"
+    },
+    "ADM_mxvyqisy_55": {
+      "word": "վաթսունհինգ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Sixty-five"
+    },
+    "ADM_mxvyqisy_56": {
+      "word": "վաթսունվեց",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Sixty-six"
+    },
+    "ADM_mxvyqisy_57": {
+      "word": "վաթսունեօթը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Sixty-seven"
+    },
+    "ADM_mxvyqisy_58": {
+      "word": "վաթսունութը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Sixty-eight"
+    },
+    "ADM_mxvyqisy_59": {
+      "word": "վաթսունինը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Sixty-nine"
+    },
+    "ADM_mxlpndpi_536": {
+      "word": "Եօթանասուն",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Seventy"
+    },
+    "ADM_mxvyqisy_60": {
+      "word": "եօթանասունմէկ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Seventy-one"
+    },
+    "ADM_mxvyqisy_61": {
+      "word": "եօթանասուներկու",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Seventy-two"
+    },
+    "ADM_mxvyqisy_62": {
+      "word": "եօթանասուներեք",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Seventy-three"
+    },
+    "ADM_mxvyqisy_63": {
+      "word": "եօթանասունչորս",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Seventy-four"
+    },
+    "ADM_mxvyqisy_64": {
+      "word": "եօթանասունհինգ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Seventy-five"
+    },
+    "ADM_mxvyqisy_65": {
+      "word": "եօթանասունվեց",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Seventy-six"
+    },
+    "ADM_mxvyqisy_66": {
+      "word": "եօթանասունեօթը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Seventy-seven"
+    },
+    "ADM_mxvyqisy_67": {
+      "word": "եօթանասունութը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Seventy-eight"
+    },
+    "ADM_mxvyqisy_68": {
+      "word": "եօթանասունինը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Seventy-nine"
+    },
+    "ADM_mxvyqisy_69": {
+      "word": "ութսուն",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Eighty"
+    },
+    "ADM_mxvyqisy_70": {
+      "word": "ութսունմէկ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Eighty-one"
+    },
+    "ADM_mxvyqisy_71": {
+      "word": "ութսուներկու",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Eighty-two"
+    },
+    "ADM_mxvyqisy_72": {
+      "word": "ութսուներեք",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Eighty-three"
+    },
+    "ADM_mxvyqisy_73": {
+      "word": "ութսունչորս",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Eighty-four"
+    },
+    "ADM_mxvyqisy_74": {
+      "word": "ութսունհինգ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Eighty-five"
+    },
+    "ADM_mxvyqisy_75": {
+      "word": "ութսունվեց",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Eighty-six"
+    },
+    "ADM_mxvyqisy_76": {
+      "word": "ութսունեօթը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Eighty-seven"
+    },
+    "ADM_mxvyqisy_77": {
+      "word": "ութսունութը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Eighty-eight"
+    },
+    "ADM_mxvyqisy_78": {
+      "word": "ութսունինը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Eighty-nine"
+    },
+    "ADM_mxvyqisy_79": {
+      "word": "իննսուն",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Ninety"
+    },
+    "ADM_mxvyqisy_80": {
+      "word": "իննսունմէկ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Ninety-one"
+    },
+    "ADM_mxvyqisy_81": {
+      "word": "իննսուներկու",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Ninety-two"
+    },
+    "ADM_mxvyqisy_82": {
+      "word": "իննսուներեք",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Ninety-three"
+    },
+    "ADM_mxvyqisy_83": {
+      "word": "իննսունչորս",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Ninety-four"
+    },
+    "ADM_mxvyqisy_84": {
+      "word": "իննսունհինգ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Ninety-five"
+    },
+    "ADM_mxvyqisy_85": {
+      "word": "իննսունվեց",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Ninety-six"
+    },
+    "ADM_mxvyqisy_86": {
+      "word": "իննսունեօթը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Ninety-seven"
+    },
+    "ADM_mxvyqisy_87": {
+      "word": "իննսունութը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Ninety-eight"
+    },
+    "ADM_mxvyqisy_88": {
+      "word": "իննսունինը",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Ninety-nine"
+    },
+    "CRP_323": {
+      "word": "հարիւր",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "One hundred"
+    },
+    "scizN": {
+      "word": "աբեղայ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": "NOMINAL",
+      "definition": "monk, friar"
+    }
+  },
+  "deleted": []
+}
