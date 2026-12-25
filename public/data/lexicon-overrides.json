@@ -1,6 +1,1376 @@
 {
   "added": [
     {
+      "lexemeId": "ADM_my2pckfy_n5zd",
+      "lemmaId": "ADM_my2pckfy_n5zd",
+      "word": "Ծաղկաբոյս",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2pbnfe_pt5e",
+      "lemmaId": "ADM_my2pbnfe_pt5e",
+      "word": "շագանակենի",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2pbc3b_xmw7",
+      "lemmaId": "ADM_my2pbc3b_xmw7",
+      "word": "ընկուզենի",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2pb7ca_k0nv",
+      "lemmaId": "ADM_my2pb7ca_k0nv",
+      "word": "հացենի",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2pazft_oqmg",
+      "lemmaId": "ADM_my2pazft_oqmg",
+      "word": "խնկենի",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2paoko_7pkt",
+      "lemmaId": "ADM_my2paoko_7pkt",
+      "word": "հալուէ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p9ydo_iwel",
+      "lemmaId": "ADM_my2p9ydo_iwel",
+      "word": "կտաւատ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p9frw_xktq",
+      "lemmaId": "ADM_my2p9frw_xktq",
+      "word": "կոճապղպեղ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p96fs_jqar",
+      "lemmaId": "ADM_my2p96fs_jqar",
+      "word": "քրքում",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p8yhm_fwyj",
+      "lemmaId": "ADM_my2p8yhm_fwyj",
+      "word": "եղինջ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p8dlg_xx8b",
+      "lemmaId": "ADM_my2p8dlg_xx8b",
+      "word": "թրթնջուկ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p7wcw_el70",
+      "lemmaId": "ADM_my2p7wcw_el70",
+      "word": "պրաս",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p6fvj_71nh",
+      "lemmaId": "ADM_my2p6fvj_71nh",
+      "word": "ծնեբեկ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p670c_zn3a",
+      "lemmaId": "ADM_my2p670c_zn3a",
+      "word": "արտիճուկ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p5t0p_zvey",
+      "lemmaId": "ADM_my2p5t0p_zvey",
+      "word": "սպանախ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p5mcl_da30",
+      "lemmaId": "ADM_my2p5mcl_da30",
+      "word": "կորեկ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p5gqv_vtor",
+      "lemmaId": "ADM_my2p5gqv_vtor",
+      "word": "բրինձ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p5anq_bbj1",
+      "lemmaId": "ADM_my2p5anq_bbj1",
+      "word": "գարի",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p4y70_aah5",
+      "lemmaId": "ADM_my2p4y70_aah5",
+      "word": "եգիպտացորեն",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p4p7f_haj0",
+      "lemmaId": "ADM_my2p4p7f_haj0",
+      "word": "լուբիա",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p4h6e_kef4",
+      "lemmaId": "ADM_my2p4h6e_kef4",
+      "word": "սիսեռ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p4c2a_acm6",
+      "lemmaId": "ADM_my2p4c2a_acm6",
+      "word": "ոսպ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p47lj_e2fp",
+      "lemmaId": "ADM_my2p47lj_e2fp",
+      "word": "ոլոռ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p3vmw_rxlt",
+      "lemmaId": "ADM_my2p3vmw_rxlt",
+      "word": "դդում",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p3r8k_qkac",
+      "lemmaId": "ADM_my2p3r8k_qkac",
+      "word": "պղպեղ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p3m0e_wf2p",
+      "lemmaId": "ADM_my2p3m0e_wf2p",
+      "word": "սմբուկ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p38to_zh53",
+      "lemmaId": "ADM_my2p38to_zh53",
+      "word": "ճակնդեղ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p33gi_zmzn",
+      "lemmaId": "ADM_my2p33gi_zmzn",
+      "word": "բողկ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p2tjq_jsuv",
+      "lemmaId": "ADM_my2p2tjq_jsuv",
+      "word": "ուրց",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p2kte_z5d2",
+      "lemmaId": "ADM_my2p2kte_z5d2",
+      "word": "ծաղկակաղամբ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p2exd_adv8",
+      "lemmaId": "ADM_my2p2exd_adv8",
+      "word": "կաղամբ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p29kr_c53q",
+      "lemmaId": "ADM_my2p29kr_c53q",
+      "word": "գազար",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p1wdm_sl14",
+      "lemmaId": "ADM_my2p1wdm_sl14",
+      "word": "վարունգ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p1csd_ffu0",
+      "lemmaId": "ADM_my2p1csd_ffu0",
+      "word": "սխտոր",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p16p6_op6s",
+      "lemmaId": "ADM_my2p16p6_op6s",
+      "word": "սամիթ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p0xb1_u4f5",
+      "lemmaId": "ADM_my2p0xb1_u4f5",
+      "word": "անանուխ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p0npx_kdtz",
+      "lemmaId": "ADM_my2p0npx_kdtz",
+      "word": "ռեհան",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p0ik7_sgtt",
+      "lemmaId": "ADM_my2p0ik7_sgtt",
+      "word": "նարդոս",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p0e2b_j7on",
+      "lemmaId": "ADM_my2p0e2b_j7on",
+      "word": "խոլորձ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2p03qg_0789",
+      "lemmaId": "ADM_my2p03qg_0789",
+      "word": "յասամանի",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2ozyuo_ntbg",
+      "lemmaId": "ADM_my2ozyuo_ntbg",
+      "word": "նարգիզ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2ozbct_3osh",
+      "lemmaId": "ADM_my2ozbct_3osh",
+      "word": "արեւածաղիկ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2oz71z_oc8d",
+      "lemmaId": "ADM_my2oz71z_oc8d",
+      "word": "երիցուկ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2oz2rv_chhr",
+      "lemmaId": "ADM_my2oz2rv_chhr",
+      "word": "շուշան",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2oyynu_95lr",
+      "lemmaId": "ADM_my2oyynu_95lr",
+      "word": "մանուշակ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2oyoth_pont",
+      "lemmaId": "ADM_my2oyoth_pont",
+      "word": "մեխակ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2oydok_yitc",
+      "lemmaId": "ADM_my2oydok_yitc",
+      "word": "նռնենի",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2oy89v_zlry",
+      "lemmaId": "ADM_my2oy89v_zlry",
+      "word": "թզենի",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2oy5g2_6ko8",
+      "lemmaId": "ADM_my2oy5g2_6ko8",
+      "word": "կեռասենի",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2oy2c1_ulnj",
+      "lemmaId": "ADM_my2oy2c1_ulnj",
+      "word": "տանձենի",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2oxz9v_xdgg",
+      "lemmaId": "ADM_my2oxz9v_xdgg",
+      "word": "ծիրանենի",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2oxdsh_dqbj",
+      "lemmaId": "ADM_my2oxdsh_dqbj",
+      "word": "թթենի",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2owvvg_olgi",
+      "lemmaId": "ADM_my2owvvg_olgi",
+      "word": "ուռի",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2owm5r_bqjv",
+      "lemmaId": "ADM_my2owm5r_bqjv",
+      "word": "սոճի",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2owe6t_sqv1",
+      "lemmaId": "ADM_my2owe6t_sqv1",
+      "word": "պտեր",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2ow7rf_8dz0",
+      "lemmaId": "ADM_my2ow7rf_8dz0",
+      "word": "եղեւին",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2ow0s1_fytz",
+      "lemmaId": "ADM_my2ow0s1_fytz",
+      "word": "մամուռ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2otmbg_ts6x",
+      "lemmaId": "ADM_my2otmbg_ts6x",
+      "word": "հալ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2oqyia_z2hw",
+      "lemmaId": "ADM_my2oqyia_z2hw",
+      "word": "կուճ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2op1kv_x9xa",
+      "lemmaId": "ADM_my2op1kv_x9xa",
+      "word": "կոճ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2okj3n_4c8u",
+      "lemmaId": "ADM_my2okj3n_4c8u",
+      "word": "կեղ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2oioaa_vn7u",
+      "lemmaId": "ADM_my2oioaa_vn7u",
+      "word": "որձաքար",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2oia4q_vm2t",
+      "lemmaId": "ADM_my2oia4q_vm2t",
+      "word": "յասպիս",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2ohxwx_w4pp",
+      "lemmaId": "ADM_my2ohxwx_w4pp",
+      "word": "սաթ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2ohba7_w0ya",
+      "lemmaId": "ADM_my2ohba7_w0ya",
+      "word": "անագ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2ogvtf_amf6",
+      "lemmaId": "ADM_my2ogvtf_amf6",
+      "word": "տիտան",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2odhy6_tqzj",
+      "lemmaId": "ADM_my2odhy6_tqzj",
+      "word": "քլոր",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2oclg5_ldey",
+      "lemmaId": "ADM_my2oclg5_ldey",
+      "word": "ջրածին",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2o5bgw_2dck",
+      "lemmaId": "ADM_my2o5bgw_2dck",
+      "word": "գոմէշ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2o55a8_y03n",
+      "lemmaId": "ADM_my2o55a8_y03n",
+      "word": "վարազ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2o50w6_sq5y",
+      "lemmaId": "ADM_my2o50w6_sq5y",
+      "word": "մուկ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2o4xtg_kx5m",
+      "lemmaId": "ADM_my2o4xtg_kx5m",
+      "word": "ոզնի",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2o4ovl_6lvj",
+      "lemmaId": "ADM_my2o4ovl_6lvj",
+      "word": "ուղտ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2o4kxw_ri91",
+      "lemmaId": "ADM_my2o4kxw_ri91",
+      "word": "աքիս",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2o491f_kv34",
+      "lemmaId": "ADM_my2o491f_kv34",
+      "word": "բադ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2o433p_o576",
+      "lemmaId": "ADM_my2o433p_o576",
+      "word": "ճայ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2o3w1w_qz3o",
+      "lemmaId": "ADM_my2o3w1w_qz3o",
+      "word": "ծովաձի",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2o3n4k_nirl",
+      "lemmaId": "ADM_my2o3n4k_nirl",
+      "word": "ծովաստղ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2o3i0n_1155",
+      "lemmaId": "ADM_my2o3i0n_1155",
+      "word": "կաղամար",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2o34rb_6aqp",
+      "lemmaId": "ADM_my2o34rb_6aqp",
+      "word": "ութոտնուկ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2o285f_ezxf",
+      "lemmaId": "ADM_my2o285f_ezxf",
+      "word": "թութակ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2o20cg_erho",
+      "lemmaId": "ADM_my2o20cg_erho",
+      "word": "հնդկահաւ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2o1tqa_rr50",
+      "lemmaId": "ADM_my2o1tqa_rr50",
+      "word": "լոր",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2o1mzq_4s8n",
+      "lemmaId": "ADM_my2o1mzq_4s8n",
+      "word": "փասիան",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2o1gpb_2oy4",
+      "lemmaId": "ADM_my2o1gpb_2oy4",
+      "word": "սիրամարգ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2o1cgk_pniu",
+      "lemmaId": "ADM_my2o1cgk_pniu",
+      "word": "կարապ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2o114z_k3vu",
+      "lemmaId": "ADM_my2o114z_k3vu",
+      "word": "սագ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2o0uj3_dbnv",
+      "lemmaId": "ADM_my2o0uj3_dbnv",
+      "word": "ճուտ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2o0rn5_tllg",
+      "lemmaId": "ADM_my2o0rn5_tllg",
+      "word": "աղաւնի",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2o0ng8_psm4",
+      "lemmaId": "ADM_my2o0ng8_psm4",
+      "word": "ճնճղուկ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2o0jkd_p7hn",
+      "lemmaId": "ADM_my2o0jkd_p7hn",
+      "word": "կաչաղակ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2o0e9v_a79z",
+      "lemmaId": "ADM_my2o0e9v_a79z",
+      "word": "անգղ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nz5jf_uze7",
+      "lemmaId": "ADM_my2nz5jf_uze7",
+      "word": "կոկորդիլոս",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nz0g4_8viu",
+      "lemmaId": "ADM_my2nz0g4_8viu",
+      "word": "կզաքիս",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nyn5g_q28s",
+      "lemmaId": "ADM_my2nyn5g_q28s",
+      "word": "կզաքիս",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nyeu8_r3x5",
+      "lemmaId": "ADM_my2nyeu8_r3x5",
+      "word": "ջրասամոյր",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nxxte_02jw",
+      "lemmaId": "ADM_my2nxxte_02jw",
+      "word": "մշկայծեամ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nxecw_5vt2",
+      "lemmaId": "ADM_my2nxecw_5vt2",
+      "word": "այծեամ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nx9e1_xeag",
+      "lemmaId": "ADM_my2nx9e1_xeag",
+      "word": "եղջերու",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nx0cp_s6hv",
+      "lemmaId": "ADM_my2nx0cp_s6hv",
+      "word": "լամա",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nvyzo_lsu1",
+      "lemmaId": "ADM_my2nvyzo_lsu1",
+      "word": "գետաձի",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nvw95_nii3",
+      "lemmaId": "ADM_my2nvw95_nii3",
+      "word": "ռնգեղջիւր",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nvsti_oig2",
+      "lemmaId": "ADM_my2nvsti_oig2",
+      "word": "յովազ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nvpci_5ubw",
+      "lemmaId": "ADM_my2nvpci_5ubw",
+      "word": "ընձառիւծ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nuy37_0h8y",
+      "lemmaId": "ADM_my2nuy37_0h8y",
+      "word": "խլուրդ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nuu4o_nsku",
+      "lemmaId": "ADM_my2nuu4o_nsku",
+      "word": "սկիւռ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nup45_6tjf",
+      "lemmaId": "ADM_my2nup45_6tjf",
+      "word": "առնէտ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nul5t_ir31",
+      "lemmaId": "ADM_my2nul5t_ir31",
+      "word": "ճագար",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nuhxl_ogc6",
+      "lemmaId": "ADM_my2nuhxl_ogc6",
+      "word": "ուլ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nufb6_8vfm",
+      "lemmaId": "ADM_my2nufb6_8vfm",
+      "word": "էշ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nr3zt_uud6",
+      "lemmaId": "ADM_my2nr3zt_uud6",
+      "word": "ապաքինիլ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nqrvo_crzs",
+      "lemmaId": "ADM_my2nqrvo_crzs",
+      "word": "մանրել",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nqfi8_m08h",
+      "lemmaId": "ADM_my2nqfi8_m08h",
+      "word": "տապակել",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nq1vz_3r46",
+      "lemmaId": "ADM_my2nq1vz_3r46",
+      "word": "սառիլ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2npxet_7u8i",
+      "lemmaId": "ADM_my2npxet_7u8i",
+      "word": "ջրել",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2npdk3_pkwc",
+      "lemmaId": "ADM_my2npdk3_pkwc",
+      "word": "կպցնել",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nov3c_5laj",
+      "lemmaId": "ADM_my2nov3c_5laj",
+      "word": "մոլորիլ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2no99j_8xh6",
+      "lemmaId": "ADM_my2no99j_8xh6",
+      "word": "բեռնաթափել",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nnxm1_fy4p",
+      "lemmaId": "ADM_my2nnxm1_fy4p",
+      "word": "փաթթուիլ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nnu0l_ffnw",
+      "lemmaId": "ADM_my2nnu0l_ffnw",
+      "word": "ծալել",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nle8j_ovcg",
+      "lemmaId": "ADM_my2nle8j_ovcg",
+      "word": "շշնջալ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nl5h4_mub2",
+      "lemmaId": "ADM_my2nl5h4_mub2",
+      "word": "փռնգտալ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nkw84_2gqg",
+      "lemmaId": "ADM_my2nkw84_2gqg",
+      "word": "հազալ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2njk5f_ca0x",
+      "lemmaId": "ADM_my2njk5f_ca0x",
+      "word": "պատճենել",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2njbt9_djhw",
+      "lemmaId": "ADM_my2njbt9_djhw",
+      "word": "զանգել",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2ng5s8_vj39",
+      "lemmaId": "ADM_my2ng5s8_vj39",
+      "word": "Բոսոր",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nfkw6_eo79",
+      "lemmaId": "ADM_my2nfkw6_eo79",
+      "word": "Բէժ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nf51u_ig1e",
+      "lemmaId": "ADM_my2nf51u_ig1e",
+      "word": "ծիրանագոյն",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nex8q_vkif",
+      "lemmaId": "ADM_my2nex8q_vkif",
+      "word": "բոսորագոյն",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2ne3rm_txyu",
+      "lemmaId": "ADM_my2ne3rm_txyu",
+      "word": "արծաթագոյն",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2ne05v_dsy4",
+      "lemmaId": "ADM_my2ne05v_dsy4",
+      "word": "ոսկեգոյն",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2nduga_c95a",
+      "lemmaId": "ADM_my2nduga_c95a",
+      "word": "շագանակագոյն",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2ndp4e_79aj",
+      "lemmaId": "ADM_my2ndp4e_79aj",
+      "word": "մանուշակագոյն",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2ndec4_wf7w",
+      "lemmaId": "ADM_my2ndec4_wf7w",
+      "word": "նարնջագոյն",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2n96s6_f3lk",
+      "lemmaId": "ADM_my2n96s6_f3lk",
+      "word": "Երիկամունք",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2n6p2j_hdg1",
+      "lemmaId": "ADM_my2n6p2j_hdg1",
+      "word": "Սրածայր",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my2n6cen_c7a1",
+      "lemmaId": "ADM_my2n6cen_c7a1",
+      "word": "Սեպ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
       "lexemeId": "ADM_my1v1fd0_jp2l",
       "lemmaId": "ADM_my1v1fd0_jp2l",
       "word": "Կաղին",
