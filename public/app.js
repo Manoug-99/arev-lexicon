@@ -5,6 +5,7 @@ import { renderHangmanGame, renderSpellingGame, renderUnscrambleGame, renderWord
 import { renderAdminLexicon } from './adminLexicon.js';
 import { renderBoggleLab } from './boggleLab.js';
 import { renderCrosswordLab } from './crosswordLab.js';
+import { renderAdvCrosswordLab } from './advCrosswordLab.js';
 import { renderHangmanLab, renderSpellingLab, renderUnscrambleLab, renderWordleLab } from './gameLabs.js';
 import { renderCorpusLab } from './corpusLab.js';
 import { renderTranslator } from './translator.js';
@@ -34,6 +35,7 @@ const TOOL_TITLES = {
   'game-spelling': 'Spelling Quiz',
   'boggle-lab': 'Boggle Level Lab',
   'crossword-lab': 'Crossword Level Lab',
+  'adv-crossword-lab': 'Advanced Crossword Lab',
   'wordle-lab': 'Wordle Level Lab',
   'hangman-lab': 'Hangman Level Lab',
   'unscramble-lab': 'Unscramble Level Lab',
@@ -145,6 +147,52 @@ function toggleSelectWord(item, checked) {
   updateSelectionBadges();
 }
 
+function focusResultsContainer(container) {
+  if (!container) return;
+  if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) {
+    document.activeElement.blur();
+  }
+  const firstRow = $('tbody tr', container);
+  if (firstRow) {
+    $$('tbody tr.kb-active-row', container).forEach((r) => r.classList.remove('kb-active-row'));
+    firstRow.classList.add('kb-active-row');
+    firstRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const link = $('.word-link', firstRow);
+    if (link) link.focus({ preventScroll: true });
+  } else {
+    container.setAttribute('tabindex', '-1');
+    container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    container.focus({ preventScroll: true });
+  }
+}
+
+function buildTableRowHtml(it, idx, { showCheckbox = true, extraCol = null } = {}) {
+  const checked = state.selectedWords.has(it.word) ? 'checked' : '';
+  const rootHtml = it.root
+    ? `<span class="badge badge-ok">${esc(it.root)}</span>`
+    : `<span class="muted" title="Dataset does not provide root data">—</span>`;
+
+  return `
+    <tr data-idx="${idx}">
+      ${showCheckbox ? `<td><input type="checkbox" class="row-select" data-idx="${idx}" ${checked} /></td>` : ''}
+      <td class="word-cell">
+        ${it.lexemeId
+          ? `<button class="word-link" data-lexeme="${esc(it.lexemeId)}">${esc(it.word)}</button>`
+          : esc(it.word)}
+        ${it.isLocalAdded ? '<span class="badge badge-warn" style="margin-left:6px;font-size:10px" title="Local unverified word — publish to GitHub to verify">Unverified</span>' : ''}
+      </td>
+      <td class="mono">${it.length}</td>
+      <td>${it.definition ? esc(it.definition) : '<span class="muted">—</span>'}</td>
+      <td>${rootHtml}</td>
+      <td>${it.grammaticalInfo ? `<span class="badge">${esc(it.grammaticalInfo)}</span>` : '<span class="muted">—</span>'}</td>
+      ${extraCol ? `<td>${extraCol.render(it)}</td>` : ''}
+    </tr>
+  `;
+}
+
+const TABLE_INITIAL_CHUNK = 150;
+const TABLE_STEP_CHUNK = 250;
+
 function renderResultsTable(items, { showCheckbox = true, sortable = false, sortBy = 'alpha', sortDir = 'asc', onSort = null, extraCol = null, emptyQuery = '' } = {}) {
   if (!items || items.length === 0) {
     const cleanQ = String(emptyQuery || '').trim();
@@ -158,36 +206,20 @@ function renderResultsTable(items, { showCheckbox = true, sortable = false, sort
   }
 
   const sortArrow = (col) => (sortable && sortBy === col ? (sortDir === 'asc' ? ' ▲' : ' ▼') : '');
+  const initialCount = Math.min(items.length, TABLE_INITIAL_CHUNK);
+  let rows = '';
+  for (let idx = 0; idx < initialCount; idx++) {
+    rows += buildTableRowHtml(items[idx], idx, { showCheckbox, extraCol });
+  }
 
-  const rows = items.map((it, idx) => {
-    const checked = state.selectedWords.has(it.word) ? 'checked' : '';
-    const rootHtml = it.root
-      ? `<span class="badge badge-ok">${esc(it.root)}</span>`
-      : `<span class="muted" title="Dataset does not provide root data">—</span>`;
-
-    return `
-      <tr data-idx="${idx}">
-        ${showCheckbox ? `<td><input type="checkbox" class="row-select" data-idx="${idx}" ${checked} /></td>` : ''}
-        <td class="word-cell">
-          ${it.lexemeId
-            ? `<button class="word-link" data-lexeme="${esc(it.lexemeId)}">${esc(it.word)}</button>`
-            : esc(it.word)}
-        </td>
-        <td class="mono">${it.length}</td>
-        <td>${it.definition ? esc(it.definition) : '<span class="muted">—</span>'}</td>
-        <td>${rootHtml}</td>
-        <td>${it.grammaticalInfo ? `<span class="badge">${esc(it.grammaticalInfo)}</span>` : '<span class="muted">—</span>'}</td>
-        ${extraCol ? `<td>${extraCol.render(it)}</td>` : ''}
-      </tr>
-    `;
-  }).join('');
+  const hasMore = items.length > initialCount;
 
   return `
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            ${showCheckbox ? `<th style="width:36px"><input type="checkbox" id="selectAllRows" title="Select all visible" /></th>` : ''}
+            ${showCheckbox ? `<th style="width:36px"><input type="checkbox" id="selectAllRows" title="Select all" /></th>` : ''}
             <th class="${sortable ? 'sortable' : ''}" data-sort="alpha">Word${sortArrow('alpha')}</th>
             <th class="${sortable ? 'sortable' : ''}" data-sort="length">Length${sortArrow('length')}</th>
             <th>Definition</th>
@@ -199,32 +231,121 @@ function renderResultsTable(items, { showCheckbox = true, sortable = false, sort
         <tbody>${rows}</tbody>
       </table>
     </div>
+    ${hasMore ? `
+      <div class="toolbar table-chunk-bar" style="margin-top:8px;margin-bottom:0">
+        <span class="muted table-chunk-status" style="font-size:12px">Showing ${initialCount.toLocaleString()} of ${items.length.toLocaleString()} rows</span>
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-secondary btn-sm table-load-more-btn">Load Next ${Math.min(TABLE_STEP_CHUNK, items.length - initialCount)}</button>
+          <button type="button" class="btn btn-ghost btn-sm table-load-all-btn">Load All (${items.length.toLocaleString()})</button>
+        </div>
+      </div>
+    ` : ''}
   `;
 }
 
-function bindTableEvents(container, items, onSort) {
+function bindTableEvents(container, items, onSort, { showCheckbox = true, extraCol = null } = {}) {
+  if (!container) return;
+  let renderedCount = $$('tbody tr', container).length;
+  let chunkObserver = null;
+  let loadingAll = false;
+
+  const tbody = $('tbody', container);
+  const bar = $('.table-chunk-bar', container);
+  const statusEl = $('.table-chunk-status', container);
+  const moreBtn = $('.table-load-more-btn', container);
+  const allBtn = $('.table-load-all-btn', container);
+
+  const appendChunk = (chunkSize = TABLE_STEP_CHUNK) => {
+    if (!tbody || renderedCount >= items.length) {
+      bar?.remove();
+      chunkObserver?.disconnect();
+      return;
+    }
+    const end = Math.min(items.length, renderedCount + chunkSize);
+    let html = '';
+    for (let idx = renderedCount; idx < end; idx++) {
+      html += buildTableRowHtml(items[idx], idx, { showCheckbox, extraCol });
+    }
+    tbody.insertAdjacentHTML('beforeend', html);
+    renderedCount = end;
+
+    if (renderedCount >= items.length) {
+      bar?.remove();
+      chunkObserver?.disconnect();
+    } else if (statusEl && moreBtn) {
+      statusEl.textContent = `Showing ${renderedCount.toLocaleString()} of ${items.length.toLocaleString()} rows`;
+      moreBtn.textContent = `Load Next ${Math.min(TABLE_STEP_CHUNK, items.length - renderedCount)}`;
+    }
+  };
+
+  if (bar && typeof IntersectionObserver !== 'undefined') {
+    chunkObserver = new IntersectionObserver((entries) => {
+      if (entries.some((en) => en.isIntersecting) && !loadingAll) {
+        requestAnimationFrame(() => appendChunk(TABLE_STEP_CHUNK));
+      }
+    }, { rootMargin: '250px' });
+    chunkObserver.observe(bar);
+  }
+
+  moreBtn?.addEventListener('click', () => appendChunk(TABLE_STEP_CHUNK));
+  allBtn?.addEventListener('click', async () => {
+    if (loadingAll) return;
+    loadingAll = true;
+    allBtn.disabled = true;
+    moreBtn && (moreBtn.disabled = true);
+    while (renderedCount < items.length && container.isConnected) {
+      appendChunk(400);
+      if (statusEl) statusEl.textContent = `Loading rows… ${renderedCount.toLocaleString()} / ${items.length.toLocaleString()}`;
+      await new Promise((r) => setTimeout(r, 12));
+    }
+    loadingAll = false;
+  });
+
   const selectAll = $('#selectAllRows', container);
   if (selectAll) {
-    selectAll.addEventListener('change', (e) => {
+    selectAll.addEventListener('change', async (e) => {
       const checked = e.target.checked;
-      $$('.row-select', container).forEach((cb) => {
-        cb.checked = checked;
-        const item = items[Number(cb.dataset.idx)];
-        if (item) toggleSelectWord(item, checked);
-      });
+      $$('.row-select', container).forEach((cb) => { cb.checked = checked; });
+      if (items.length > 1500) {
+        selectAll.disabled = true;
+        for (let i = 0; i < items.length; i++) {
+          const it = items[i];
+          if (checked) state.selectedWords.set(it.word, it);
+          else state.selectedWords.delete(it.word);
+          if (i > 0 && i % 2000 === 0) {
+            updateSelectionBadges();
+            await new Promise((r) => setTimeout(r, 0));
+          }
+        }
+        selectAll.disabled = false;
+      } else {
+        for (let i = 0; i < items.length; i++) {
+          const it = items[i];
+          if (checked) state.selectedWords.set(it.word, it);
+          else state.selectedWords.delete(it.word);
+        }
+      }
+      updateSelectionBadges();
     });
   }
 
-  $$('.row-select', container).forEach((cb) => {
-    cb.addEventListener('change', (e) => {
-      const item = items[Number(cb.dataset.idx)];
-      if (item) toggleSelectWord(item, e.target.checked);
+  // Delegated row-select & word-link handlers (O(1) listeners regardless of row count)
+  if (container.dataset.delegated !== '1') {
+    container.dataset.delegated = '1';
+    container.addEventListener('change', (e) => {
+      const cb = e.target.closest?.('.row-select');
+      if (!cb) return;
+      const list = container._boundItems || [];
+      const item = list[Number(cb.dataset.idx)];
+      if (item) toggleSelectWord(item, cb.checked);
     });
-  });
-
-  $$('.word-link', container).forEach((btn) => {
-    btn.addEventListener('click', () => openLexemeModal(btn.dataset.lexeme));
-  });
+    container.addEventListener('click', (e) => {
+      const btn = e.target.closest?.('.word-link[data-lexeme]');
+      if (!btn) return;
+      openLexemeModal(btn.dataset.lexeme);
+    });
+  }
+  container._boundItems = items;
 
   if (onSort) {
     $$('th.sortable', container).forEach((th) => {
@@ -447,7 +568,7 @@ async function renderExplorer() {
       <div class="form-grid">
         <div class="field">
           <label>Search Query</label>
-          <input type="text" id="exQuery" value="${esc(preQuery)}" placeholder="բառ…" />
+          <input type="text" id="exQuery" enterkeyhint="search" value="${esc(preQuery)}" placeholder="բառ…" />
         </div>
         <div class="field">
           <label>Match Mode</label>
@@ -499,16 +620,6 @@ async function renderExplorer() {
           <label>Exclude Pattern</label>
           <input type="text" id="exExcPat" placeholder="e.g. չ" />
         </div>
-        <div class="field">
-          <label>Results Per Page</label>
-          <select id="exPageSize">
-            <option value="50" selected>50</option>
-            <option value="100">100</option>
-            <option value="250">250</option>
-            <option value="500">500</option>
-            <option value="0">All (No Cap)</option>
-          </select>
-        </div>
       </div>
 
       <div class="toolbar" style="margin-top:8px;margin-bottom:0">
@@ -544,7 +655,7 @@ async function renderExplorer() {
       .filter((c) => c.position > 0 && c.letter);
   }
 
-  async function runSearch(newPage = 1) {
+  async function runSearch(newPage = 1, shouldFocus = false) {
     page = newPage;
     const payload = {
       dataset: state.dataset,
@@ -566,8 +677,8 @@ async function renderExplorer() {
       sortBy,
       sortDir,
       page,
-      pageSize: Number($('#exPageSize').value),
-      unlimited: $('#exPageSize').value === '0'
+      pageSize: 0,
+      unlimited: true
     };
 
     $('#exResults').innerHTML = '<p class="muted">Searching…</p>';
@@ -591,7 +702,8 @@ async function renderExplorer() {
     bindTableEvents($('#exResults'), data.results, (col) => {
       if (sortBy === col) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
       else { sortBy = col; sortDir = 'asc'; }
-      runSearch(1);
+      $('#exResults').innerHTML = '<p class="muted">Sorting…</p>';
+      requestAnimationFrame(() => runSearch(1));
     });
 
     $('#exPagination').innerHTML = data.totalPages > 1 ? `
@@ -603,14 +715,20 @@ async function renderExplorer() {
     ` : '';
     if ($('#prevPageBtn')) $('#prevPageBtn').addEventListener('click', () => runSearch(page - 1));
     if ($('#nextPageBtn')) $('#nextPageBtn').addEventListener('click', () => runSearch(page + 1));
+
+    if (shouldFocus) {
+      focusResultsContainer($('#exResults'));
+    }
   }
 
   $('#explorerForm').addEventListener('submit', (e) => {
     e.preventDefault();
-    runSearch(1);
+    runSearch(1, true);
   });
   $('#exReset').addEventListener('click', () => setTimeout(() => runSearch(1), 10));
-  runSearch(1);
+  const autoFocusOnLoad = Boolean(state.explorerFocusResults || preQuery);
+  state.explorerFocusResults = false;
+  runSearch(1, autoFocusOnLoad);
 }
 
 async function renderLengthGenerator() {
@@ -668,16 +786,11 @@ async function renderLengthGenerator() {
             <option value="length">Length</option>
           </select>
         </div>
-        <div class="field">
-          <label>Result Limit</label>
-          <input type="number" id="lgLimit" min="1" value="100" />
-        </div>
       </div>
       <div class="toolbar" style="margin-bottom:0">
         <div class="toolbar-group checkbox-row">
           <label><input type="checkbox" id="lgSingle" checked /> Single-word entries only</label>
           <label><input type="checkbox" id="lgDedup" /> Exclude duplicate words</label>
-          <label><input type="checkbox" id="lgUnlimited" /> Remove maximum results cap</label>
         </div>
         <button type="submit" class="btn btn-primary">Generate Words</button>
       </div>
@@ -710,8 +823,8 @@ async function renderLengthGenerator() {
         sortBy: $('#lgSort').value,
         singleWordOnly: $('#lgSingle').checked,
         dedup: $('#lgDedup').checked,
-        pageSize: $('#lgUnlimited').checked ? 0 : (Number($('#lgLimit').value) || 100),
-        unlimited: $('#lgUnlimited').checked
+        pageSize: 0,
+        unlimited: true
       })
     });
     setCurrentResults(data.results);
@@ -766,8 +879,6 @@ async function renderPatternSearch() {
       <div class="toolbar" style="margin-bottom:0">
         <div class="toolbar-group checkbox-row">
           <label><input type="checkbox" id="patSingle" checked /> Single-word entries only</label>
-          <label><input type="checkbox" id="patUnlimited" /> Remove maximum results cap</label>
-          <label>Limit <input type="number" id="patLimit" min="1" value="300" style="width:82px;margin-left:4px" /></label>
         </div>
         <button type="submit" class="btn btn-primary">Search Patterns</button>
       </div>
@@ -802,8 +913,8 @@ async function renderPatternSearch() {
         excludePatterns,
         partOfSpeech: $('#patPos').value,
         singleWordOnly: $('#patSingle').checked,
-        limit: Number($('#patLimit').value) || 300,
-        unlimited: $('#patUnlimited').checked
+        limit: 0,
+        unlimited: true
       })
     });
     setCurrentResults(data.results);
@@ -864,10 +975,7 @@ async function renderSubwordsAndAnagrams() {
         </div>
       </div>
       <div class="toolbar" style="margin-bottom:0">
-        <div class="toolbar-group checkbox-row">
-          <label><input type="checkbox" id="saUnlimited" /> Remove maximum results cap</label>
-          <label>Limit <input type="number" id="saLimit" min="1" value="300" style="width:82px;margin-left:4px" /></label>
-        </div>
+        <div class="toolbar-group"></div>
         <button type="submit" class="btn btn-primary">Find Words</button>
       </div>
     </form>
@@ -882,8 +990,8 @@ async function renderSubwordsAndAnagrams() {
     const minLength = Number($('#saMin').value) || 2;
     const maxLength = Number($('#saMax').value) || 15;
     const partOfSpeech = $('#saPos').value;
-    const limit = Number($('#saLimit').value) || 300;
-    const unlimited = $('#saUnlimited').checked;
+    const limit = 0;
+    const unlimited = true;
 
     let data;
     if (mode === 'contiguous') {
@@ -1142,27 +1250,18 @@ async function renderBrowser() {
     <div class="pagination" id="brPagination"></div>
   `;
 
-  let brPageSize = 60;
   let brPos = '';
   let brDedup = false;
 
   async function load(newPage = 1) {
     page = newPage;
-    const unlimited = brPageSize === 0;
-    const data = await api(`/api/browse?dataset=${state.dataset}&scope=${state.scope}&letter=${encodeURIComponent(activeLetter)}&partOfSpeech=${encodeURIComponent(brPos)}&dedup=${brDedup}&page=${page}&pageSize=${brPageSize}&unlimited=${unlimited}`);
+    const data = await api(`/api/browse?dataset=${state.dataset}&scope=${state.scope}&letter=${encodeURIComponent(activeLetter)}&partOfSpeech=${encodeURIComponent(brPos)}&dedup=${brDedup}&page=1&pageSize=0&unlimited=true`);
     setCurrentResults(data.results);
     $('#brMeta').innerHTML = `
       <span><strong>${data.total.toLocaleString()}</strong> entries starting with <strong>${esc(activeLetter)}</strong></span>
       <div class="toolbar-group checkbox-row">
         <label><input type="checkbox" id="brDedupCheck" ${brDedup ? 'checked' : ''} /> Exclude duplicates</label>
         <select id="brPosSelect">${posOptionsHtml(brPos)}</select>
-        <label class="muted" style="font-size:12px">Per page</label>
-        <select id="brSizeSelect">
-          <option value="60" ${brPageSize === 60 ? 'selected' : ''}>60</option>
-          <option value="150" ${brPageSize === 150 ? 'selected' : ''}>150</option>
-          <option value="300" ${brPageSize === 300 ? 'selected' : ''}>300</option>
-          <option value="0" ${brPageSize === 0 ? 'selected' : ''}>All (No Cap)</option>
-        </select>
       </div>
     `;
     $('#brDedupCheck').addEventListener('change', (e) => {
@@ -1171,10 +1270,6 @@ async function renderBrowser() {
     });
     $('#brPosSelect').addEventListener('change', (e) => {
       brPos = e.target.value;
-      load(1);
-    });
-    $('#brSizeSelect').addEventListener('change', (e) => {
-      brPageSize = Number(e.target.value);
       load(1);
     });
     enhanceControls($('#brMeta'));
@@ -1219,9 +1314,7 @@ async function renderRandom() {
         </div>
       </div>
       <div class="toolbar" style="margin-bottom:0">
-        <div class="checkbox-row">
-          <label><input type="checkbox" id="rndUnlimited" /> Remove 200-word cap</label>
-        </div>
+        <div class="checkbox-row"></div>
         <button type="submit" class="btn btn-primary">Generate Random Words</button>
       </div>
     </form>
@@ -1237,7 +1330,7 @@ async function renderRandom() {
       minLength: $('#rndMin').value,
       maxLength: $('#rndMax').value,
       partOfSpeech: $('#rndPos').value,
-      unlimited: $('#rndUnlimited').checked
+      unlimited: 'true'
     });
     const data = await api(`/api/random?${qs}`);
     setCurrentResults(data.results);
@@ -1551,6 +1644,7 @@ const SHORTCUT_LABELS = {
   statistics: 'Lexicon Statistics',
   'boggle-lab': 'Boggle Level Lab',
   'crossword-lab': 'Crossword Level Lab',
+  'adv-crossword-lab': 'Advanced Crossword Lab',
   'wordle-lab': 'Wordle Level Lab',
   'hangman-lab': 'Hangman Level Lab',
   'unscramble-lab': 'Unscramble Level Lab',
@@ -1793,11 +1887,12 @@ const VIEW_RENDERERS = {
   'game-spelling': (ws) => renderSpellingGame(ws || $('#workspace'), { api, state }),
   'boggle-lab': (ws) => renderBoggleLab(ws || $('#workspace'), { state, posOptionsHtml, enhanceControls, setCurrentResults }),
   'crossword-lab': (ws) => renderCrosswordLab(ws || $('#workspace'), { state, posOptionsHtml, enhanceControls, setCurrentResults }),
+  'adv-crossword-lab': (ws) => renderAdvCrosswordLab(ws || $('#workspace'), { state, posOptionsHtml, enhanceControls, setCurrentResults }),
   'wordle-lab': (ws) => renderWordleLab(ws || $('#workspace'), { state, posOptionsHtml, enhanceControls, setCurrentResults }),
   'hangman-lab': (ws) => renderHangmanLab(ws || $('#workspace'), { state, posOptionsHtml, enhanceControls, setCurrentResults }),
   'unscramble-lab': (ws) => renderUnscrambleLab(ws || $('#workspace'), { state, posOptionsHtml, enhanceControls, setCurrentResults }),
   'spelling-lab': (ws) => renderSpellingLab(ws || $('#workspace'), { state, posOptionsHtml, enhanceControls, setCurrentResults }),
-  'admin-lexicon': (ws) => renderAdminLexicon(ws || $('#workspace'), { state, posOptionsHtml, enhanceSelects: enhanceControls }),
+  'admin-lexicon': (ws) => renderAdminLexicon(ws || $('#workspace'), { state, posOptionsHtml, enhanceSelects: enhanceControls, updateSelectionBadges, openExportDrawer }),
   shortcuts: () => renderShortcuts(),
   about: () => renderAbout()
 };
@@ -2020,6 +2115,7 @@ async function navigate(view, { forceRefresh = false } = {}) {
   $('#sidebarBackdrop')?.classList.add('hidden');
   document.body.classList.remove('sidebar-open');
 
+  if (view === 'admin-lexicon') forceRefresh = true;
   if (!forceRefresh && tabCache.has(view)) {
     const cached = tabCache.get(view);
     ws.replaceChildren(...cached.nodes);
@@ -2059,8 +2155,14 @@ function refreshExportPreview() {
   const items = getExportItems();
   const format = $('#exportFormat').value;
   const dedup = $('#exportDedup').checked;
-  const { text } = formatExportData(items, format, dedup);
-  $('#exportPreview').value = text;
+  const PREVIEW_CAP = 250;
+  if (items.length > PREVIEW_CAP) {
+    const { text } = formatExportData(items.slice(0, PREVIEW_CAP), format, dedup);
+    $('#exportPreview').value = `${text}\n\n/* Previewing first ${PREVIEW_CAP} of ${items.length.toLocaleString()} items. Copy & Download include all ${items.length.toLocaleString()} items. */`;
+  } else {
+    const { text } = formatExportData(items, format, dedup);
+    $('#exportPreview').value = text;
+  }
 }
 
 function openExportDrawer() {
@@ -2195,7 +2297,9 @@ async function init() {
   // Global search
   $('#globalSearchForm').addEventListener('submit', (e) => {
     e.preventDefault();
+    $('#globalSearchInput')?.blur();
     state.explorerPrefill = $('#globalSearchInput').value.trim();
+    state.explorerFocusResults = true;
     navigate('explorer', { forceRefresh: true });
   });
 
@@ -2308,6 +2412,7 @@ async function init() {
     });
     saveAdminOverrides(nextOv);
     delete state.statsCache[state.dataset];
+    clearTabCache('admin-lexicon');
     return true;
   };
 
@@ -2607,7 +2712,7 @@ async function init() {
     }
 
     if (isTyping || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (state.view.startsWith('game-') || state.view === 'crossword-lab') return;
+    if (state.view.startsWith('game-') || state.view === 'crossword-lab' || state.view === 'adv-crossword-lab') return;
 
     if (gPending) {
       gPending = false;

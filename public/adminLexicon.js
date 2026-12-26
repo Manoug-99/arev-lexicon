@@ -9,7 +9,7 @@ function esc(str) {
   return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-export async function renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSelects }) {
+export async function renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSelects, updateSelectionBadges, openExportDrawer }) {
   const ds = await ensureLemmas(state.dataset);
   const ov = getAdminOverrides();
 
@@ -106,8 +106,9 @@ export async function renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSel
     <div class="panel">
       <h3 class="panel-title">Search, Edit &amp; Remove Existing Words</h3>
       <form class="toolbar" id="admSearchForm">
-        <input type="text" id="admQuery" placeholder="Search word or definition…" style="flex:1;min-width:200px" />
+        <input type="text" id="admQuery" enterkeyhint="search" placeholder="Search word or definition…" style="flex:1;min-width:200px" />
         <div class="toolbar-group checkbox-row">
+          <label><input type="checkbox" id="admFilterLocalOnly" /> Added / Unverified Only</label>
           <label><input type="checkbox" id="admFilterNoGrammar" /> Unspecified Grammar</label>
           <label><input type="checkbox" id="admFilterNoGloss" /> Unspecified Gloss</label>
         </div>
@@ -163,15 +164,29 @@ export async function renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSel
 
   const changesEl = $('#admChangesList', ws);
   if (changesRows.length === 0) {
-    changesEl.innerHTML = `<p class="muted" style="margin:0">No admin edits yet.</p>`;
+    changesEl.innerHTML = `<p class="muted" style="margin:0">No local unverified edits yet.</p>`;
   } else {
     changesEl.innerHTML = `
-      <div class="table-wrap" style="max-height:240px;overflow-y:auto">
+      <div class="toolbar" style="margin-bottom:8px">
+        <div class="toolbar-group">
+          <label class="checkbox-label"><input type="checkbox" id="admChgSelectAll" /> <span>Select All</span></label>
+          <button type="button" class="btn btn-ghost btn-sm" id="admChgSelAdded">Select Added</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="admChgSelEdited">Select Edited</button>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-secondary btn-sm" id="admChgBasketBtn">Send to Export</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="admChgExportJsonBtn">Export JSON</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="admChgExportTxtBtn">Export TXT</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="admChgUndoSelBtn" style="color:var(--err)">Undo Selected</button>
+        </div>
+      </div>
+      <div class="table-wrap" style="max-height:260px;overflow:auto">
         <table>
-          <thead><tr><th>Action</th><th>Word / ID</th><th>Details</th><th>Revert</th></tr></thead>
+          <thead><tr><th style="width:32px"></th><th>Action</th><th>Word / ID</th><th>Details</th><th>Revert</th></tr></thead>
           <tbody>
-            ${changesRows.map((c) => `
+            ${changesRows.map((c, idx) => `
               <tr style="${c.warnRow ? 'background:var(--warn-soft)' : ''}">
+                <td><input type="checkbox" class="adm-chg-cb" data-idx="${idx}" /></td>
                 <td><span class="badge ${c.badge}">${c.kind}</span></td>
                 <td class="word-cell">${esc(c.word)}</td>
                 <td>${esc(c.detail)}</td>
@@ -182,6 +197,58 @@ export async function renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSel
         </table>
       </div>
     `;
+    enhanceSelects(changesEl);
+
+    const getSelectedChanges = () => $$('.adm-chg-cb:checked', changesEl).map((cb) => changesRows[Number(cb.dataset.idx)]).filter(Boolean);
+
+    $('#admChgSelectAll', changesEl)?.addEventListener('change', (e) => {
+      $$('.adm-chg-cb', changesEl).forEach((cb) => { cb.checked = e.target.checked; });
+    });
+    $('#admChgSelAdded', changesEl)?.addEventListener('click', () => {
+      $$('.adm-chg-cb', changesEl).forEach((cb) => {
+        const row = changesRows[Number(cb.dataset.idx)];
+        cb.checked = Boolean(row && row.kind.startsWith('ADDED'));
+      });
+    });
+    $('#admChgSelEdited', changesEl)?.addEventListener('click', () => {
+      $$('.adm-chg-cb', changesEl).forEach((cb) => {
+        const row = changesRows[Number(cb.dataset.idx)];
+        cb.checked = Boolean(row && row.kind.startsWith('EDITED'));
+      });
+    });
+    $('#admChgBasketBtn', changesEl)?.addEventListener('click', () => {
+      const sel = getSelectedChanges();
+      if (!sel.length) return;
+      for (const c of sel) {
+        if (!c.word || c.kind === 'REMOVED') continue;
+        state.selectedWords.set(c.word, { word: c.word, length: Array.from(c.word).length, root: null });
+      }
+      if (updateSelectionBadges) updateSelectionBadges();
+      if (openExportDrawer) openExportDrawer();
+    });
+    $('#admChgExportJsonBtn', changesEl)?.addEventListener('click', () => {
+      const sel = getSelectedChanges();
+      const target = sel.length ? sel : changesRows;
+      downloadTextFile('arev-changes-selected.json', JSON.stringify(target, null, 2), 'application/json;charset=utf-8');
+    });
+    $('#admChgExportTxtBtn', changesEl)?.addEventListener('click', () => {
+      const sel = getSelectedChanges();
+      const target = sel.length ? sel : changesRows;
+      downloadTextFile('arev-changes-selected.txt', target.map((c) => c.word).join('\n'), 'text/plain;charset=utf-8');
+    });
+    $('#admChgUndoSelBtn', changesEl)?.addEventListener('click', () => {
+      const sel = getSelectedChanges();
+      if (!sel.length) return;
+      const nextOv = getAdminOverrides();
+      for (const c of sel) {
+        if (c.kind.startsWith('ADDED')) nextOv.added = nextOv.added.filter((a) => a.lemmaId !== c.id);
+        else if (c.kind.startsWith('EDITED')) delete nextOv.edited[c.id];
+        else nextOv.deleted = nextOv.deleted.filter((d) => d !== c.id);
+      }
+      saveAdminOverrides(nextOv);
+      renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSelects, updateSelectionBadges, openExportDrawer });
+    });
+
     $$('.adm-undo', changesEl).forEach((btn) => {
       btn.addEventListener('click', () => {
         const nextOv = getAdminOverrides();
@@ -191,14 +258,14 @@ export async function renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSel
         else if (kind === 'EDITED') delete nextOv.edited[id];
         else if (kind === 'REMOVED') nextOv.deleted = nextOv.deleted.filter((d) => d !== id);
         saveAdminOverrides(nextOv);
-        renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSelects });
+        renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSelects, updateSelectionBadges, openExportDrawer });
       });
     });
   }
 
   $('#admResetBtn', ws).addEventListener('click', () => {
     saveAdminOverrides({ added: [], edited: {}, deleted: [] });
-    renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSelects });
+    renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSelects, updateSelectionBadges, openExportDrawer });
   });
 
   // Publish local overrides directly to GitHub (public/data/lexicon-overrides.json)
@@ -503,7 +570,7 @@ export async function renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSel
       });
       saveAdminOverrides(nextOv);
       sessionStorage.setItem('arev_bulk_msg', `${label}: ${listToCommit.length} added, ${updatesToApply.length} updated.`);
-      renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSelects });
+      renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSelects, updateSelectionBadges, openExportDrawer });
     };
 
     $('#admCommitNewBtn', previewEl)?.addEventListener('click', () => commitList(newItems, [], 'Added only new'));
@@ -531,7 +598,7 @@ export async function renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSel
     const existingList = ds.lemmas.filter((l) => l.norm === norm);
     if (existingList.length === 0) {
       const nextOv = getAdminOverrides();
-      const id = 'ADM_' + Date.now().toString(36);
+      const id = 'ADM_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
       nextOv.added.unshift({
         lexemeId: id,
         lemmaId: id,
@@ -543,7 +610,7 @@ export async function renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSel
         numWordForms: 1
       });
       saveAdminOverrides(nextOv);
-      renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSelects });
+      renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSelects, updateSelectionBadges, openExportDrawer });
       return;
     }
 
@@ -587,68 +654,205 @@ export async function renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSel
         definition: mergedDef || null
       };
       saveAdminOverrides(nextOv);
-      renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSelects });
+      renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSelects, updateSelectionBadges, openExportDrawer });
     });
 
     $('#admSingleAddSepBtn', prev).addEventListener('click', () => {
       const nextOv = getAdminOverrides();
-      const id = 'ADM_' + Date.now().toString(36);
+      const id = 'ADM_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
       nextOv.added.unshift({
         lexemeId: id, lemmaId: id, word,
         partOfSpeech: inPos, lemmaType: inType, definition: inDef, displayString: inDisp, numWordForms: 1
       });
       saveAdminOverrides(nextOv);
-      renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSelects });
+      renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSelects, updateSelectionBadges, openExportDrawer });
     });
 
     $('#admSingleCancelBtn', prev).addEventListener('click', () => { prev.innerHTML = ''; });
   });
 
-  function renderResults(q = '') {
+  let admPage = 1;
+
+  function renderResults(q = '', page = 1) {
+    admPage = page;
     const query = q.trim().toLowerCase();
+    const onlyLocal = $('#admFilterLocalOnly', ws)?.checked;
     const onlyNoGrammar = $('#admFilterNoGrammar', ws)?.checked;
     const onlyNoGloss = $('#admFilterNoGloss', ws)?.checked;
+    const pageSize = 0;
 
-    const matches = ds.lemmas.filter((lm) => {
+    const filtered = ds.lemmas.filter((lm) => {
+      if (onlyLocal && !lm.isLocalAdded && !lm.isLocalEdited) return false;
       if (onlyNoGrammar && lm.partOfSpeech) return false;
       if (onlyNoGloss && lm.definition) return false;
       if (query && !lm.word.toLowerCase().includes(query) && !(lm.definition || '').toLowerCase().includes(query)) return false;
       return true;
-    }).slice(0, 60);
+    });
+    // Prioritize local unverified additions/edits at the top so they are always easy to see
+    filtered.sort((a, b) => ((b.isLocalAdded ? 2 : b.isLocalEdited ? 1 : 0) - (a.isLocalAdded ? 2 : a.isLocalEdited ? 1 : 0)));
 
-    $('#admList', ws).innerHTML = `
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Word</th><th>Grammar</th><th>Type</th><th>Definition</th><th>Actions</th></tr></thead>
-          <tbody>
-            ${matches.map((lm) => `
-              <tr data-lid="${esc(lm.lemmaId)}">
-                <td><input type="text" class="adm-w armenian-serif" value="${esc(lm.word)}" style="width:140px" /></td>
-                <td><select class="adm-p">${posOptionsHtml(lm.partOfSpeech)}</select></td>
-                <td>
-                  <select class="adm-t">
-                    <option value="NOMINAL" ${lm.lemmaType === 'NOMINAL' ? 'selected' : ''}>NOMINAL</option>
-                    <option value="VERBAL" ${lm.lemmaType === 'VERBAL' ? 'selected' : ''}>VERBAL</option>
-                    <option value="UNINFLECTED" ${lm.lemmaType === 'UNINFLECTED' ? 'selected' : ''}>UNINFLECTED</option>
-                  </select>
-                </td>
-                <td><input type="text" class="adm-d" value="${esc(lm.definition || '')}" style="width:200px" /></td>
-                <td class="toolbar-group">
-                  <button type="button" class="btn btn-primary btn-sm adm-save">Save</button>
-                  <button type="button" class="btn btn-ghost btn-sm adm-del" style="color:var(--err)">Remove</button>
-                </td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-      </div>
+    const total = filtered.length;
+    const totalPages = pageSize > 0 ? Math.max(1, Math.ceil(total / pageSize)) : 1;
+    const safePage = Math.max(1, Math.min(admPage, totalPages));
+    admPage = safePage;
+    const startIdx = pageSize > 0 ? (safePage - 1) * pageSize : 0;
+    const matches = pageSize > 0 ? filtered.slice(startIdx, startIdx + pageSize) : filtered;
+
+    const ADM_INITIAL = 60;
+    const ADM_STEP = 60;
+    const selectedAdmIndices = new Set();
+    const buildAdmRow = (lm, idx) => `
+      <tr data-lid="${esc(lm.lemmaId)}" data-idx="${idx}">
+        <td><input type="checkbox" class="adm-row-cb" data-idx="${idx}" ${selectedAdmIndices.has(idx) ? 'checked' : ''} /></td>
+        <td>
+          <input type="text" class="adm-w armenian-serif" value="${esc(lm.word)}" style="width:140px" />
+          ${lm.isLocalAdded ? '<span class="badge badge-warn" style="margin-left:4px;font-size:10px">Unverified</span>' : ''}
+        </td>
+        <td><select class="adm-p">${posOptionsHtml(lm.partOfSpeech)}</select></td>
+        <td>
+          <select class="adm-t">
+            <option value="NOMINAL" ${lm.lemmaType === 'NOMINAL' ? 'selected' : ''}>NOMINAL</option>
+            <option value="VERBAL" ${lm.lemmaType === 'VERBAL' ? 'selected' : ''}>VERBAL</option>
+            <option value="UNINFLECTED" ${lm.lemmaType === 'UNINFLECTED' ? 'selected' : ''}>UNINFLECTED</option>
+          </select>
+        </td>
+        <td><input type="text" class="adm-d" value="${esc(lm.definition || '')}" style="width:200px" /></td>
+        <td class="toolbar-group">
+          <button type="button" class="btn btn-primary btn-sm adm-save">Save</button>
+          <button type="button" class="btn btn-ghost btn-sm adm-del" style="color:var(--err)">Remove</button>
+        </td>
+      </tr>
     `;
 
-    enhanceSelects($('#admList', ws));
+    const initCount = Math.min(matches.length, ADM_INITIAL);
+    let initRowsHtml = '';
+    for (let i = 0; i < initCount; i++) initRowsHtml += buildAdmRow(matches[i], i);
 
-    $$('.adm-save', ws).forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const row = btn.closest('tr');
+    const listEl = $('#admList', ws);
+    listEl.innerHTML = `
+      <div class="toolbar" style="margin-bottom:8px">
+        <div class="toolbar-group">
+          <label class="checkbox-label"><input type="checkbox" id="admListSelectAll" /> <span>Select All (${matches.length.toLocaleString()})</span></label>
+          <span class="muted" style="font-size:12px">Showing ${total === 0 ? 0 : startIdx + 1}–${startIdx + matches.length} of ${total.toLocaleString()}</span>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-secondary btn-sm" id="admListBasketBtn">Send Selected to Export</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="admListExportJsonBtn">Export Selected JSON</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="admListExportTxtBtn">Export Selected TXT</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="admListDelSelBtn" style="color:var(--err)">Remove Selected</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:32px"></th><th>Word</th><th>Grammar</th><th>Type</th><th>Definition</th><th>Actions</th></tr></thead>
+          <tbody>${initRowsHtml}</tbody>
+        </table>
+      </div>
+      ${matches.length > initCount ? `
+        <div class="toolbar adm-chunk-bar" style="margin-top:8px;margin-bottom:0">
+          <span class="muted adm-chunk-status" style="font-size:12px">Rendered ${initCount} of ${matches.length} rows on page…</span>
+          <button type="button" class="btn btn-secondary btn-sm adm-load-more-btn">Load Next ${Math.min(ADM_STEP, matches.length - initCount)}</button>
+        </div>
+      ` : ''}
+    `;
+
+    enhanceSelects(listEl);
+
+    let admRendered = initCount;
+    const admTbody = $('tbody', listEl);
+    const admBar = $('.adm-chunk-bar', listEl);
+    const admStatus = $('.adm-chunk-status', listEl);
+    const admMoreBtn = $('.adm-load-more-btn', listEl);
+    let admObserver = null;
+
+    const appendAdmChunk = () => {
+      if (!admTbody || admRendered >= matches.length) {
+        admBar?.remove();
+        admObserver?.disconnect();
+        return;
+      }
+      const end = Math.min(matches.length, admRendered + ADM_STEP);
+      let html = '';
+      for (let i = admRendered; i < end; i++) html += buildAdmRow(matches[i], i);
+      const startRowCount = admTbody.children.length;
+      admTbody.insertAdjacentHTML('beforeend', html);
+      for (let r = startRowCount; r < admTbody.children.length; r++) {
+        enhanceSelects(admTbody.children[r]);
+      }
+      admRendered = end;
+      if (admRendered >= matches.length) {
+        admBar?.remove();
+        admObserver?.disconnect();
+      } else if (admStatus && admMoreBtn) {
+        admStatus.textContent = `Rendered ${admRendered} of ${matches.length} rows on page…`;
+        admMoreBtn.textContent = `Load Next ${Math.min(ADM_STEP, matches.length - admRendered)}`;
+      }
+    };
+
+    if (admBar && typeof IntersectionObserver !== 'undefined') {
+      admObserver = new IntersectionObserver((entries) => {
+        if (entries.some((en) => en.isIntersecting)) requestAnimationFrame(appendAdmChunk);
+      }, { rootMargin: '250px' });
+      admObserver.observe(admBar);
+    }
+    admMoreBtn?.addEventListener('click', appendAdmChunk);
+
+    const getSelectedRows = () => Array.from(selectedAdmIndices, (i) => matches[i]).filter(Boolean);
+
+    $('#admListSelectAll', ws)?.addEventListener('change', (e) => {
+      const checked = e.target.checked;
+      selectedAdmIndices.clear();
+      if (checked) {
+        for (let i = 0; i < matches.length; i++) selectedAdmIndices.add(i);
+      }
+      $$('.adm-row-cb', ws).forEach((cb) => { cb.checked = checked; });
+    });
+
+    admTbody?.addEventListener('change', (e) => {
+      const cb = e.target.closest?.('.adm-row-cb');
+      if (!cb) return;
+      const idx = Number(cb.dataset.idx);
+      if (cb.checked) selectedAdmIndices.add(idx);
+      else selectedAdmIndices.delete(idx);
+      const allCb = $('#admListSelectAll', ws);
+      if (allCb) allCb.checked = selectedAdmIndices.size === matches.length && matches.length > 0;
+    });
+    $('#admListBasketBtn', ws)?.addEventListener('click', () => {
+      const sel = getSelectedRows();
+      if (!sel.length) return;
+      for (const lm of sel) {
+        state.selectedWords.set(lm.word, { word: lm.word, length: lm.length, partOfSpeech: lm.partOfSpeech, definition: lm.definition, root: null });
+      }
+      if (updateSelectionBadges) updateSelectionBadges();
+      if (openExportDrawer) openExportDrawer();
+    });
+    $('#admListExportJsonBtn', ws)?.addEventListener('click', () => {
+      const sel = getSelectedRows();
+      if (!sel.length) return;
+      const out = sel.map((lm) => ({ word: lm.word, partOfSpeech: lm.partOfSpeech, lemmaType: lm.lemmaType, definition: lm.definition, unverified: Boolean(lm.isLocalAdded) }));
+      downloadTextFile('arev-selected-words.json', JSON.stringify(out, null, 2), 'application/json;charset=utf-8');
+    });
+    $('#admListExportTxtBtn', ws)?.addEventListener('click', () => {
+      const sel = getSelectedRows();
+      if (!sel.length) return;
+      downloadTextFile('arev-selected-words.txt', sel.map((lm) => lm.word).join('\n'), 'text/plain;charset=utf-8');
+    });
+    $('#admListDelSelBtn', ws)?.addEventListener('click', () => {
+      const sel = getSelectedRows();
+      if (!sel.length) return;
+      const nextOv = getAdminOverrides();
+      for (const lm of sel) {
+        if (!nextOv.deleted.includes(lm.lemmaId)) nextOv.deleted.push(lm.lemmaId);
+      }
+      saveAdminOverrides(nextOv);
+      renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSelects, updateSelectionBadges, openExportDrawer });
+    });
+
+    // Delegated save & remove handlers for chunked rows
+    admTbody?.addEventListener('click', (e) => {
+      const saveBtn = e.target.closest?.('.adm-save');
+      if (saveBtn) {
+        const row = saveBtn.closest('tr');
         const lid = row.dataset.lid;
         const nextOv = getAdminOverrides();
         nextOv.edited[lid] = {
@@ -658,27 +862,49 @@ export async function renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSel
           definition: $('.adm-d', row).value.trim() || null
         };
         saveAdminOverrides(nextOv);
-        renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSelects });
-      });
-    });
-
-    $$('.adm-del', ws).forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const lid = btn.closest('tr').dataset.lid;
+        renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSelects, updateSelectionBadges, openExportDrawer });
+        return;
+      }
+      const delBtn = e.target.closest?.('.adm-del');
+      if (delBtn) {
+        const lid = delBtn.closest('tr').dataset.lid;
         const nextOv = getAdminOverrides();
         if (!nextOv.deleted.includes(lid)) nextOv.deleted.push(lid);
         saveAdminOverrides(nextOv);
-        renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSelects });
-      });
+        renderAdminLexicon(ws, { state, posOptionsHtml, enhanceSelects, updateSelectionBadges, openExportDrawer });
+      }
     });
+
+    if (totalPages > 1) {
+      const pag = document.createElement('div');
+      pag.className = 'pagination';
+      pag.innerHTML = `
+        <span>Page ${safePage} of ${totalPages}</span>
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-secondary btn-sm" id="admPrevPage" ${safePage <= 1 ? 'disabled' : ''}>Previous</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="admNextPage" ${safePage >= totalPages ? 'disabled' : ''}>Next</button>
+        </div>
+      `;
+      $('#admList', ws).appendChild(pag);
+      $('#admPrevPage', pag)?.addEventListener('click', () => renderResults($('#admQuery', ws).value, safePage - 1));
+      $('#admNextPage', pag)?.addEventListener('click', () => renderResults($('#admQuery', ws).value, safePage + 1));
+    }
   }
 
   $('#admSearchForm', ws).addEventListener('submit', (e) => {
     e.preventDefault();
-    renderResults($('#admQuery', ws).value);
+    $('#admQuery', ws)?.blur();
+    renderResults($('#admQuery', ws).value, 1);
+    const listEl = $('#admList', ws);
+    if (listEl) {
+      listEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const firstRow = $('tbody tr', listEl);
+      if (firstRow) $('.adm-w', firstRow)?.focus({ preventScroll: true });
+    }
   });
-  $('#admFilterNoGrammar', ws).addEventListener('change', () => renderResults($('#admQuery', ws).value));
-  $('#admFilterNoGloss', ws).addEventListener('change', () => renderResults($('#admQuery', ws).value));
+  $('#admFilterLocalOnly', ws).addEventListener('change', () => renderResults($('#admQuery', ws).value, 1));
+  $('#admFilterNoGrammar', ws).addEventListener('change', () => renderResults($('#admQuery', ws).value, 1));
+  $('#admFilterNoGloss', ws).addEventListener('change', () => renderResults($('#admQuery', ws).value, 1));
 
   const initialQuery = state.editPrefill || '';
   state.editPrefill = null;

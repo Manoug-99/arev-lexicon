@@ -277,7 +277,10 @@ export async function ensureLemmas(key = 'full') {
   ]);
   const data = JSON.parse(text);
 
-  const overrides = mergeOverrides(publishedOverrides, getAdminOverrides());
+  const localOverrides = getAdminOverrides();
+  const localAddedIds = new Set(localOverrides.added.map((a) => a.lemmaId));
+  const localEditedIds = new Set(Object.keys(localOverrides.edited));
+  const overrides = mergeOverrides(publishedOverrides, localOverrides);
   const deletedSet = new Set(overrides.deleted);
   const rawRows = [];
 
@@ -336,7 +339,9 @@ export async function ensureLemmas(key = 'full') {
       definition,
       displayString,
       numWordForms,
-      root: null
+      root: null,
+      isLocalAdded: localAddedIds.has(lemmaId),
+      isLocalEdited: localEditedIds.has(lemmaId)
     });
 
     if (!lemmaByExactWord.has(word)) lemmaByExactWord.set(word, []);
@@ -443,35 +448,73 @@ export async function ensureForms(key = 'full') {
   const text = await fetchTextWithProgress(`./data/${safeKey}-forms.tsv`, label);
 
   // Yield briefly so UI renders "Indexing..." before parsing lines
-  await new Promise((r) => setTimeout(r, 20));
+  await new Promise((r) => setTimeout(r, 16));
 
-  const lines = text.split('\n');
-  const count = lines.length;
-  const formWords = new Array(count);
-  const formLemmaIdx = new Int32Array(count);
-  const formOcc = new Uint32Array(count);
-  const formInfId = new Array(count);
+  // Estimate row count by counting newlines without allocating a giant split() array
+  const textLen = text.length;
+  let estCount = 1;
+  for (let p = 0; p < textLen; p++) {
+    if (text.charCodeAt(p) === 10) estCount++;
+  }
+
+  const formWords = new Array(estCount);
+  const formLemmaIdx = new Int32Array(estCount);
+  const formOcc = new Uint32Array(estCount);
+  const formInfId = new Array(estCount);
   const formExactMap = new Map();
 
   let validCount = 0;
-  for (let i = 0; i < count; i++) {
-    const line = lines[i];
-    if (!line) continue;
-    const parts = line.split('\t');
-    const w = parts[0];
-    formWords[validCount] = w;
-    formLemmaIdx[validCount] = Number(parts[1]) || 0;
-    formOcc[validCount] = Number(parts[2]) || 1;
-    formInfId[validCount] = parts[3] || '';
-    formExactMap.set(w, validCount);
-    validCount++;
+  let pos = 0;
+  let linesSinceYield = 0;
+  const CHUNK_LINES = 25000;
+
+  while (pos < textLen) {
+    let nl = text.indexOf('\n', pos);
+    if (nl === -1) nl = textLen;
+    if (nl > pos) {
+      const end = text.charCodeAt(nl - 1) === 13 ? nl - 1 : nl;
+      if (end > pos) {
+        const t1 = text.indexOf('\t', pos);
+        if (t1 !== -1 && t1 < end) {
+          const w = text.slice(pos, t1);
+          const t2 = text.indexOf('\t', t1 + 1);
+          const t3 = t2 !== -1 && t2 < end ? text.indexOf('\t', t2 + 1) : -1;
+          const lIdx = t2 !== -1 && t2 < end ? Number(text.slice(t1 + 1, t2)) || 0 : Number(text.slice(t1 + 1, end)) || 0;
+          const occ = t2 !== -1 && t2 < end
+            ? (t3 !== -1 && t3 < end ? Number(text.slice(t2 + 1, t3)) || 1 : Number(text.slice(t2 + 1, end)) || 1)
+            : 1;
+          const inf = t3 !== -1 && t3 < end ? text.slice(t3 + 1, end) : '';
+
+          formWords[validCount] = w;
+          formLemmaIdx[validCount] = lIdx;
+          formOcc[validCount] = occ;
+          formInfId[validCount] = inf;
+          formExactMap.set(w, validCount);
+          validCount++;
+        }
+      }
+    }
+    pos = nl + 1;
+    linesSinceYield++;
+    if (linesSinceYield >= CHUNK_LINES) {
+      linesSinceYield = 0;
+      emitProgress({
+        phase: 'indexing',
+        label,
+        loaded: pos,
+        total: textLen,
+        percent: Math.min(99, Math.round((pos / textLen) * 100))
+      });
+      await new Promise((r) => setTimeout(r, 0));
+    }
   }
+  emitProgress({ phase: 'indexing', label, loaded: textLen, total: textLen, percent: 100 });
 
   const entry = {
-    formWords: validCount === count ? formWords : formWords.slice(0, validCount),
-    formLemmaIdx: validCount === count ? formLemmaIdx : formLemmaIdx.subarray(0, validCount),
-    formOcc: validCount === count ? formOcc : formOcc.subarray(0, validCount),
-    formInfId: validCount === count ? formInfId : formInfId.slice(0, validCount),
+    formWords: validCount === estCount ? formWords : formWords.slice(0, validCount),
+    formLemmaIdx: validCount === estCount ? formLemmaIdx : formLemmaIdx.subarray(0, validCount),
+    formOcc: validCount === estCount ? formOcc : formOcc.subarray(0, validCount),
+    formInfId: validCount === estCount ? formInfId : formInfId.slice(0, validCount),
     formExactMap
   };
   formsCache.set(safeKey, entry);
@@ -515,7 +558,9 @@ function formatLemmaItem(lm) {
     rootVerified: false,
     grammaticalInfo: lm.partOfSpeech,
     grammaticalInfoHy: null,
-    occurrences: 1
+    occurrences: 1,
+    isLocalAdded: Boolean(lm.isLocalAdded),
+    isLocalEdited: Boolean(lm.isLocalEdited)
   };
 }
 
@@ -781,6 +826,7 @@ export async function staticRequest(endpoint, options = {}) {
       matched.push({
         idx,
         word,
+        norm,
         len,
         pos,
         rank: query ? (norm === query ? 0 : norm.startsWith(query) ? 1 : 2) : 0
@@ -801,13 +847,34 @@ export async function staticRequest(endpoint, options = {}) {
       iterateScope(ds, fStore, scope, testAndPush);
     }
 
+    const fastNormCmp = (na, nb) => {
+      if (na === nb) return 0;
+      const len = na.length < nb.length ? na.length : nb.length;
+      for (let i = 0; i < len; i++) {
+        let ca = na.charCodeAt(i);
+        let cb = nb.charCodeAt(i);
+        if (ca !== cb) {
+          // Place Armenian ligature և (0x0587) right after ե (0x0565)
+          if (ca === 0x0587) ca = 0x0565 + 0.5;
+          if (cb === 0x0587) cb = 0x0565 + 0.5;
+          return ca - cb;
+        }
+      }
+      return na.length - nb.length;
+    };
+
     const sortBy = body.sortBy || 'alpha';
     const sortDir = body.sortDir === 'desc' ? -1 : 1;
     matched.sort((a, b) => {
       if (query && sortBy === 'alpha' && a.rank !== b.rank) return a.rank - b.rank;
-      if (sortBy === 'length') return (a.len - b.len) * sortDir || armenianCompare(a.word, b.word);
-      if (sortBy === 'pos') return (a.pos || '').localeCompare(b.pos || '') * sortDir || armenianCompare(a.word, b.word);
-      return armenianCompare(a.word, b.word) * sortDir;
+      if (sortBy === 'length') return (a.len - b.len) * sortDir || fastNormCmp(a.norm, b.norm);
+      if (sortBy === 'pos') {
+        const pa = a.pos || '';
+        const pb = b.pos || '';
+        if (pa !== pb) return (pa < pb ? -1 : 1) * sortDir;
+        return fastNormCmp(a.norm, b.norm);
+      }
+      return fastNormCmp(a.norm, b.norm) * sortDir;
     });
 
     const total = matched.length;
