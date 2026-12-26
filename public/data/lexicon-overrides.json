@@ -1,6 +1,36 @@
 {
   "added": [
     {
+      "lexemeId": "ADM_my4fncci_pfjf",
+      "lemmaId": "ADM_my4fncci_pfjf",
+      "word": "անկիւնագիծ",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my4fmuhm_50wo",
+      "lemmaId": "ADM_my4fmuhm_50wo",
+      "word": "ուղղահայեաց",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
+      "lexemeId": "ADM_my4fmi8l_mmwb",
+      "lemmaId": "ADM_my4fmi8l_mmwb",
+      "word": "հորիզոնական",
+      "partOfSpeech": null,
+      "lemmaType": null,
+      "definition": null,
+      "displayString": null,
+      "numWordForms": 1
+    },
+    {
       "lexemeId": "ADM_my31rtq0_19zv",
       "lemmaId": "ADM_my31rtq0_19zv",
       "word": "արեւային",
@@ -5051,5 +5081,7 @@
       "definition": "digging, hollowing out, excavating, excavation"
     }
   },
-  "deleted": []
+  "deleted": [
+    "ADM_mxlq6d42_3"
+  ]
 }
