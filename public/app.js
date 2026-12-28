@@ -9,6 +9,7 @@ import { renderAdvCrosswordLab } from './advCrosswordLab.js';
 import { renderHangmanLab, renderSpellingLab, renderUnscrambleLab, renderWordleLab } from './gameLabs.js';
 import { renderCorpusLab } from './corpusLab.js';
 import { renderTranslator } from './translator.js';
+import { renderFlashcards } from './flashcards.js';
 
 let useStaticMode = false;
 
@@ -33,6 +34,7 @@ const TOOL_TITLES = {
   'game-unscramble': 'Unscramble',
   'game-boggle': 'Boggle',
   'game-spelling': 'Spelling Quiz',
+  flashcards: 'Flashcard Review',
   'boggle-lab': 'Boggle Level Lab',
   'crossword-lab': 'Crossword Level Lab',
   'adv-crossword-lab': 'Advanced Crossword Lab',
@@ -1649,7 +1651,8 @@ const SHORTCUT_LABELS = {
   'hangman-lab': 'Hangman Level Lab',
   'unscramble-lab': 'Unscramble Level Lab',
   'spelling-lab': 'Spelling Level Lab',
-  'admin-lexicon': 'Edit Lexicon'
+  'admin-lexicon': 'Edit Lexicon',
+  flashcards: 'Flashcard Review'
 };
 
 function getGoMap() {
@@ -1893,6 +1896,7 @@ const VIEW_RENDERERS = {
   'unscramble-lab': (ws) => renderUnscrambleLab(ws || $('#workspace'), { state, posOptionsHtml, enhanceControls, setCurrentResults }),
   'spelling-lab': (ws) => renderSpellingLab(ws || $('#workspace'), { state, posOptionsHtml, enhanceControls, setCurrentResults }),
   'admin-lexicon': (ws) => renderAdminLexicon(ws || $('#workspace'), { state, posOptionsHtml, enhanceSelects: enhanceControls, updateSelectionBadges, openExportDrawer }),
+  flashcards: (ws) => renderFlashcards(ws || $('#workspace'), { state, posOptionsHtml, enhanceControls }),
   shortcuts: () => renderShortcuts(),
   about: () => renderAbout()
 };
@@ -2115,7 +2119,7 @@ async function navigate(view, { forceRefresh = false } = {}) {
   $('#sidebarBackdrop')?.classList.add('hidden');
   document.body.classList.remove('sidebar-open');
 
-  if (view === 'admin-lexicon') forceRefresh = true;
+  if (view === 'admin-lexicon' || view === 'flashcards') forceRefresh = true;
   if (!forceRefresh && tabCache.has(view)) {
     const cached = tabCache.get(view);
     ws.replaceChildren(...cached.nodes);
