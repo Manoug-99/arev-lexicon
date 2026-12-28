@@ -6789,6 +6789,1032 @@
       "partOfSpeech": "NOUN",
       "lemmaType": "NOMINAL",
       "definition": "digging, hollowing out, excavating, excavation"
+    },
+    "ADM_my79ngto_m7if": {
+      "word": "գլխապտոյտ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Dizziness; vertigo"
+    },
+    "ADM_my79n82l_5e8m": {
+      "word": "ուժասպառութիւն",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Exhaustion; extreme fatigue"
+    },
+    "ADM_my79mlmh_ri4u": {
+      "word": "խանգարում",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Disorder; disturbance; malfunction"
+    },
+    "ADM_my79lqq8_yvb8": {
+      "word": "սրտխառնուք",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Nausea"
+    },
+    "ADM_my79l2p9_pceu": {
+      "word": "շնչարգելութիւն",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Respiratory obstruction; difficulty breathing"
+    },
+    "ADM_my79kwfx_s440": {
+      "word": "շնչահեղձութիւն",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Suffocation; asphyxiation"
+    },
+    "ADM_my79ifx6_8x09": {
+      "word": "սրտացաւ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Heart pain; cardiac pain"
+    },
+    "ADM_my79ibga_e58g": {
+      "word": "կրծքացաւ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Chest pain"
+    },
+    "ADM_my79i4q7_0ndo": {
+      "word": "մէջքացաւ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Back pain"
+    },
+    "ADM_my79hx4s_n9qn": {
+      "word": "յօդացաւ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Joint pain"
+    },
+    "ADM_my79hprr_jn3c": {
+      "word": "մկանացաւ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Muscle pain"
+    },
+    "ADM_my79hel0_574c": {
+      "word": "որովայնացաւ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Abdominal pain"
+    },
+    "ADM_my79h6gw_q1zl": {
+      "word": "փորացաւ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Stomachache; abdominal pain"
+    },
+    "ADM_my79h0q8_m2xu": {
+      "word": "կոկորդացաւ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Sore throat"
+    },
+    "ADM_my79gs02_6lew": {
+      "word": "ատամնացաւ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Toothache"
+    },
+    "ADM_my79glu2_fgv3": {
+      "word": "բորբոքում",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Inflammation"
+    },
+    "ADM_my79g39r_k0nn": {
+      "word": "վարակում",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Infection; process of infecting"
+    },
+    "ADM_my79fy74_kamv": {
+      "word": "վարակ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Infection; contagion"
+    },
+    "ADM_my79fmw6_qnkq": {
+      "word": "վերականգնում",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Recovery; restoration"
+    },
+    "ADM_my79f0ld_8eku": {
+      "word": "ապաքինում",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Healing; recovery"
+    },
+    "ADM_my79etij_cyn8": {
+      "word": "դարմանում",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Treatment; healing"
+    },
+    "ADM_my79eoo8_81ky": {
+      "word": "բժշկարան",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Medical clinic; dispensary"
+    },
+    "ADM_my79ekr9_9196": {
+      "word": "հիւանդագին",
+      "partOfSpeech": "ADJECTIVE",
+      "lemmaType": null,
+      "definition": "Morbid; sickly"
+    },
+    "ADM_my79ec7n_xlht": {
+      "word": "ախտանշան",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Symptom; sign of illness"
+    },
+    "ADM_my79eaz7_l2lc": {
+      "word": "ախտորոշում",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Diagnosis"
+    },
+    "ADM_my79diwq_7l8d": {
+      "word": "ախտաճանաչում",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Recognition and identification of a disease"
+    },
+    "ADM_my79cemu_3qik": {
+      "word": "վիրաբոյժ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Surgeon"
+    },
+    "ADM_my79aue2_t8nb": {
+      "word": "ներարկում",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Injection"
+    },
+    "ADM_my79aa31_5xzb": {
+      "word": "դեղափոշի",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Medicinal powder"
+    },
+    "ADM_my799x9i_9ifr": {
+      "word": "դարմանիչ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Remedy; medicinal treatment"
+    },
+    "ADM_my799o4u_rg6w": {
+      "word": "բուժարան",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Hospital; treatment centre"
+    },
+    "ADM_my799jc5_2u8u": {
+      "word": "բժշկուհի",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Female doctor; physician"
+    },
+    "ADM_my793ml3_rcec": {
+      "word": "կորութիւն",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Curvature; curved condition"
+    },
+    "ADM_my7931us_0mny": {
+      "word": "աճառ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Cartilage"
+    },
+    "ADM_my792nld_kteo": {
+      "word": "լորձ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Mucus"
+    },
+    "ADM_my790cr7_ydjy": {
+      "word": "մազարմատ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Hair root; hair follicle"
+    },
+    "ADM_my7900tz_0mp7": {
+      "word": "սպի",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Scar"
+    },
+    "ADM_my78zna6_d5c2": {
+      "word": "խալ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Mole; birthmark"
+    },
+    "ADM_my78zgn3_35bs": {
+      "word": "ճարպ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Fat; grease"
+    },
+    "ADM_my78yzmy_o763": {
+      "word": "վերնամաշկ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Epidermis; outer layer of skin"
+    },
+    "ADM_my78wrwc_y1bj": {
+      "word": "միզապարկ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Urinary bladder"
+    },
+    "ADM_my78ware_du5z": {
+      "word": "միզածորան",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Ureter"
+    },
+    "ADM_my78vewv_c6gi": {
+      "word": "փայծաղ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Spleen"
+    },
+    "ADM_my78tnvh_6fvo": {
+      "word": "ելուն",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Projection; protrusion; anatomical process"
+    },
+    "ADM_my78rhon_qph9": {
+      "word": "լեղապարկ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Gallbladder"
+    },
+    "ADM_my78qa80_dmbf": {
+      "word": "ստոծանի",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Diaphragm"
+    },
+    "ADM_my78p968_wmpq": {
+      "word": "գնդիկ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Small ball; little sphere"
+    },
+    "ADM_my78os8o_1gvn": {
+      "word": "արիւնատար",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Blood vessel"
+    },
+    "ADM_my78ogq2_o0c3": {
+      "word": "մազերակ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Capillary"
+    },
+    "ADM_my78le9i_4e5e": {
+      "word": "եռագլուխ",
+      "partOfSpeech": "ADJECTIVE / NOUN",
+      "lemmaType": null,
+      "definition": "Three-headed; triceps muscle"
+    },
+    "ADM_my78laeu_d16i": {
+      "word": "երկգլուխ",
+      "partOfSpeech": "ADJECTIVE / NOUN",
+      "lemmaType": null,
+      "definition": "Two-headed; biceps muscle"
+    },
+    "ADM_my78l1lq_bd9v": {
+      "word": "սրտամկան",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Heart muscle; myocardium"
+    },
+    "ADM_my78jvoo_zym0": {
+      "word": "գանգոսկր",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Skull bone"
+    },
+    "ADM_my78jg3l_98do": {
+      "word": "ոսկրածուծ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Bone marrow"
+    },
+    "ADM_my78j8ab_4w95": {
+      "word": "հիւսուածք",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Tissue"
+    },
+    "ADM_my78j013_ql24": {
+      "word": "կապան",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Ligament"
+    },
+    "ADM_my78ij4f_nkg1": {
+      "word": "ջիլ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Tendon"
+    },
+    "ADM_my78i076_0b3d": {
+      "word": "ներբան",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Sole of the foot"
+    },
+    "ADM_my7714q5_u6gx": {
+      "word": "աճուկ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Groin"
+    },
+    "ADM_my76yi8b_jcz4": {
+      "word": "ազդրոսկր",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Femur; thigh bone"
+    },
+    "ADM_my76yb7l_n2rf": {
+      "word": "ազդր",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Thigh"
+    },
+    "ADM_my76xa75_jknz": {
+      "word": "կոնքոսկր",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Pelvic bone; hip bone"
+    },
+    "ADM_my76x0tw_kdyc": {
+      "word": "կոնք",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Pelvis; hip"
+    },
+    "ADM_my76v7d7_72kz": {
+      "word": "պորտ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Navel; belly button"
+    },
+    "ADM_my76tuup_0h9n": {
+      "word": "ողնուղեղ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Spinal cord"
+    },
+    "ADM_my76qnm3_z4nr": {
+      "word": "կրծքավանդակ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Thorax; chest"
+    },
+    "ADM_my76q0uy_mka5": {
+      "word": "մատնահետք",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Fingerprint"
+    },
+    "ADM_my76p1b9_viz0": {
+      "word": "մատնեմատ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Ring finger"
+    },
+    "ADM_my76oy0s_ee7f": {
+      "word": "միջնամատ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Middle finger"
+    },
+    "ADM_my76oft8_uhbc": {
+      "word": "նախաբազուկ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Forearm"
+    },
+    "ADM_my76o4ce_biex": {
+      "word": "բազկոսկր",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Humerus; upper arm bone"
+    },
+    "ADM_my76nouf_hjsy": {
+      "word": "անրակ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Clavicle; collarbone"
+    },
+    "ADM_my76ndhz_1fwb": {
+      "word": "ուսոսկր",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Shoulder bone"
+    },
+    "ADM_my76klk4_or2h": {
+      "word": "ատամնաշար",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Set of teeth; dentition"
+    },
+    "ADM_my76kfkg_terx": {
+      "word": "կտրիչ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Incisor; cutting tooth"
+    },
+    "ADM_my76jx5h_9fg9": {
+      "word": "կաթնատամ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Milk tooth; baby tooth"
+    },
+    "ADM_my76j7tz_g0qz": {
+      "word": "լեզուակ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Uvula; small tongue-shaped structure"
+    },
+    "ADM_my76j19l_585l": {
+      "word": "քթախոռոչ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Nasal cavity"
+    },
+    "ADM_my76i2yf_duye": {
+      "word": "քթածակ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Nostril"
+    },
+    "ADM_my76hyre_y9ie": {
+      "word": "լսողական",
+      "partOfSpeech": "ADJECTIVE",
+      "lemmaType": null,
+      "definition": "Auditory; related to hearing"
+    },
+    "ADM_my76hnxr_owje": {
+      "word": "թմբկաթաղանթ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Eardrum; tympanic membrane"
+    },
+    "ADM_my76gdib_zlle": {
+      "word": "ակնագունդ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Eyeball"
+    },
+    "ADM_my76fz7c_zodi": {
+      "word": "կոպ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Eyelid"
+    },
+    "ADM_my76fq06_av5i": {
+      "word": "այտոսկր",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Cheekbone"
+    },
+    "ADM_my76fgg7_11sv": {
+      "word": "քունք",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Temple; side of the head"
+    },
+    "ADM_my76bkov_bc8p": {
+      "word": "խոստում",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Promise"
+    },
+    "ADM_my76bgju_06x6": {
+      "word": "կիսել",
+      "partOfSpeech": "VERB",
+      "lemmaType": null,
+      "definition": "To divide; to share"
+    },
+    "ADM_my76bcfx_lmtg": {
+      "word": "դրամարկղ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Cash register; cashier's desk"
+    },
+    "ADM_my76b72o_9fym": {
+      "word": "ստացագիր",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Receipt"
+    },
+    "ADM_my76azu8_i2pt": {
+      "word": "մանրուք",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Detail; small matter; trifle"
+    },
+    "ADM_my76as77_09cs": {
+      "word": "գնորդ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Buyer; customer"
+    },
+    "ADM_my769ww7_j63e": {
+      "word": "ամուսին",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Husband; spouse"
+    },
+    "ADM_my769rat_efo1": {
+      "word": "դուստր",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Daughter"
+    },
+    "ADM_my769lvw_76su": {
+      "word": "հանդիպում",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Meeting; encounter"
+    },
+    "ADM_my769gjk_uqas": {
+      "word": "կոկիկութիւն",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Neatness; tidiness"
+    },
+    "ADM_my768zov_ro5v": {
+      "word": "զբաղում",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Occupation; activity"
+    },
+    "ADM_my767lxq_0a74": {
+      "word": "քաղցած",
+      "partOfSpeech": "ADJECTIVE",
+      "lemmaType": null,
+      "definition": "Hungry"
+    },
+    "ADM_my767i4w_bb3o": {
+      "word": "զբաղուած",
+      "partOfSpeech": "ADJECTIVE",
+      "lemmaType": null,
+      "definition": "Busy; occupied"
+    },
+    "ADM_my767d5y_9r7v": {
+      "word": "անյարմար",
+      "partOfSpeech": "ADJECTIVE",
+      "lemmaType": null,
+      "definition": "Inconvenient; unsuitable; uncomfortable"
+    },
+    "ADM_my766lyf_xii8": {
+      "word": "խնդրեմ",
+      "partOfSpeech": "INTERJECTION",
+      "lemmaType": null,
+      "definition": "Please; you're welcome"
+    },
+    "ADM_my766hhd_vcj1": {
+      "word": "ցտեսութիւն",
+      "partOfSpeech": "INTERJECTION",
+      "lemmaType": null,
+      "definition": "Goodbye"
+    },
+    "ADM_my766bsy_qqzc": {
+      "word": "զարթնիլ",
+      "partOfSpeech": "VERB",
+      "lemmaType": null,
+      "definition": "To wake up; to awaken"
+    },
+    "ADM_my764zhl_mca6": {
+      "word": "կանաչեղէն",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Greens; leafy vegetables"
+    },
+    "ADM_my7645zh_k0cj": {
+      "word": "խորտիկ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Snack; light meal"
+    },
+    "ADM_my763e2i_fwtx": {
+      "word": "ամանեղէն",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Dishes; crockery; tableware"
+    },
+    "ADM_my7631ao_3bt0": {
+      "word": "սառցարան",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Freezer"
+    },
+    "ADM_my762ruv_cjl3": {
+      "word": "սրճեփ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Coffee maker"
+    },
+    "ADM_my762n6s_o8gv": {
+      "word": "սրճաման",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Coffee pot"
+    },
+    "ADM_my762a7o_yh4q": {
+      "word": "սկուտեղ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Tray"
+    },
+    "ADM_my761k19_w4de": {
+      "word": "սպունգ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Sponge"
+    },
+    "ADM_my761af9_hkot": {
+      "word": "թաս",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Basin; bowl"
+    },
+    "ADM_my7616zu_gkod": {
+      "word": "շոր",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Cloth; garment; clothing"
+    },
+    "ADM_my760zp4_rewp": {
+      "word": "աւլել",
+      "partOfSpeech": "VERB",
+      "lemmaType": null,
+      "definition": "To sweep"
+    },
+    "ADM_my760qzr_eh14": {
+      "word": "կարկատել",
+      "partOfSpeech": "VERB",
+      "lemmaType": null,
+      "definition": "To patch; to mend"
+    },
+    "ADM_my760bo5_r3mb": {
+      "word": "սանտրուիլ",
+      "partOfSpeech": "VERB",
+      "lemmaType": null,
+      "definition": "To comb one's hair"
+    },
+    "ADM_my7601wd_x2bb": {
+      "word": "լողանալ",
+      "partOfSpeech": "VERB",
+      "lemmaType": null,
+      "definition": "To bathe; to take a bath"
+    },
+    "ADM_my75zwx6_h1vv": {
+      "word": "սափրուիլ",
+      "partOfSpeech": "VERB",
+      "lemmaType": null,
+      "definition": "To shave"
+    },
+    "ADM_my75z0hf_3j3d": {
+      "word": "ասեղ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Needle"
+    },
+    "ADM_my75yvlb_wdwe": {
+      "word": "գուլպայ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Sock"
+    },
+    "ADM_my75yqe7_69ib": {
+      "word": "ձեռնոց",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Glove"
+    },
+    "ADM_my75ye9s_uexn": {
+      "word": "գլխանոց",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Head covering; hat"
+    },
+    "ADM_my75y5ms_2f50": {
+      "word": "սփռոց",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Tablecloth"
+    },
+    "ADM_my75xmbh_xqvg": {
+      "word": "շալվար",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Trousers; pants"
+    },
+    "ADM_my75xa3l_33t9": {
+      "word": "վերնաշապիկ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Shirt"
+    },
+    "ADM_my75x0jm_xfup": {
+      "word": "ռետին",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Rubber; eraser"
+    },
+    "ADM_my75wskv_loim": {
+      "word": "վարդակ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Electrical socket; outlet"
+    },
+    "ADM_my75wjuz_pfvi": {
+      "word": "անջատիչ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Switch; electrical switch"
+    },
+    "ADM_my75w51w_snu0": {
+      "word": "մահիճ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Bed"
+    },
+    "ADM_my75vs0q_68kg": {
+      "word": "գզրոց",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Drawer"
+    },
+    "ADM_my75twqz_52aq": {
+      "word": "զուգարան",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Toilet; bathroom"
+    },
+    "ADM_my73sajo_tjls": {
+      "word": "գետնանուշ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Peanut"
+    },
+    "ADM_my5wj5xn_9fvc": {
+      "word": "Սրտիկ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Little heart; heart-shaped figure"
+    },
+    "ADM_my5wa57n_f0yx": {
+      "word": "նայ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Uncertain meaning; requires contextual verification"
+    },
+    "ADM_my5w7mj7_yovf": {
+      "word": "մալ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Uncertain meaning; requires contextual verification"
+    },
+    "ADM_my5w5utj_tetp": {
+      "word": "յար",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Beloved; sweetheart"
+    },
+    "ADM_my5vtl6z_4lvj": {
+      "word": "կալ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Threshing floor; agricultural yard"
+    },
+    "ADM_my5vehqo_temq": {
+      "word": "սինձ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Gum; resin; adhesive substance"
+    },
+    "ADM_my5vdjg2_vm7r": {
+      "word": "զկեռ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Medlar"
+    },
+    "ADM_my5vd6hg_lddl": {
+      "word": "չիչխան",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Sea buckthorn"
+    },
+    "ADM_my5vcxz5_jc4l": {
+      "word": "մասուր",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Rose hip"
+    },
+    "ADM_my5vcbak_41k4": {
+      "word": "հաղարջ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Currant"
+    },
+    "ADM_my5vbxtm_c162": {
+      "word": "մոր",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Mulberry"
+    },
+    "ADM_my5vbsld_i908": {
+      "word": "մոշ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Blackberry"
+    },
+    "ADM_my5v91vm_71nd": {
+      "word": "ձայնային",
+      "partOfSpeech": "ADJECTIVE",
+      "lemmaType": null,
+      "definition": "Vocal; acoustic; sound-related"
+    },
+    "ADM_my5v8rtm_ytnm": {
+      "word": "ուղղագիծ",
+      "partOfSpeech": "ADJECTIVE / NOUN",
+      "lemmaType": null,
+      "definition": "Straight; straight line"
+    },
+    "ADM_my5v8mj5_vvhu": {
+      "word": "անկում",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Fall; decline; decrease"
+    },
+    "ADM_my5v7v3b_j4ky": {
+      "word": "բաժանում",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Division; separation"
+    },
+    "ADM_my5v792h_n0ac": {
+      "word": "կրամ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Gram (unit of mass)"
+    },
+    "ADM_my5v6b4g_4wmo": {
+      "word": "ծաւալաչափ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Volume measure; volumetric measuring instrument"
+    },
+    "ADM_my5v5s83_6clm": {
+      "word": "տեղաշարժ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Movement; displacement"
+    },
+    "ADM_my5v5l76_5gwo": {
+      "word": "հետագիծ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Trajectory; path"
+    },
+    "ADM_my5v13j4_ohn8": {
+      "word": "աղալ",
+      "partOfSpeech": "VERB",
+      "lemmaType": null,
+      "definition": "To grind; to mill"
+    },
+    "ADM_my5v0ws4_mm6c": {
+      "word": "կթել",
+      "partOfSpeech": "VERB",
+      "lemmaType": null,
+      "definition": "To milk"
+    },
+    "ADM_my5v0jkl_ocso": {
+      "word": "շնորհակալ",
+      "partOfSpeech": "ADJECTIVE",
+      "lemmaType": null,
+      "definition": "Grateful; thankful"
+    },
+    "ADM_my5v094b_na2a": {
+      "word": "անվստահ",
+      "partOfSpeech": "ADJECTIVE",
+      "lemmaType": null,
+      "definition": "Distrustful; uncertain; lacking confidence"
+    },
+    "ADM_my5uzmgq_h80f": {
+      "word": "սակաւ",
+      "partOfSpeech": "ADJECTIVE / ADVERB",
+      "lemmaType": null,
+      "definition": "Few; little; scarce"
+    },
+    "ADM_my5ugvq9_2thn": {
+      "word": "քաշ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Weight; pull; draw"
+    },
+    "ADM_my5ugkwq_duks": {
+      "word": "գոլ",
+      "partOfSpeech": "NOUN / ADJECTIVE",
+      "lemmaType": null,
+      "definition": "Steam; lukewarm"
+    },
+    "ADM_my5uge0h_le2g": {
+      "word": "երիկամ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Kidney"
+    },
+    "ADM_my5ufscz_4idl": {
+      "word": "մոծակ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Mosquito"
+    },
+    "ADM_my5ufm4d_jhcv": {
+      "word": "թիթեռ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Butterfly"
+    },
+    "ADM_my5uey88_3k0u": {
+      "word": "սունկ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Mushroom; fungus"
+    },
+    "ADM_my5u7hzp_3tq2": {
+      "word": "Հաճիս",
+      "partOfSpeech": "UNVERIFIED",
+      "lemmaType": null,
+      "definition": "Meaning and grammatical classification require verification"
+    },
+    "ADM_my5txgp5_lqhp": {
+      "word": "Ժանիք",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Fang; canine tooth"
+    },
+    "ADM_my5tx90s_jw96": {
+      "word": "Բաշ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Mane"
+    },
+    "ADM_my5tvnlo_67xp": {
+      "word": "Ոստեր",
+      "partOfSpeech": "NOUN, PLURAL",
+      "lemmaType": null,
+      "definition": "Branches; shoots; twigs"
+    },
+    "ADM_my5tvi9b_ex0c": {
+      "word": "Կոճղ",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Tree trunk; stump"
+    },
+    "ADM_my48tv8t_u7ti": {
+      "word": "Շիտ",
+      "partOfSpeech": "UNVERIFIED",
+      "lemmaType": null,
+      "definition": "Meaning and grammatical classification require verification"
+    },
+    "ADM_my48pb7f_6ekf": {
+      "word": "փիւր",
+      "partOfSpeech": "UNVERIFIED",
+      "lemmaType": null,
+      "definition": "Meaning and grammatical classification require verification"
+    },
+    "ADM_my48h5d2_m1s1": {
+      "word": "Տիար",
+      "partOfSpeech": "NOUN / TITLE",
+      "lemmaType": null,
+      "definition": "Sir; gentleman; respectful form of address"
+    },
+    "ADM_my3ervey_pg9f": {
+      "word": "քոր",
+      "partOfSpeech": "NOUN",
+      "lemmaType": null,
+      "definition": "Itching; itch"
     }
   },
   "deleted": [
