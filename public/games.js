@@ -1,4 +1,11 @@
 import { nayiriSearchUrl, normalizeSearch } from './armenian.js';
+import { ensureLemmas } from './staticEngine.js';
+import {
+  SPELLING_CATEGORIES,
+  generateAllSpellingLevels,
+  loadSpellingConfig,
+  mountSpellingQuizPlayer
+} from './spellingEngine.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -460,137 +467,98 @@ export async function renderUnscrambleGame(ws, { api, state }) {
 }
 
 // ==========================================
-// 4. SPELLING QUIZ (Tricky Western Armenian orthography only)
+// 4. SPELLING QUIZ (Shared Western Armenian Spelling Engine)
 // ==========================================
-const TRICKY_PAIRS = [
-  ['բ', 'փ'], ['փ', 'բ'],
-  ['դ', 'թ'], ['թ', 'դ'],
-  ['գ', 'ք'], ['ք', 'գ'],
-  ['ձ', 'ց'], ['ց', 'ձ'],
-  ['ջ', 'չ'], ['չ', 'ջ'],
-  ['վ', 'ւ'], ['ւ', 'վ'],
-  ['ո', 'օ'], ['օ', 'ո'],
-  ['ե', 'է'], ['է', 'ե']
-];
+export async function renderSpellingGame(ws, { state }) {
+  ws.innerHTML = `<div class="page-header"><div><h1>Spelling Quiz</h1><p>Loading Western Armenian spelling levels…</p></div></div>`;
 
-function isTrickyPosition(chars, idx, from, partOfSpeech) {
-  const len = chars.length;
-  // Never mutate obvious verb infinitive endings (-ել, -իլ, -ալ)
-  if (partOfSpeech === 'VERB' && idx >= len - 2) return false;
-  // Never mutate obvious -ութիւն noun suffix
-  const word = chars.join('');
-  if (word.endsWith('ութիւն') && idx >= len - 6) return false;
-  // Never test ւ/վ, ե/է, ո/օ at word start (initial position is phonetically distinct, not tricky)
-  if (idx === 0 && (from === 'վ' || from === 'ւ' || from === 'ե' || from === 'է' || from === 'ո' || from === 'օ')) {
-    return false;
-  }
-  return true;
-}
+  const ds = await ensureLemmas(state.dataset);
+  const config = loadSpellingConfig();
+  const generated = generateAllSpellingLevels(ds.lemmas, config);
 
-export async function renderSpellingGame(ws, { api, state }) {
-  ws.innerHTML = `<div class="page-header"><div><h1>Spelling Quiz</h1><p>Preparing tricky Western Armenian spelling questions…</p></div></div>`;
+  let selectedCategoryId = 'all';
+  let selectedLevelNumber = 1;
 
-  const poolRes = await api('/api/search', {
-    method: 'POST',
-    body: JSON.stringify({ dataset: state.dataset, scope: 'lemmas', minLength: 4, maxLength: 10, singleWordOnly: true, unlimited: true })
-  });
-  const validSet = new Set(poolRes.results.map((r) => normalizeSearch(r.word)));
-
-  let score = 0;
-  let streak = 0;
-  let totalPlayed = 0;
-  let question = null;
-  let answered = null;
-
-  function makeQuestion() {
-    for (let attempt = 0; attempt < 250; attempt++) {
-      const item = poolRes.results[Math.floor(Math.random() * poolRes.results.length)];
-      const chars = Array.from(normalizeSearch(item.word));
-      const candidates = [];
-
-      chars.forEach((ch, idx) => {
-        for (const [from, to] of TRICKY_PAIRS) {
-          if (ch === from && isTrickyPosition(chars, idx, from, item.partOfSpeech)) {
-            const mutated = [...chars];
-            mutated[idx] = to;
-            const fake = mutated.join('');
-            if (!validSet.has(fake)) {
-              candidates.push({ fake, pairLabel: `${from} / ${to}` });
-            }
-          }
-        }
-      });
-
-      if (candidates.length > 0) {
-        const pick = candidates[Math.floor(Math.random() * candidates.length)];
-        const flip = Math.random() < 0.5;
-        question = {
-          correct: normalizeSearch(item.word),
-          definition: item.definition,
-          partOfSpeech: item.partOfSpeech,
-          pairLabel: pick.pairLabel,
-          options: flip ? [normalizeSearch(item.word), pick.fake] : [pick.fake, normalizeSearch(item.word)]
-        };
-        answered = null;
-        draw();
-        return;
+  function getPlayableQuestions() {
+    if (selectedCategoryId === 'all') {
+      const merged = [];
+      for (const catRes of generated.categories) {
+        if (!catRes.enabled) continue;
+        const lvl = catRes.levels.find((l) => l.levelNumber === selectedLevelNumber);
+        if (lvl && lvl.questions.length > 0) merged.push(...lvl.questions);
       }
+      return merged;
     }
-    ws.innerHTML = `<div class="notice">Could not generate spelling pairs from the current dataset. Switch to Full Lexicon.</div>`;
+    const catRes = generated.categories.find((c) => c.category.id === selectedCategoryId);
+    if (!catRes) return [];
+    const lvl = catRes.levels.find((l) => l.levelNumber === selectedLevelNumber);
+    return lvl ? lvl.questions : [];
   }
 
-  function choose(opt) {
-    if (answered) return;
-    answered = opt;
-    totalPlayed++;
-    if (opt === question.correct) {
-      score++;
-      streak++;
-    } else {
-      streak = 0;
+  function getMaxLevelForSelection() {
+    if (selectedCategoryId === 'all') {
+      return Math.max(1, ...generated.categories.map((c) => c.levelCount));
     }
-    draw();
+    const catRes = generated.categories.find((c) => c.category.id === selectedCategoryId);
+    return Math.max(1, catRes ? catRes.levelCount : 1);
   }
 
-  function draw() {
+  function drawShell() {
+    const maxLvl = getMaxLevelForSelection();
+    if (selectedLevelNumber > maxLvl) selectedLevelNumber = 1;
+    const questions = getPlayableQuestions();
+    const activeCat = SPELLING_CATEGORIES.find((c) => c.id === selectedCategoryId);
+    const title = activeCat ? `${activeCat.name} — Level ${selectedLevelNumber}` : `All Categories — Level ${selectedLevelNumber}`;
+
     ws.innerHTML = `
       <div class="page-header">
-        <div><h1>Spelling Quiz</h1><p>Tricky Western Armenian orthography (${esc(question.pairLabel)})</p></div>
-        <button class="btn btn-primary btn-sm" id="spNextBtn">Next Question</button>
-      </div>
-      <div class="game-container">
-        <div class="stats-grid">
-          <div class="stat-card"><div class="stat-label">Score</div><div class="stat-value">${score} / ${totalPlayed}</div></div>
-          <div class="stat-card"><div class="stat-label">Streak</div><div class="stat-value">${streak}</div></div>
-          <div class="stat-card"><div class="stat-label">Focus Pair</div><div class="stat-value armenian-serif">${esc(question.pairLabel)}</div></div>
+        <div>
+          <h1>Spelling Quiz</h1>
+          <p>Tricky Western Armenian orthography powered by your active Spelling Level Lab rules</p>
         </div>
-
-        <div class="panel">
-          <p class="muted" style="text-align:center;margin-top:0">Which spelling is correct? <span class="badge">${esc(question.partOfSpeech || '—')}</span></p>
-          <div class="spell-options">
-            ${question.options.map((opt) => {
-              let cls = '';
-              if (answered) {
-                if (opt === question.correct) cls = 'correct';
-                else if (opt === answered) cls = 'wrong';
-              }
-              return `<button type="button" class="spell-card ${cls}" data-opt="${esc(opt)}">${esc(opt)}</button>`;
-            }).join('')}
-          </div>
-          ${answered ? `
-            <div class="notice" style="margin-bottom:0;border-left-color:${answered === question.correct ? 'var(--ok)' : 'var(--err)'}">
-              <strong>${answered === question.correct ? 'Correct!' : 'Incorrect.'}</strong>
-              <a class="word-link armenian-serif" href="${esc(nayiriSearchUrl(question.correct))}" target="_blank" rel="noopener noreferrer" title="Search meaning in Nayiri Dictionary"><strong>${esc(question.correct)}</strong> ↗</a>
-              ${question.definition ? ` — ${esc(question.definition)}` : ''}
-            </div>
-          ` : ''}
+        <div class="toolbar-group">
+          <select id="sgCatSelect" aria-label="Spelling category">
+            <option value="all" ${selectedCategoryId === 'all' ? 'selected' : ''}>All Categories (${generated.summary.totalQuestions} Qs)</option>
+            ${generated.categories.map((c) => `
+              <option value="${esc(c.category.id)}" ${selectedCategoryId === c.category.id ? 'selected' : ''}>
+                ${esc(c.category.name)} (${c.levelCount} lvl · ${c.questionCount} Qs)
+              </option>
+            `).join('')}
+          </select>
+          <select id="sgLvlSelect" aria-label="Level">
+            ${Array.from({ length: maxLvl }, (_, i) => i + 1).map((n) => `
+              <option value="${n}" ${selectedLevelNumber === n ? 'selected' : ''}>Level ${n}</option>
+            `).join('')}
+          </select>
         </div>
       </div>
+      <div id="sgPlayerMount"></div>
     `;
 
-    $('#spNextBtn', ws).addEventListener('click', makeQuestion);
-    $$('.spell-card', ws).forEach((b) => b.addEventListener('click', () => choose(b.dataset.opt)));
+    $('#sgCatSelect', ws).addEventListener('change', (e) => {
+      selectedCategoryId = e.target.value;
+      selectedLevelNumber = 1;
+      drawShell();
+    });
+
+    $('#sgLvlSelect', ws).addEventListener('change', (e) => {
+      selectedLevelNumber = Number(e.target.value) || 1;
+      drawShell();
+    });
+
+    mountSpellingQuizPlayer($('#sgPlayerMount', ws), {
+      questions,
+      title,
+      subtitle: `${questions.length} questions · Active exclusions enforced`,
+      onNextLevel: selectedLevelNumber < maxLvl
+        ? () => {
+            selectedLevelNumber++;
+            drawShell();
+          }
+        : null,
+      nextLevelLabel: `Next: Level ${selectedLevelNumber + 1}`
+    });
   }
 
-  makeQuestion();
+  drawShell();
 }
